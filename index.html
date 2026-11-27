@@ -1031,6 +1031,18 @@ html:not([data-modo="local"]) .home{display:none!important}
 .adm-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
 .adm-sw[aria-checked="true"]{background:#34C759}
 .adm-sw[aria-checked="true"]::after{transform:translateX(20px)}
+.bf{margin:14px auto 0;max-width:520px;padding:10px 16px;border-radius:var(--r);background:var(--pink);color:#232323;text-align:center;line-height:1.2}
+.bf[hidden]{display:none}
+.bf b{display:block;font:400 19px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.bf small{display:block;margin-top:3px;font-size:12px;font-weight:600}
+.adm-promo{margin:4px 0 14px;background:#fff;border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.08);padding:14px;display:grid;gap:10px}
+.adm-promo.on{box-shadow:0 0 0 2px #FF56A7}
+.adm-pr1,.adm-pr2{display:flex;align-items:center;gap:10px}
+.adm-pr1 .adm-n small{display:block;margin-top:2px;white-space:normal}
+.adm-pl{flex:1;min-width:0;border:2px solid #e3dccf;border-radius:10px;padding:0 10px;height:40px;font:inherit;font-size:16px;background:#fff;color:#232323}
+.adm-pr2 .adm-p input{width:44px}
+.adm-ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;color:#232323;cursor:pointer}
+.adm-ck input{width:22px;height:22px;accent-color:#FF56A7;flex:none}
 .adm-fab{position:fixed;left:14px;bottom:14px;z-index:390;border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;background:#232323;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .adm-login{position:fixed;inset:0;z-index:410;background:rgba(35,35,35,.88);display:grid;place-items:center;padding:20px;font-family:inherit}
 .adm-lb{background:#FAF7F2;color:#232323;border-radius:18px;padding:24px;width:min(92vw,360px)}
@@ -1098,6 +1110,7 @@ body.adm-open{overflow:hidden}
 <div class="herobg"><div class="hero"><header class="top">
   <h1 class="brand" id="brand"><img class="logo" src="logo.png" alt="Street Flags – Smash burgers y chicken sandwiches en Iquique" width="1200" height="241" fetchpriority="high"></h1>
   <p class="online-label"><span class="p">men<span class="acc">u</span></span> <span class="b" id="modoLbl">ONLINE</span></p>
+  <div class="bf" id="bf" role="status" hidden></div>
 </header>
 
 <section class="sl" id="slider" aria-roledescription="carrusel" aria-label="Novedades" hidden>
@@ -1681,13 +1694,26 @@ const ORIGD = {};
 MENU.forEach(c => c.items.forEach(i => { ORIGD[i.id] = i.desc || ""; }));
 let ESTADO = { prices: {}, descs: {}, t: 0 };
 const okNum = v => typeof v === "number" && isFinite(v) && v >= 0;
+/* Descuento general (se enciende desde /admin). Solo categorías de comida: no toca bebidas, salsas ni agregados. Redondea a la decena. */
+const PROMO_CATS = new Set(["combos","hamburguesas","chicken","papas","sides","ensaladas"]);
+const normPromo = p => { p = p || {}; const n = Math.round(Number(p.pct)); return { on: p.on === true, pct: (n >= 1 && n <= 50) ? n : 20, label: (typeof p.label === "string" && p.label.trim()) ? p.label.trim().slice(0, 30) : "Black Friday", agr: p.agr !== false, beb: p.beb === true }; };
+let PROMO = normPromo(null);
+const promoCat = cat => PROMO_CATS.has(cat) || (PROMO.agr && (cat === "extras" || cat === "salsas")) || (PROMO.beb && cat === "bebidas");
+const promoPrice = (cat, v) => (PROMO.on && promoCat(cat) && okNum(v)) ? Math.round(v * (100 - PROMO.pct) / 1000) * 10 : v;
+const promoNota = () => { const no = [PROMO.beb ? "" : "bebidas", PROMO.agr ? "" : "agregados"].filter(Boolean); return "En toda la carta." + (no.length ? " No incluye " + no.join(" ni ") + "." : ""); };
+function updateBanner(){
+  const b = document.getElementById("bf"); if (!b) return;
+  if (PROMO.on){ b.innerHTML = "<b>" + esc(PROMO.label) + ": " + PROMO.pct + "% de descuento</b><small>" + promoNota() + "</small>"; b.hidden = false; }
+  else { b.hidden = true; b.textContent = ""; }
+}
 function applyPrices(map){
   map = map || {};
   MENU.forEach(c => c.items.forEach(i => {
     const o = ORIGP[i.id]; if (!o) return;
-    if (o.o){ i.options.forEach((op, k) => { const v = map[i.id + "|" + k]; op.price = okNum(v) ? v : o.o[k]; }); i.price = i.options[0].price; }
-    else if (o.p != null){ const v = map[i.id]; i.price = okNum(v) ? v : o.p; }
+    if (o.o){ i.options.forEach((op, k) => { const v = map[i.id + "|" + k]; op.price = promoPrice(c.id, okNum(v) ? v : o.o[k]); }); i.price = i.options[0].price; }
+    else if (o.p != null){ const v = map[i.id]; i.price = promoPrice(c.id, okNum(v) ? v : o.p); }
   }));
+  updateBanner();
 }
 function applyDescs(map){
   map = map || {};
@@ -1697,7 +1723,7 @@ function applyDescs(map){
     const d = document.querySelector('.item[data-id="' + i.id + '"] .desc'); if (d) d.textContent = i.desc;
   }));
 }
-try { const c = JSON.parse(localStorage.getItem("sf_carta_estado") || "null"); if (c && c.prices) { ESTADO = c; applyPrices(c.prices); applyDescs(c.descs); } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem("sf_carta_estado") || "null"); if (c && c.prices) { ESTADO = c; PROMO = normPromo(c.promo); applyPrices(c.prices); applyDescs(c.descs); } } catch (e) {}
 function sfTrack(e, p){ track(e, p); }
 
 $("#nav").innerHTML = MENU.map(c => `<li><a href="#${c.id}">${esc(c.nav || c.name)}</a></li>`).join("");
@@ -1740,8 +1766,9 @@ const sauceId = name => "salsa-" + String(name || "").normalize("NFD").replace(/
 function isSauceAvailable(name){ return isProductAvailable(sauceId(name)); }
 function applyEstado(d){
   if (!d || typeof d !== "object") return;
-  ESTADO = { prices: d.prices || {}, descs: d.descs || {}, t: d.t || 0, disabledProducts: d.disabledProducts || [], disabledOptions: d.disabledOptions || {} };
-  try { localStorage.setItem("sf_carta_estado", JSON.stringify({ prices: ESTADO.prices, descs: ESTADO.descs, t: ESTADO.t })); } catch (e) {}
+  PROMO = normPromo(d.promo);
+  ESTADO = { prices: d.prices || {}, descs: d.descs || {}, t: d.t || 0, promo: PROMO, disabledProducts: d.disabledProducts || [], disabledOptions: d.disabledOptions || {} };
+  try { localStorage.setItem("sf_carta_estado", JSON.stringify({ prices: ESTADO.prices, descs: ESTADO.descs, t: ESTADO.t, promo: PROMO })); } catch (e) {}
   const dp = new Set(ESTADO.disabledProducts);
   ((MENU.find(c => c.id === "salsas") || { items: [] }).items).forEach(i => { if (dp.has(i.id)) dp.add(sauceId(i.name)); });
   setAvailabilityState({ disabledProducts: [...dp], disabledOptions: ESTADO.disabledOptions });
@@ -2980,7 +3007,7 @@ window.addEventListener("load", function(){
   let pin = "", who = "";
   try { pin = localStorage.getItem("sf_adm_pin") || ""; who = localStorage.getItem("sf_adm_who") || ""; } catch (e) {}
   const st = { off: new Set(), offOpt: {}, prices: {}, descs: {} };
-  let lastState = null, pending = 0, q = Promise.resolve(), view = "prod", logData = null;
+  let lastState = null, pending = 0, q = Promise.resolve(), view = "prod", logData = null, promoSt = normPromo(null);
   const openDesc = new Set();
 
   const api = async body => {
@@ -3051,10 +3078,11 @@ window.addEventListener("load", function(){
   };
   const topBar = () => '<div class="adm-top"><h2>Panel <span>SF</span></h2><span class="adm-st">Guardado ✓</span><button class="adm-btn g" data-act="ver" type="button">Ver carta</button><button class="adm-btn g" data-act="salir" type="button">Salir</button></div>';
   const tabs = () => '<div class="adm-tabs"><button type="button" data-tab="prod" aria-pressed="' + (view === "prod") + '">Productos</button><button type="button" data-tab="log" aria-pressed="' + (view === "log") + '">Historial</button></div>';
+  const promoCard = () => { const p = promoSt; return '<div class="adm-promo' + (p.on ? " on" : "") + '"><div class="adm-pr1"><div class="adm-n"><b>Descuento general</b><small>' + (p.on ? "Activo: " + p.pct + "% en la carta. " : "Apagado. ") + 'Los precios de abajo son los normales.</small></div><button class="adm-sw" role="switch" type="button" data-psw aria-checked="' + p.on + '" aria-label="Activar descuento general"></button></div><div class="adm-pr2"><input class="adm-pl" data-pl maxlength="30" value="' + E(p.label) + '" aria-label="Nombre de la promoción"><label class="adm-p' + (p.on ? " ed" : "") + '"><input inputmode="numeric" data-pp value="' + p.pct + '" aria-label="Porcentaje de descuento"><span>%</span></label></div><label class="adm-ck"><input type="checkbox" data-pagr' + (p.agr ? " checked" : "") + '><span>Incluir agregados y salsas</span></label><label class="adm-ck"><input type="checkbox" data-pbeb' + (p.beb ? " checked" : "") + '><span>Incluir bebidas</span></label></div>'; };
   const render = () => {
     const top = panel.scrollTop, qv = (panel.querySelector(".adm-q") || {}).value || "";
     if (view === "log") { renderLog(top); return; }
-    panel.innerHTML = topBar() + '<div class="adm-body adm-sc">' + tabs() + '<input class="adm-q" type="search" placeholder="Buscar producto…" value="' + E(qv) + '">' +
+    panel.innerHTML = topBar() + '<div class="adm-body adm-sc">' + tabs() + promoCard() + '<input class="adm-q" type="search" placeholder="Buscar producto…" value="' + E(qv) + '">' +
       MENU.map(c => {
         const its = c.items, act = its.filter(i => !st.off.has(i.id)).length;
         return '<section class="adm-cat" data-cat="' + E(c.id) + '"><div class="adm-ch"><b>' + E(c.name) + '</b><small>' + act + '/' + its.length + ' activos</small><button class="adm-sw" role="switch" type="button" data-catsw aria-checked="' + (act > 0) + '" aria-label="Activar o apagar toda la categoría ' + E(c.name) + '"></button></div>' +
@@ -3102,6 +3130,13 @@ window.addEventListener("load", function(){
     val === null ? delete st.prices[key] : (st.prices[key] = val);
     queue({ op: "price", id, opt: k, price: val, from: before, label: IDX[id].name + (k === null ? "" : " · " + IDX[id].options[k].label) }, () => { had === undefined ? delete st.prices[key] : (st.prices[key] = had); });
   };
+  const setPromo = patch => {
+    const prev = Object.assign({}, promoSt), next = normPromo(Object.assign({}, promoSt, patch));
+    if (next.on === prev.on && next.pct === prev.pct && next.label === prev.label && next.agr === prev.agr && next.beb === prev.beb) { render(); return; }
+    promoSt = next;
+    queue({ op: "promo", on: next.on, pct: next.pct, label: next.label, agr: next.agr, beb: next.beb }, () => { promoSt = prev; });
+    render();
+  };
   const setDesc = (id, text) => {
     const had = st.descs[id], before = descOf(id), val = (text === null || text === ORIGD[id]) ? null : text;
     val === null ? delete st.descs[id] : (st.descs[id] = val);
@@ -3110,8 +3145,12 @@ window.addEventListener("load", function(){
 
   panel.addEventListener("input", e => { if (e.target.classList.contains("adm-q")) filter(e.target.value); });
   panel.addEventListener("focusin", e => { if (e.target.matches("[data-pr]")) { e.target.value = e.target.value.replace(/\D/g, ""); e.target.select(); } });
-  panel.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-pr]")) e.target.blur(); });
+  panel.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-pr],[data-pp],[data-pl]")) e.target.blur(); });
   panel.addEventListener("change", e => {
+    if (e.target.matches("[data-pp]")) { const n = parseInt(e.target.value.replace(/\D/g, ""), 10); setPromo({ pct: (n >= 1 && n <= 50) ? n : promoSt.pct }); return; }
+    if (e.target.matches("[data-pl]")) { setPromo({ label: e.target.value }); return; }
+    if (e.target.matches("[data-pagr]")) { setPromo({ agr: e.target.checked }); return; }
+    if (e.target.matches("[data-pbeb]")) { setPromo({ beb: e.target.checked }); return; }
     const dt = e.target.closest("[data-dt]");
     if (dt) { const id = dt.closest(".adm-d").dataset.did, v = dt.value.replace(/\s+/g, " ").trim(); if (!v || v === descOf(id)) { render(); return; } setDesc(id, v); render(); return; }
     const inp = e.target.closest("[data-pr]"); if (!inp) return;
@@ -3122,6 +3161,7 @@ window.addEventListener("load", function(){
   });
   panel.addEventListener("click", e => {
     const t = e.target;
+    if (t.closest("[data-psw]")) { setPromo({ on: !promoSt.on }); return; }
     const tab = t.closest("[data-tab]");
     if (tab) { view = tab.dataset.tab; if (view === "log") logData = null; render(); return; }
     const act = t.closest("[data-act]");
@@ -3152,7 +3192,7 @@ window.addEventListener("load", function(){
     login.hidden = true;
     try {
       const r = await fetch(API + "?t=" + Date.now(), { cache: "no-store" }); const d = await r.json();
-      lastState = d; st.off = new Set(d.disabledProducts || []); st.offOpt = {}; Object.keys(d.disabledOptions || {}).forEach(k => { st.offOpt[k] = (d.disabledOptions[k] || []).map(String); }); st.prices = Object.assign({}, d.prices || {}); st.descs = Object.assign({}, d.descs || {});
+      lastState = d; st.off = new Set(d.disabledProducts || []); st.offOpt = {}; Object.keys(d.disabledOptions || {}).forEach(k => { st.offOpt[k] = (d.disabledOptions[k] || []).map(String); }); st.prices = Object.assign({}, d.prices || {}); st.descs = Object.assign({}, d.descs || {}); promoSt = normPromo(d.promo);
     } catch (e) {}
     admOpen = true; fab.hidden = true; document.body.classList.add("adm-open");
     view = "prod"; render(); panel.hidden = false; panel.scrollTop = 0;
