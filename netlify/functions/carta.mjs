@@ -11,8 +11,9 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const money = n => "$" + Number(n).toLocaleString("es-CL");
 
-const vacio = () => ({ off: [], offOpt: {}, prices: {}, descs: {}, t: 0 });
-const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, t: s.t });
+const PROMO0 = { on: false, pct: 20, label: "Black Friday", agr: true, beb: false };
+const vacio = () => ({ off: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
+const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, t: s.t });
 
 export async function handle(req, store, env) {
   if (req.method === "GET") {
@@ -29,6 +30,20 @@ export async function handle(req, store, env) {
 
   const s = (await store.get("estado", { type: "json" })) || vacio();
   s.off = Array.isArray(s.off) ? s.off : []; s.offOpt = s.offOpt || {}; s.prices = s.prices || {}; s.descs = s.descs || {};
+  if (b.op === "promo") {   // descuento general: encender/apagar, porcentaje (1 a 50) y nombre
+    const pct = Number(b.pct);
+    if (typeof b.on !== "boolean" || !Number.isInteger(pct) || pct < 1 || pct > 50) return J(400, { ok: false, error: "Descuento inválido (de 1 a 50 %)." });
+    const label = clean(b.label, 30) || PROMO0.label, prev = s.promo || PROMO0;
+    s.promo = { on: b.on, pct, label, agr: b.agr !== false, beb: b.beb === true };
+    const inc = (s.promo.agr ? "" : ", sin agregados ni salsas") + (s.promo.beb ? ", con bebidas" : "");
+    const text = b.on ? "Activó " + label + ": " + pct + "% de descuento" + inc : (prev.on ? "Apagó " + label + " (" + pct + "%)" : "Guardó " + label + " " + pct + "% (apagado)");
+    s.t = Date.now();
+    await store.setJSON("estado", s);
+    const lg = (await store.get("log", { type: "json" })) || [];
+    lg.unshift({ t: s.t, who: clean(b.who, 30) || "Sin nombre", text });
+    await store.setJSON("log", lg.slice(0, 500));
+    return J(200, { ok: true, state: publico(s) });
+  }
   const ids = b.op === "offMany" ? b.ids : [b.id];
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 80 || !ids.every(i => typeof i === "string" && ID.test(i))) return J(400, { ok: false, error: "Producto inválido." });
   const opt = b.opt === undefined || b.opt === null ? null : b.opt;
