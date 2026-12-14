@@ -66,7 +66,7 @@ async function nuevoNumero(store) {
   }
   throw new Error("No se pudo numerar el pedido.");
 }
-const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
+const vista = o => ({ pagado: !!o.pagoMp, numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
   direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
 const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null });
 

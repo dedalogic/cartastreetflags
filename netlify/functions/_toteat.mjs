@@ -112,7 +112,7 @@ export async function crearPedidoToteat(b, e) {
   const intentos = [];
   for (let n = 0; n < variantes.length; n++) {
     const [nombre, url, body] = variantes[n];
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2000);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
     try {
       if (n) await new Promise(r => setTimeout(r, 1050)); // límite de Toteat: 1 pedido por segundo
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal });
@@ -123,7 +123,9 @@ export async function crearPedidoToteat(b, e) {
       intentos.push(nombre + ": " + String((j.msg && j.msg.texto) || j.raw || "?") + " / " + String((j.errors && j.errors[0]) || "").slice(0, 60));
       if (j && j.msg && /authoriz/i.test(String(j.msg.texto))) break; // credenciales mal: no sirve reintentar
     } catch (err) {
-      intentos.push(nombre + ": " + (err && err.name === "AbortError" ? "sin respuesta a tiempo" : "sin conexión"));
+      const lento = err && err.name === "AbortError";
+      intentos.push(nombre + ": " + (lento ? "sin respuesta a tiempo" : "sin conexión"));
+      if (lento) break;   // Toteat pudo haber recibido el pedido: no se prueba otra variante (evita duplicados)
     } finally { clearTimeout(t); }
   }
   return json(502, { ok: false, ref, toteat: { intentos } });

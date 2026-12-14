@@ -30,11 +30,12 @@ export async function handle(req, store, env, deps = {}){
   if (o.pagoMp) return J(200, { ok: true, paid: true, already: true });
   if (o.estado !== "esperando_pago") return J(409, { ok: false, error: "Este pedido ya no admite pago." });
   const base = origen(req, env), email = /^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(o.cliente.email || "") ? o.cliente.email : undefined;
+  const q = "&n=" + encodeURIComponent(o.numero) + "&tk=" + encodeURIComponent(o.tk);
   const pref = {
     items: [{ id: o.numero, title: "Pedido Street Flags " + o.numero, quantity: 1, currency_id: "CLP", unit_price: Number(amountString(o.total)) }],
     external_reference: o.numero,
     notification_url: base + "/.netlify/functions/mp-webhook?topic=payment",
-    back_urls: { success: base + "/carta?mp=success", failure: base + "/carta?mp=failure", pending: base + "/carta?mp=pending" },
+    back_urls: { success: base + "/carta?mp=success" + q, failure: base + "/carta?mp=failure" + q, pending: base + "/carta?mp=pending" + q },
     auto_return: "approved", binary_mode: true,
     payer: { ...(email ? { email } : {}), name: o.cliente.nombre },
     payment_methods: { installments: 1, excluded_payment_types: [{ id: "ticket" }, { id: "atm" }, { id: "bank_transfer" }] },
