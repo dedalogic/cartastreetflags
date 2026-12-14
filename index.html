@@ -1466,7 +1466,7 @@ body:has(.drawer.on) .verbar{display:none !important}
         <label for="caddr">Dirección exacta</label>
         <div class="addr-row">
           <input id="caddr" type="text" autocomplete="off" enterkeyhint="search" placeholder="Calle y número, ej: Av. Arturo Prat 1234" aria-describedby="zoneBox" required>
-          <button type="button" class="addr-go" id="addrGo">Buscar</button>
+          <button type="button" class="addr-go" id="addrGo" hidden>Buscar</button>
           <ul class="addr-sug" id="addrSug" role="listbox" aria-label="Sugerencias de dirección" hidden></ul>
         </div>
         <label for="cunit">Casa, depto o referencia (opcional)</label>
@@ -3016,12 +3016,16 @@ function zoneAt(lat, lng){
   const id = g.zonas[k]; return ZONAS.find(z => z.id === id) || null;
 }
 var DEL = { st:"idle", zone:null, lat:null, lon:null, label:"", opts:[] };
-function feeNow(){ return (DEL && DEL.st === "ok" && DEL.zone) ? DEL.zone.precio : 0; }
+var FEE_FIJO = 3500;   // delivery: precio único para todos (sin zonas)
+function feeNow(){ return tipo() === "retiro" ? 0 : FEE_FIJO; }
 const MAPA = { css:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", js:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", centro:[-20.2307, -70.1357] };
 
 function setDel(p){ Object.assign(DEL, p); renderZone(); }
 function renderZone(){
   const box = $("#zoneBox"), go = $("#addrGo");
+  if (go) go.hidden = true; if (box){ box.hidden = true; box.className = "zone-box"; box.innerHTML = ""; }
+  syncTipo(); return;   // dirección libre y delivery fijo: sin zonas ni búsqueda
+  /* código de zonas desactivado */
   go.setAttribute("aria-busy", DEL.st === "searching"); go.textContent = DEL.st === "searching" ? "Buscando…" : "Buscar";
   const showMap = `<button type="button" class="zb" data-zmap>Marcar mi ubicación en el mapa</button>`;
   let h = "", cls = "";
@@ -3101,10 +3105,10 @@ $("#caddr").addEventListener("keydown", e => { if (e.key === "Enter"){ e.prevent
 $("#caddr").addEventListener("input", () => { if (DEL.st !== "idle"){ geoSeq++; setDel({ st:"idle", zone:null, lat:null, lon:null, label:"", opts:[] }); } });
 
 /* ---------- Google Places: sugerencias mientras se escribe ---------- */
-const GKEY = (CONFIG.googleKey || "").trim();
+const GKEY = "";   // sin autocompletar de Google: la dirección se escribe libre
 let gReady = null, gTok = null, gTimer = 0, gSeq = 0, gSug = [], gAct = -1, gFailed = false;
 const useGoogle = () => !!GKEY && !gFailed;
-function applyProvider(){ $("#addrGo").hidden = useGoogle(); $("#caddr").setAttribute("enterkeyhint", useGoogle() ? "done" : "search"); }
+function applyProvider(){ $("#addrGo").hidden = true; $("#caddr").setAttribute("enterkeyhint", useGoogle() ? "done" : "search"); }
 function loadGoogle(){
   if (gReady) return gReady;
   gReady = new Promise((ok, no) => {
@@ -3206,8 +3210,6 @@ $("#send").addEventListener("click", () => {
   const phone = phoneDigits.length === 9 ? "56" + phoneDigits : (phoneDigits.length === 8 ? "569" + phoneDigits : phoneDigits);
   if (miniQty() > burgerQty()){ err.textContent = "La bebida mini es 1 por cada burger. Quita " + (miniQty() - burgerQty()) + " bebida(s) mini o suma otra burger."; return; }
   if (delivery && addr.length < 5){ err.textContent = "Escribe tu dirección para el delivery."; $("#caddr").focus(); return; }
-  if (delivery && DEL.st === "out"){ err.textContent = "Esa dirección está fuera de cobertura. Elige retiro en local."; return; }
-  if (delivery && DEL.st !== "ok" && DEL.st !== "unconf"){ err.textContent = DEL.st === "pin" ? "Marca tu casa en el mapa para calcular el delivery." : (useGoogle() ? "Elige tu dirección de la lista de sugerencias." : "Toca Buscar para calcular tu delivery."); if (DEL.st === "idle") (useGoogle() ? $("#caddr") : $("#addrGo")).focus(); return; }
   err.textContent = "";
   const unit = $("#cunit").value.trim(), fee = delivery ? feeNow() : 0;
   track("whatsapp_click", {fulfillment:delivery ? "delivery" : "retiro", order_total:sum, cart_items:ls.reduce((a,l)=>a+l.qty,0), product_ids:ls.map(l=>l.it.id)});
@@ -3467,8 +3469,6 @@ const valWho = () => {
 const valWhere = () => {
   const a = $("#caddr").value.trim();
   if (a.length < 5) return ["Escribe tu dirección para el delivery.", "#caddr"];
-  if (DEL.st === "out") return ["Esa dirección está fuera de cobertura. Elige retiro en local.", ""];
-  if (DEL.st !== "ok" && DEL.st !== "unconf") return [DEL.st === "pin" ? "Marca tu casa en el mapa para calcular el delivery." : (useGoogle() ? "Elige tu dirección de la lista de sugerencias." : "Toca Buscar para calcular tu delivery."), "#caddr"];
   return null;
 };
 const ckFail = r => { $("#err").textContent = r[0]; if (r[1]) $(r[1]).focus(); };
