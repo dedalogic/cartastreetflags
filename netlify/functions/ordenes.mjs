@@ -66,7 +66,8 @@ async function nuevoNumero(store) {
   }
   throw new Error("No se pudo numerar el pedido.");
 }
-const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo });
+const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
+  direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
 const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null });
 
 async function listar(store) {
@@ -100,7 +101,7 @@ export async function handle(req, store, env, deps = {}) {
     for (const n of idx.slice(0, 40)) { const o = await store.get("o/" + n, { type: "json" }); if (o && o.cliente && o.cliente.telefono === tel && o.estado === "por_aprobar" && now - o.t < 30 * 60000) pend++; }
     if (pend >= 4) return J(429, { ok: false, error: "Ya tienes pedidos esperando confirmación. Escríbenos por WhatsApp." });
     const mp = b.metodo === "mp";
-    if (mp && !/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(v.ok.cliente.email)) return J(400, { ok: false, error: "Escribe un correo válido." });
+    if (mp && v.ok.cliente.email && !/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(v.ok.cliente.email)) return J(400, { ok: false, error: "Escribe un correo válido." });
     if (mp && !(env.SF_MP_ENABLED === "true" && env.MERCADOPAGO_ACCESS_TOKEN)) return J(403, { ok: false, error: "El pago con tarjeta no está disponible por ahora." });
     const numero = await nuevoNumero(store), tk = randomBytes(12).toString("hex");
     const o = { numero, tk, t: now, estado: mp ? "esperando_pago" : "por_aprobar", metodo: mp ? "mp" : "transferencia", ...v.ok, hist: [{ t: now, who: "cliente", text: "Pedido creado" }] };

@@ -55,6 +55,17 @@ export async function conciliar(store, mpOrder, env, enviar){
   return { outcome: "paid", pedido: o };
 }
 
+// Pago suelto de Checkout Pro (botón Mercado Pago): se consulta el pago real y se concilia con la misma regla.
+export async function conciliarPago(store, paymentId, env, deps = {}){
+  const r = deps.getPayment ? { ok: true, data: await deps.getPayment(paymentId, env) } : await mpFetch("/v1/payments/" + encodeURIComponent(paymentId), {}, env);
+  if (!r.ok || !r.data) throw new Error("Mercado Pago respondió " + r.status);
+  return conciliarPagoData(store, r.data, env, deps.enviar);
+}
+export async function conciliarPagoData(store, pay, env, enviar){
+  if (pay.status !== "approved") return { outcome: "ignored", status: pay.status };
+  return conciliar(store, { id: pay.id, external_reference: pay.external_reference, status: "processed", status_detail: "accredited", total_paid_amount: pay.transaction_amount }, env, enviar);
+}
+
 const DECLINES = {
   cc_rejected_insufficient_amount: "Tu tarjeta no tiene saldo suficiente.",
   cc_rejected_bad_filled_security_code: "El código de seguridad (CVV) no es correcto.",

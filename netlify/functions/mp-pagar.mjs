@@ -20,7 +20,10 @@ export async function handle(req, store, env, deps = {}){
   if (!type || typeof p.token !== "string" || !p.token || !/^[a-z0-9_]{2,40}$/i.test(String(p.payment_method_id || ""))) return J(400, { ok: false, error: "Revisa los datos de tu tarjeta e inténtalo de nuevo." });
   const attempt = /^[A-Za-z0-9-]{8,64}$/.test(String(b.attempt || "")) ? b.attempt : randomUUID();
   const key = createHash("sha256").update(o.numero + ":" + attempt).digest("hex").slice(0, 48), total = amountString(o.total);
-  const payer = { email: o.cliente.email };
+  const EM = /^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/;
+  const email = EM.test(o.cliente.email || "") ? o.cliente.email : clean(p.payer && p.payer.email, 120).toLowerCase();
+  if (!EM.test(email)) return J(400, { ok: false, error: "Escribe un correo válido para tu comprobante." });
+  const payer = { email };
   const id = p.payer && p.payer.identification;
   if (id && id.type && id.number) payer.identification = { type: clean(id.type, 20), number: clean(id.number, 30) };
   const mp = await mpFetch("/v1/orders", { method: "POST", idempotencyKey: key, body: {
