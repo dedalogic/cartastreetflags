@@ -84,14 +84,15 @@ export async function crearPedidoToteat(b, e) {
     return { lineNumber: i + 1, quantity: l.quantity, comment: l.comment || "", amountBeforeTax: antes, tax: [{ name: "IVA", value: r2(despues - antes) }], amountAfterTax: despues, productCode: l.productCode, productName: l.name.replace(/ \[SIN CODIGO\]$/, ""), category: "Carta web", discount: 0 };
   });
   const lineasT = aT(lineas), lineasPlanoT = aT(lineasPlano);
-  const pago = [{ id: Number(ref), ref: Number(ref.slice(-6)), amount: total, amountPaid: total, tip: 0, commission: [], paymentType: 9001, operationDate: hora, discount: [], pending: true }];
+  const payType = Number(String(e.TOTEAT_PAYTYPE_TRANSFER || "").trim()) || 0;   // código de "Transferencia" en Toteat (variable de Netlify)
+  const pago = [{ id: Number(ref), ref: Number(ref.slice(-6)), amount: total, amountPaid: total, tip: 0, commission: [], paymentType: payType || 9001, operationDate: hora, discount: [], pending: !(b.pagado && payType) }];   // pedido ya pagado (tarjeta o transferencia aprobada): llega con el medio de pago puesto y se puede cerrar
   const cliente = { name: clean(c.nombre, 80) || "Cliente web" };
   const tel = Number(String(c.telefono || "").replace(/\D/g, ""));
   if (tel > 0 && tel < 1e13) cliente.phoneNumber = tel;
   if (delivery) cliente.delivery = { address: clean(c.direccion, 160) + (c.detalle ? ", " + clean(c.detalle, 80) : ""), city: "Iquique", country: "Chile" };
   const armar = (pagos, refv, lt = lineasT) => ({
     restaurantId: Number(e.TOTEAT_XIR), localNumber: Number(e.TOTEAT_XIL), orderId: 0, orderReference: refv,
-    status: "new", type: delivery ? "delivery" : "takeaway", channel: "webstore", vendorName: "Street Flags Carta Web",
+    status: String(e.TOTEAT_STATUS||"").trim() || "new", type: delivery ? "delivery" : "takeaway", channel: "webstore", vendorName: "Street Flags Carta Web",
     comment: comentario,
     document: { deliveryDate: hora, comment: comentario, payments: pagos, line: lt, customer: cliente, dispatcher: {} },
     operationDate: hora, modifiedDate: hora

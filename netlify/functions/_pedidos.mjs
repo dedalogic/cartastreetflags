@@ -10,7 +10,7 @@ export async function enviarACocina(store, o, env, who, enviar = crearPedidoTote
   o.estado = "enviando"; o.lock = Date.now(); await store.setJSON("o/" + o.numero, o);
   const pagoTxt = o.metodo === "mp" ? "Mercado Pago pagado" : "transferencia aprobada";
   let res;
-  try { res = await enviar({ prueba: false, tipo: o.tipo, fee: o.fee, cliente: o.cliente, lineas: o.lineas, numero: o.numero, pagoTxt }, env); }
+  try { res = await enviar({ prueba: false, tipo: o.tipo, fee: o.fee, cliente: o.cliente, lineas: o.lineas, numero: o.numero, pagoTxt, pagado: true }, env); }
   catch (e) { res = { statusCode: 500, body: JSON.stringify({ ok: false, error: "No se pudo contactar a Toteat." }) }; }
   let j = {}; try { j = JSON.parse(res.body); } catch (_) {}
   o.hist = o.hist || [];
