@@ -1112,6 +1112,43 @@ body.tk-open{overflow:hidden}
 .pm-e{width:100%;box-sizing:border-box;margin-top:8px;border:2px solid #d9d2c7;border-radius:12px;padding:12px;font:500 15px Inter,system-ui,sans-serif}
 .pm-e[hidden]{display:none}
 .mp-c{max-height:92vh;overflow:auto}.mp-err{color:#c0392b;font:600 14px Inter,system-ui,sans-serif;margin:0 0 8px;min-height:0}
+
+.sh-q,.sh-h b{font-family:Inter,system-ui,sans-serif;font-weight:900;letter-spacing:0;color:var(--text)}
+.sheet .sh-q{font-size:24px;line-height:1.15}
+.sh-screen .sh-back,.sh-back{border:0;background:none;box-shadow:none;color:var(--text);padding:0;display:grid;place-items:center}
+.sh-tiles.bt .sh-tile{background:var(--surface);border:2px solid var(--line);color:var(--text);border-radius:16px;padding:10px 8px 12px}
+.sh-tiles.bt .sh-tile[aria-checked="true"]{border-color:#FF56A7;background:rgba(255,86,167,.14)}
+.sh-tiles.bt .sh-thumb{width:100%;height:auto;aspect-ratio:1/1;border:0;border-radius:12px;background:transparent;object-fit:cover}
+.sh-tiles.bt.c3{grid-template-columns:1fr 1fr 1fr}.sh-tiles.bt.c3 b{font-size:12px}
+.sh-tiles.bt .ck{display:none}
+.sheet .sh-h .x{border:0;background:none;box-shadow:none;color:var(--text);width:44px;height:44px;display:grid;place-items:center;padding:0}
+
+.sh-tile.multi.st{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;min-height:0}
+.sh-tile.multi.st .tl-main{position:static;height:auto;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:transparent}
+.sh-tile.multi.st .sh-thumb{width:100%;height:100%;max-height:none;flex:none;border:0;border-radius:12px;object-fit:cover}
+.sh-tile.multi.st .st-n{border:0;background:none;color:var(--text);padding:0;text-align:center;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.sh-tile.multi.st .tl-q.st-q{position:static;display:flex;justify-content:center;align-items:center;gap:6px;padding:0;background:none;box-shadow:none;border-radius:0}
+.sh-tile.multi.st .tl-q button{width:auto;height:auto;font:inherit}
+.st-add{width:100%;border:0;border-radius:12px;background:#FF56A7;color:#fff;font:800 14px Inter,system-ui,sans-serif;padding:11px 6px;cursor:pointer}
+.sh-tile.multi.st .tl-q .st-add,.sh-tile.multi.st .tl-q button.st-add{display:block;width:100%;height:auto;min-height:0;border:0;border-radius:12px;background:#FF56A7;color:#fff;font:800 14px Inter,system-ui,sans-serif;padding:11px 4px;white-space:nowrap;box-shadow:none}
+.sh-tile.multi.st .tl-q .st-add{width:100% !important;height:auto !important;border-radius:12px !important;color:#fff !important;background:#FF56A7 !important;font-size:14px !important}
+.sh-tile.multi.st .tl-q .qp:not(.st-add),.sh-tile.multi.st .tl-q .qm,.sd-q .qp,.sd-q .qm{color:#fff !important;background:#FF56A7 !important}
+.st-add[aria-disabled="true"]{opacity:.45}
+.sh-tile.multi.st .tl-q{width:100%}
+.sh-tile.multi.st .tl-q .qm,.sh-tile.multi.st .tl-q .qp:not(.st-add),.sd-q .qm,.sd-q .qp{width:44px;height:44px;border:0;border-radius:50%;background:#FF56A7;color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;padding:0;cursor:pointer}
+.sh-tile.multi.st .tl-q .qn,.sd-q .qn{min-width:28px;text-align:center;font:800 18px Inter,system-ui,sans-serif;color:var(--text)}
+.sd{z-index:99999}.sd-c{max-height:92vh;overflow:auto}
+.sd-ph{position:relative;margin:6px -6px 10px;border-radius:16px;overflow:hidden;aspect-ratio:1/1;max-height:42vh;background:#eee}
+.sd-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sd-a{position:absolute;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;padding:6px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.sd-a.l{left:4px}.sd-a.r{right:4px}
+.sd-dots{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.sd-dots i{width:7px;height:7px;border-radius:50%;background:#d8d0c5}.sd-dots i.on{background:#FF56A7}
+.sd-q{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}
+
+.verbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto;border:0;border-radius:16px;background:#FF56A7;color:#fff;font:800 16px Inter,system-ui,sans-serif;padding:16px 20px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+.verbar[hidden]{display:none}
+body.has-verbar{padding-bottom:84px}
+body.tk-open .verbar,body.adm-open .verbar{display:none}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -2153,6 +2190,8 @@ function renderCart(){
   cbadge.textContent = count; cbadge.hidden = count === 0;
   cartbtn.setAttribute("aria-label", count ? "Ver pedido: " + count + (count === 1 ? " producto, " : " productos, ") + fmt(sum) : "Ver pedido");
   cartbtn.title = count ? fmt(sum) : "";
+  { let vb = $("#verBar"); if (!vb){ vb = document.createElement("button"); vb.id = "verBar"; vb.type = "button"; vb.className = "verbar"; vb.addEventListener("click", () => cartbtn.click()); document.body.appendChild(vb); }
+    vb.hidden = count === 0; vb.innerHTML = '<span>Ver pedido</span><b>' + fmt(sum) + '</b>'; document.body.classList.toggle("has-verbar", count > 0); }
   $("#lines").innerHTML = ls.length ? ls.map(l => { const detail = cartDetail(l), thumb = cartPhotoSrc(l); return `<div class="line">
       ${thumb ? `<img class="line-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async">` : `<span class="line-thumb-ph" aria-hidden="true"></span>`}
       <div class="line-content">
@@ -2319,7 +2358,9 @@ document.addEventListener("click", e => {
     track("sauce_selected", {product_id:sid,sauce:itx.pick.list[px]});
     const cardx = document.querySelector('.item[data-id="' + sid + '"]');
     if (cardx){ swapPhoto(cardx); syncCard(cardx); }
-    shCtx.invalid = ""; refreshStep(); return;
+    shCtx.invalid = ""; refreshStep();
+    { const o2 = itx.options ? S(sid).o : 0, stg = stagesOf(itx, o2); if (shCtx.stage === "pick" && stg.length > 1 && stg[stg.length - 1] !== "pick") setTimeout(() => { const go = $("[data-sh-go]"); if (shCtx && shCtx.id === sid && shCtx.stage === "pick" && go) go.click(); }, 180); }
+    return;
   }
   if (t.dataset.shC !== undefined && shCtx){ shCtx.c = +t.dataset.shC; if (!shCtx.c) shCtx.drink = -1; track("combo_selected",{product_id:shCtx.id,selected:!!shCtx.c}); drawSheet(); const f = $('[data-sh-c="' + shCtx.c + '"]'); if (f) f.focus(); return; }
   if (t.dataset.shDrink !== undefined && shCtx){ shCtx.drink = +t.dataset.shDrink; shCtx.invalid = ""; const itx=IDX[shCtx.id], ox=itx.options ? S(shCtx.id).o : 0; track("drink_selected",{product_id:shCtx.id,drink:drinkDisplay(itx,ox,shCtx.c,shCtx.drink)}); drawSheet(); const f = $('[data-sh-drink="' + shCtx.drink + '"]'); if (f) f.focus(); return; }
@@ -2435,7 +2476,7 @@ function decExtra(x){
   if (q > 0) shCtx.ex[x] = q; else delete shCtx.ex[x];
   shCtx.limit = -1; track("extra_removed",{parent_product_id:shCtx.id,extra_id:x,extra_name:IDX[x].name}); refreshStep();
 }
-const qCtrl = (id, q, full) => `${q ? `<button type="button" class="qm" data-sh-dec="${esc(id)}" aria-label="Quitar uno de ${esc(IDX[id].name)}">−</button><span class="qn" aria-live="polite">${q}</span>` : ""}<button type="button" class="qp sh-extra" data-sh-extra="${esc(id)}" aria-disabled="${full}" aria-label="Agregar ${q ? "uno más de " : ""}${esc(IDX[id].name)}">+</button>`;
+const qCtrl = (id, q, full, sauce) => sauce && !q ? `<button type="button" class="qp sh-extra st-add" data-sh-extra="${esc(id)}" aria-disabled="${full}">Agregar · ${fmt(IDX[id].price)}</button>` : `${q ? `<button type="button" class="qm" data-sh-dec="${esc(id)}" aria-label="Quitar uno de ${esc(IDX[id].name)}">−</button><span class="qn" aria-live="polite">${q}</span>` : ""}<button type="button" class="qp sh-extra" data-sh-extra="${esc(id)}" aria-disabled="${full}" aria-label="Agregar ${q ? "uno más de " : ""}${esc(IDX[id].name)}">+</button>`;
 const screensOf = it => [it.extras ? "extras" : "", it.sauces ? "sauces" : ""].filter(Boolean);
 const sauceMsg = it => {
   if (it.sauceMsg) return it.sauceMsg;
@@ -2471,7 +2512,7 @@ function groupHTML(it, g){
   const items = ids.map(id => {
     const q = shCtx.ex[id] || 0, th = thumbOf(id), nm = esc(IDX[id].name);
     const sn = esc(IDX[id].name.replace(/^Salsa /, ""));
-    return `<div class="sh-tile multi" data-id="${esc(id)}" data-q="${q}" data-selected="${q > 0}"><button type="button" class="tl-main sh-extra" data-sh-extra="${esc(id)}" aria-disabled="${full}" aria-label="Agregar ${nm}">${th ? `<img class="sh-thumb" src="${esc(th)}" alt="" onerror="this.style.display='none'">` : ""}<span class="tt"><b>${sn}</b><i>+ ${fmt(IDX[id].price)}</i></span></button><div class="tl-q">${qCtrl(id, q, full)}</div></div>`;
+    return `<div class="sh-tile multi st" data-id="${esc(id)}" data-q="${q}" data-selected="${q > 0}"><button type="button" class="tl-main st-ph" data-sh-sdet="${esc(id)}" aria-label="Ver ${nm}">${th ? `<img class="sh-thumb" src="${esc(th)}" alt="" onerror="this.style.display='none'">` : ""}</button><button type="button" class="st-n" data-sh-sdet="${esc(id)}"><b>${sn}</b></button><div class="tl-q st-q">${qCtrl(id, q, full, true)}</div></div>`;
   }).join("");
   return `<div class="sh-tiles${open ? " exp" : ""}" role="group" aria-label="${esc(g.label)}">${items}</div>`;
 }
@@ -2489,7 +2530,7 @@ const ctaOf = (it, o, stage) => {
   const none = stage === "sauces" ? "sin salsa" : "sin extras";
   const dis = stage === "pick" && S(it.id).p < 0;
   let label;
-  if (stage === "extras" || stage === "sauces") label = last ? (sel ? "+ Agregar · " : "Agregar " + none + " · ") + fmt(sheetTotal()) : (sel ? "Continuar" : "Seguir " + none);
+  if (stage === "extras" || stage === "sauces") label = last ? (sel ? "+ Agregar · " : "Agregar " + none + " · ") + fmt(sheetTotal()) : "Continuar";
   else if (dis) label = "Elige una opción";
   else label = last ? "+ Agregar · " + fmt(sheetTotal()) : "Continuar";
   return {label, last, dis};
@@ -2497,15 +2538,44 @@ const ctaOf = (it, o, stage) => {
 function screenHTML(it, stage, q, body, hint){
   const o = it.options ? S(it.id).o : 0, st = stagesOf(it, o), i = st.indexOf(stage), n = st.length, c = ctaOf(it, o, stage);
   const dots = n > 1 ? `<span class="sh-dots" role="img" aria-label="Paso ${i + 1} de ${n}">${st.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span>` : "";
-  const back = n > 1 ? `<button type="button" class="sh-back${i === 0 ? " is-off" : ""}" data-sh-protein-back aria-label="Volver"${i === 0 ? ' tabindex="-1" aria-hidden="true"' : ""}>←</button>` : "<span></span>";
+  const back = n > 1 ? `<button type="button" class="sh-back${i === 0 ? " is-off" : ""}" data-sh-protein-back aria-label="Volver"${i === 0 ? ' tabindex="-1" aria-hidden="true"' : ""}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : "<span></span>";
   const btn = `<button type="button" class="add sh-add" ${c.last ? "data-sh-add" : "data-sh-go"} aria-disabled="${c.dis}">${esc(c.label)}</button>`;
   return `<div class="sh-screen${(n > 1 || stage === "sauces") ? " tall" : ""}${shCtx.still ? " still" : ""}">${n > 1 ? `<div class="sh-progress">${back}${dots}</div>` : ""}<div class="sh-qb"><p class="sh-q">${esc(q)}</p>${hint !== undefined ? `<p class="sh-hint" aria-live="polite">${hint}</p>` : ""}</div>${body}${btn}</div>`;
 }
 function stepHTML(it, kind){
-  const q = kind === "sauces" ? sauceMsg(it) : "Súmale un extra";
+  const q = kind === "sauces" ? sauceMsg(it) : "Dale tu toque personal";
   const out = screenHTML(it, kind, q, groupHTML(it, it[kind]), kind === "sauces" ? hintOf(it, kind) : undefined);
-  return kind !== "sauces" ? out : out.replace('<div class="sh-qb">', '<div class="sh-qb mas"><img class="sh-mascot" src="' + esc(assetPath("isotipo.png")) + '" alt="" onerror="this.style.display=\'none\'">');
+  return out;
 }
+
+/* ---------- Tarjeta de detalle de salsa ---------- */
+const SD = { ids: [], i: 0, x0: 0 };
+const CHV = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function sdDraw(){
+  let b = $("#sdet");
+  if (!b){ b = document.createElement("div"); b.id = "sdet"; b.className = "tk sd"; b.hidden = true; document.body.appendChild(b);
+    b.addEventListener("touchstart", e => { SD.x0 = e.touches[0].clientX; }, { passive: true });
+    b.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - SD.x0; if (Math.abs(dx) > 50) sdGo(dx < 0 ? 1 : -1); }, { passive: true }); }
+  if (!shCtx) return;
+  const id = SD.ids[SD.i], x = IDX[id], q = shCtx.ex[id] || 0, it = IDX[shCtx.id], g = it.sauces, full = !!(g && g.max && grpSel(g) >= g.max), th = thumbOf(id);
+  b.innerHTML = `<div class="tk-c sd-c"><button type="button" class="tk-x" data-sdx aria-label="Cerrar">${CHV("M6 6l12 12M18 6L6 18")}</button><div class="sd-ph">${SD.ids.length > 1 ? `<button type="button" class="sd-a l" data-sdgo="-1" aria-label="Salsa anterior">${CHV("M15 5l-7 7 7 7")}</button><button type="button" class="sd-a r" data-sdgo="1" aria-label="Salsa siguiente">${CHV("M9 5l7 7-7 7")}</button>` : ""}${th ? `<img src="${esc(th)}" alt="${esc(x.name)}">` : ""}</div>` +
+    (SD.ids.length > 1 ? `<div class="sd-dots">${SD.ids.map((_, k) => `<i class="${k === SD.i ? "on" : ""}"></i>`).join("")}</div>` : "") +
+    `<h2>${esc(x.name)}</h2><p class="tk-m">${esc(x.desc || "")}</p>` +
+    (q ? `<div class="sd-q"><button type="button" class="qm" data-sh-dec="${esc(id)}" data-sdref aria-label="Quitar uno">−</button><span class="qn">${q}</span><button type="button" class="qp sh-extra" data-sh-extra="${esc(id)}" data-sdref aria-disabled="${full}" aria-label="Agregar uno más">+</button></div>` : `<button type="button" class="tk-b sh-extra" data-sh-extra="${esc(id)}" data-sdref aria-disabled="${full}">Agregar · ${fmt(x.price)}</button>`) +
+    `</div>`;
+  b.hidden = false;
+}
+function sdGo(d){ SD.i = (SD.i + d + SD.ids.length) % SD.ids.length; sdDraw(); }
+function sdOpen(id){
+  const it = IDX[shCtx.id], g = it.sauces, gi = groupsOf(it).indexOf(g), open = !!shCtx.allG[gi];
+  SD.ids = open ? g.ids.concat(g.all.filter(x => g.ids.indexOf(x) < 0)) : g.ids.slice(); SD.i = Math.max(0, SD.ids.indexOf(id)); sdDraw();
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-sh-sdet]"); if (o && shCtx){ e.stopPropagation(); sdOpen(o.dataset.shSdet); return; }
+  if (e.target.closest("[data-sdx]")){ const b = $("#sdet"); if (b) b.hidden = true; return; }
+  const gbtn = e.target.closest("[data-sdgo]"); if (gbtn){ sdGo(+gbtn.dataset.sdgo); return; }
+  if (e.target.closest("[data-sdref]")) setTimeout(() => { const b = $("#sdet"); if (b && !b.hidden) sdDraw(); }, 0);
+}, true);
 function refreshStep(){
   const it = IDX[shCtx.id], o = it.options ? S(it.id).o : 0, sh = $("#sheet");
   sh.querySelectorAll("[data-sh-extra]").forEach(b => {
@@ -2514,7 +2584,7 @@ function refreshStep(){
   });
   if (it.sauces) sh.querySelectorAll(".sh-tile.multi").forEach(t => {
     const id = t.dataset.id, q = shCtx.ex[id] || 0, g = it.sauces, full = !!(g.max && grpSel(g) >= g.max);
-    t.dataset.q = q; t.dataset.selected = q > 0; t.querySelector(".tl-main").setAttribute("aria-disabled", full); t.querySelector(".tl-q").innerHTML = qCtrl(id, q, full);
+    t.dataset.q = q; t.dataset.selected = q > 0; t.querySelector(".tl-main").setAttribute("aria-disabled", full); t.querySelector(".tl-q").innerHTML = qCtrl(id, q, full, true);
   });
   sh.querySelectorAll("[data-sh-pick]").forEach(b => b.setAttribute("aria-checked", S(it.id).p === +b.dataset.shPick));
   const h = sh.querySelector(".sh-hint"); if (h && shCtx.stage === "sauces") h.innerHTML = hintOf(it, "sauces");
@@ -2523,7 +2593,7 @@ function refreshStep(){
 function drawSheet(){
   shCtx.still = shCtx.drawn === shCtx.stage; shCtx.drawn = shCtx.stage;
   const it = IDX[shCtx.id], s = S(it.id), o = it.options ? s.o : 0, cb = comboOf(it, o);
-  const head = sub => `<div class="sh-h"><div><b id="sh-t">${esc(it.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div><button class="x" type="button" data-sh-x aria-label="Cerrar">✕</button></div>`;
+  const head = sub => `<div class="sh-h"><div><b id="sh-t">${esc(it.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div><button class="x" type="button" data-sh-x aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   if (it.pickInSheet && shCtx.stage === "pick"){
     const pk = it.pick;
     const sauceOf = n => Object.values(IDX).find(x => x.id.indexOf("s-") === 0 && x.name === n);
@@ -2560,7 +2630,10 @@ function drawSheet(){
   let bundle = "";
   if (it.bundleChoices && it.bundleChoices.length){
     const totalSteps = it.bundleChoices.length, gi = Math.max(0, Math.min(shCtx.step || 0, totalSteps - 1)), g = it.bundleChoices[gi];
-    bundle = `<div class="sh-step"><div class="sh-progress"><span>${gi > 0 ? `<button type="button" class="sh-back" data-sh-prev aria-label="Volver">←</button>` : ""}</span><span>${gi + 1} de ${totalSteps}</span></div><div class="sh-ex${shCtx.invalid === "bundle" ? " is-missing" : ""}" role="radiogroup" aria-label="${esc(g.label)}"><p class="sh-lab">${esc(g.label)}</p><div class="sh-g">${g.list.map((name, vi) => `<button type="button" class="sh-opt" role="radio" aria-checked="${shCtx.bundle[gi] === vi}" data-sh-bundle-group="${gi}" data-sh-bundle-value="${vi}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>${esc(name)}</b></span></button>`).join("")}</div></div></div>`;
+    const PH = n => /^Picky Meat/.test(n) ? "picky-meat.jpg" : /^Picky Chicken/.test(n) ? "picky-chicken.jpg" : /Coca/.test(n) ? "coca.jpg" : /Sprite/.test(n) ? "sprite.jpg" : /Fanta/.test(n) ? "fanta.jpg" : "";
+    const bars = `<span class="sh-dots" role="img" aria-label="Paso ${gi + 1} de ${totalSteps}">${it.bundleChoices.map((_, k) => `<i class="${k <= gi ? "on" : ""}"></i>`).join("")}</span>`;
+    const bk = gi > 0 ? `<button type="button" class="sh-back" data-sh-prev aria-label="Volver"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : `<span class="sh-back is-off" aria-hidden="true"></span>`;
+    bundle = `<div class="sh-screen still"><div class="sh-progress">${bk}${bars}</div><div class="sh-qb"><p class="sh-q">${esc(g.label)}</p></div><div class="sh-tiles bt${g.list.length > 4 ? " c3" : ""}${shCtx.invalid === "bundle" ? " is-missing" : ""}" role="radiogroup" aria-label="${esc(g.label)}">${g.list.map((name, vi) => { const ph = PH(name); return `<button type="button" class="sh-tile" role="radio" aria-checked="${shCtx.bundle[gi] === vi}" data-sh-bundle-group="${gi}" data-sh-bundle-value="${vi}">${ph ? `<img class="sh-thumb" src="${esc(assetPath(ph))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<b>${esc(name)}</b></button>`; }).join("")}</div></div>`;
   }
   const showAdd = !it.bundleChoices || !it.bundleChoices.length || ((shCtx.step || 0) === it.bundleChoices.length - 1);
   $("#sheet").innerHTML = head(lab) + `${it.bundleChoices && it.bundleChoices.length ? bundle : `${radios}${drink}${ex}`}${showAdd ? `<button type="button" class="add sh-add" data-sh-add>+ Agregar · ${fmt(sheetTotal())}</button>` : ""}`;

@@ -1,0 +1,14 @@
+PAQUETE FINAL STREET FLAGS - sube TODO esto (reemplaza lo que exista). GitHub > Add file > Upload files.
+
+RAIZ DEL REPO:
+  index.html
+  coca.jpg, sprite.jpg, fanta.jpg
+
+CARPETA netlify/functions:
+  ordenes.mjs, _pedidos.mjs, _mp.mjs, mp-pagar.mjs, mp-webhook.mjs,
+  _toteat.mjs, _precios.mjs, pedido.mjs
+
+BORRAR en GitHub (si existe): netlify/functions/pedido.js
+
+NETLIFY: ya tienes las claves. SF_MP_ENABLED=false mantiene la tarjeta apagada; true la enciende.
+Compra online sigue oculta (soloLocal:true). Prueba en /delivery?prueba
