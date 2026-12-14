@@ -1074,6 +1074,37 @@ body.adm-open{overflow:hidden}
 .cat.compact .chip.nw{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:99px;background:#E5322D;color:#fff;font-family:inherit;font-size:9.5px;font-weight:700;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
 
 #brand{min-height:clamp(56px,16vw,92px);display:flex;align-items:center;justify-content:center}
+
+.tk{position:fixed;inset:0;z-index:99998;background:rgba(35,35,35,.72);display:flex;align-items:flex-end;justify-content:center}
+.tk[hidden]{display:none}
+.tk-c{position:relative;width:100%;max-width:520px;background:#FFFBF5;border-radius:22px 22px 0 0;padding:30px 22px 26px;font-family:Inter,system-ui,sans-serif;color:#232323}
+.tk-x{position:absolute;top:14px;right:14px;border:0;background:none;color:#232323;padding:6px;cursor:pointer}
+.tk-n{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#FF56A7}
+.tk-c h2{margin:6px 0 8px;font-size:26px;line-height:1.1;font-weight:900}
+.tk-m{margin:0 0 18px;font-size:15px;line-height:1.45;color:#444}
+.tk-bars{display:flex;gap:6px}.tk-bars i{flex:1;height:5px;border-radius:3px;background:#e6dfd5}.tk-bars i.on{background:#FF56A7}
+.tk-l{display:flex;gap:6px;margin:6px 0 16px}.tk-l span{flex:1;font-size:12px;color:#777}
+.tk-t{margin:0 0 16px;font-weight:800;font-size:16px}
+.tk-b{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;background:#FF56A7;color:#fff;font:800 16px Inter,system-ui,sans-serif;padding:15px;text-decoration:none;cursor:pointer;margin-top:10px}
+.tk-b.g{background:transparent;color:#232323;border:2px solid #232323}
+.tk-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9000;border:0;border-radius:999px;background:#232323;color:#fff;font:800 14px Inter,system-ui,sans-serif;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+.tk-chip[hidden],body.adm-open .tk-chip{display:none}
+body.tk-open{overflow:hidden}
+.adm-ped{padding:4px 0}
+.adm-o{border:1px solid #d9d2c7;border-radius:14px;background:#fff;padding:14px;margin:0 0 12px}
+.adm-o.new{border-color:#FF56A7;box-shadow:0 0 0 3px rgba(255,86,167,.18)}
+.adm-oh{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.adm-oh b{font-size:18px}.adm-oh small{color:#777}
+.adm-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:#eee;color:#333}
+.adm-tag.w{background:#FFE08A}.adm-tag.k{background:#BFE9C8}.adm-tag.r{background:#FFC7C7}.adm-tag.e{background:#FFC7C7}
+.adm-ol{margin:8px 0;padding:0;list-style:none;font-size:14px;line-height:1.5}
+.adm-ol li{display:flex;justify-content:space-between;gap:10px}
+.adm-oc{font-size:13px;color:#444;margin:6px 0}
+.adm-oa{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.adm-oa button{flex:1;min-width:120px;border:0;border-radius:10px;padding:13px;font:800 15px Inter,system-ui,sans-serif;cursor:pointer;background:#232323;color:#fff}
+.adm-oa button.ok{background:#1f9d55}.adm-oa button.no{background:#fff;color:#c0392b;border:2px solid #c0392b}
+.adm-oa button:disabled{opacity:.5}
+.adm-oe{color:#c0392b;font-size:13px;margin:6px 0}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -2904,15 +2935,81 @@ $("#send").addEventListener("click", () => {
     note ? "Nota: " + note : null
   ].filter(x => x !== null).join("\n");
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
+  const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
+  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PRUEBA.key){
-    enviarPrueba({ k: PRUEBA.key, simular: PRUEBA.sim, prueba: true, tipo: delivery ? "delivery" : "retiro", fee,
-      cliente: { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note },
-      lineas: ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; }) });
+    enviarPrueba({ k: PRUEBA.key, simular: PRUEBA.sim, prueba: true, tipo: delivery ? "delivery" : "retiro", fee, cliente, lineas: lineasPay });
     return;
   }
-  const fallback = $("#waFallback"); fallback.href = waUrl; fallback.hidden = false;
-  window.open(waUrl, "_blank", "noopener");
+  crearOrden({ tipo: delivery ? "delivery" : "retiro", fee, cliente, lineas: lineasPay }, txt);
+  return;
 });
+
+/* ---------- Pedido online: se guarda, se avisa por WhatsApp y el cliente sigue su estado ---------- */
+const TK_KEY = "sf_pedido", TK_MSG = "Confirmaremos tu pedido y te enviaremos los datos de transferencia. Una vez recibido el pago, comenzaremos a preparar tu orden.";
+const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) || "null"); return o && o.n && o.tk && Date.now() - o.t < 36 * 3600e3 ? o : null; } catch(_){ return null; } };
+const tkSet = o => { try { o ? localStorage.setItem(TK_KEY, JSON.stringify(o)) : localStorage.removeItem(TK_KEY); } catch(_){} };
+const TK_ST = {
+  por_aprobar: ["Esperando tu pago", "Envía el pedido por WhatsApp. " + TK_MSG, 1],
+  enviando:    ["Esperando tu pago", "Estamos confirmando tu pago.", 1],
+  error_toteat:["Esperando tu pago", "Estamos confirmando tu pago.", 1],
+  en_cocina:   ["En preparación", "Pago recibido. Estamos preparando tu pedido.", 2],
+  listo:       ["__listo__", "", 3],
+  entregado:   ["Entregado", "Gracias por pedir en Street Flags.", 3],
+  rechazado:   ["Pedido no confirmado", "No pudimos confirmar el pago. Escríbenos por WhatsApp.", 0]
+};
+let tkTimer = 0, tkWa = "";
+function tkView(o, d){
+  let box = $("#tkBox");
+  if (!box){ box = document.createElement("div"); box.id = "tkBox"; box.className = "tk"; box.hidden = true; document.body.appendChild(box); }
+  const st = TK_ST[d.estado] || TK_ST.por_aprobar;
+  const t = st[0] === "__listo__" ? (d.tipo === "delivery" ? "En camino" : "Listo para retirar") : st[0];
+  const m = st[0] === "__listo__" ? (d.tipo === "delivery" ? "Tu pedido va en camino." : "Tu pedido está listo. Pasa a retirarlo.") : st[1];
+  const steps = ["Pago", "Preparación", d.tipo === "delivery" ? "En camino" : "Listo"];
+  box.innerHTML = '<div class="tk-c"><button type="button" class="tk-x" data-tkx aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+    '<p class="tk-n">Pedido ' + esc(d.numero) + '</p><h2>' + esc(t) + '</h2><p class="tk-m">' + esc(m) + '</p>' +
+    '<div class="tk-bars">' + steps.map((x, i) => '<i class="' + (st[2] > i ? "on" : "") + '"></i>').join("") + '</div><div class="tk-l">' + steps.map(x => '<span>' + x + '</span>').join("") + '</div>' +
+    '<p class="tk-t">Total ' + fmt(d.total) + '</p>' +
+    (d.estado === "por_aprobar" || d.estado === "enviando" || d.estado === "error_toteat" ? '<a class="tk-b" id="tkWa" href="' + esc(tkWa || "#") + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : "") +
+    ((d.estado === "entregado" || d.estado === "rechazado") ? '<button type="button" class="tk-b g" data-tkdone>Hacer otro pedido</button>' : '<button type="button" class="tk-b g" data-tkx>Volver a la carta</button>') + '</div>';
+  box.hidden = false; document.body.classList.add("tk-open");
+}
+async function tkPoll(o, show){
+  clearTimeout(tkTimer);
+  try {
+    const r = await fetch("/api/orden?n=" + encodeURIComponent(o.n) + "&tk=" + encodeURIComponent(o.tk), { cache: "no-store" });
+    if (r.status === 404){ tkSet(null); const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); return; }
+    const d = await r.json();
+    if (d.ok){ const bx = $("#tkBox"); if (show || (bx && !bx.hidden)) tkView(o, d); tkChip(d); if (["por_aprobar","enviando","error_toteat","en_cocina","listo"].includes(d.estado)) tkTimer = setTimeout(() => tkPoll(o), 8000); }
+  } catch(_){ tkTimer = setTimeout(() => tkPoll(o), 12000); }
+}
+function tkChip(d){
+  let c = $("#tkChip");
+  if (!c){ c = document.createElement("button"); c.id = "tkChip"; c.type = "button"; c.className = "tk-chip"; c.addEventListener("click", () => { const o = tkGet(); if (o) tkPoll(o, true); }); document.body.appendChild(c); }
+  const fin = d && (d.estado === "entregado" || d.estado === "rechazado");
+  const bx = $("#tkBox"); c.hidden = !d || fin || (bx && !bx.hidden); if (d) c.textContent = "Mi pedido " + d.numero;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-tkx]")){ const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); const c = $("#tkChip"); if (c && tkGet()) c.hidden = false; return; }
+  if (e.target.closest("[data-tkdone]")){ tkSet(null); clearTimeout(tkTimer); const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); const c = $("#tkChip"); if (c) c.hidden = true; }
+});
+async function crearOrden(body, txt){
+  const send = $("#send"), err = $("#err"); send.disabled = true; err.textContent = "";
+  try {
+    const r = await fetch("/api/orden", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok){ err.textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
+    const o = { n: j.numero, tk: j.tk, t: Date.now() };
+    tkSet(o);
+    tkWa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("*Pedido " + j.numero + "*\n" + txt);
+    track("order_created", { order_total: j.total, fulfillment: body.tipo });
+    tkView(o, { numero: j.numero, estado: "por_aprobar", tipo: body.tipo, total: j.total });
+    window.open(tkWa, "_blank", "noopener");
+    tkPoll(o);
+  } catch(_){ err.textContent = "Sin conexión. Revisa tu internet e inténtalo de nuevo."; }
+  finally { send.disabled = false; }
+}
+(() => { const o = tkGet(); if (o) tkPoll(o); })();
 
 
 /* ---------- Opciones de diseño (solo en la versión de prueba) ---------- */
@@ -3004,7 +3101,7 @@ window.addEventListener("load", function(){
   const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = n => "$" + new Intl.NumberFormat("es-CL").format(n);
   const when = t => new Date(t).toLocaleString("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
-  let pin = "", who = "";
+  let pin = "", who = "", rol = "admin", peds = [], pedSeen = null, pedTimer = 0, pedBusy = "", pedAudio = null;
   try { pin = localStorage.getItem("sf_adm_pin") || ""; who = localStorage.getItem("sf_adm_who") || ""; } catch (e) {}
   const st = { off: new Set(), offOpt: {}, prices: {}, descs: {} };
   let lastState = null, pending = 0, q = Promise.resolve(), view = "prod", logData = null, promoSt = normPromo(null);
@@ -3015,6 +3112,16 @@ window.addEventListener("load", function(){
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { const e = new Error(j.error || "Error " + r.status); e.status = r.status; throw e; }
     return j;
+  };
+  const apiO = async body => {
+    const r = await fetch("/api/ordenes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ pin, who }, body)) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok && !j.pedido) { const e = new Error(j.error || "Error " + r.status); e.status = r.status; throw e; }
+    return j;
+  };
+  const tryLogin = async () => {
+    try { await api({ op: "login" }); rol = "admin"; return; } catch (x) { if (x.status !== 401) throw x; }
+    const j = await apiO({ op: "login" }); rol = j.rol || "caja";
   };
   const thumb = id => id === "drink-mini" ? assetPath("popup-bebida.png") : thumbOf(id);
 
@@ -3027,7 +3134,7 @@ window.addEventListener("load", function(){
   login.querySelector("form").addEventListener("submit", async e => {
     e.preventDefault();
     who = login.querySelector("#admWho").value.trim(); pin = login.querySelector("#admPin").value; err.textContent = "";
-    try { await api({ op: "login" }); try { localStorage.setItem("sf_adm_pin", pin); localStorage.setItem("sf_adm_who", who); } catch (_) {} login.hidden = true; openPanel(); }
+    try { await tryLogin(); try { localStorage.setItem("sf_adm_pin", pin); localStorage.setItem("sf_adm_who", who); } catch (_) {} login.hidden = true; openPanel(); }
     catch (x) { err.textContent = x.status === 401 ? "Clave incorrecta." : (x.message || "No se pudo conectar."); }
   });
   const showLogin = msg => { login.hidden = false; err.textContent = msg || ""; login.querySelector("#admWho").value = who; setTimeout(() => { const i = login.querySelector(who ? "#admPin" : "#admWho"); i && i.focus(); }, 50); };
@@ -3077,10 +3184,12 @@ window.addEventListener("load", function(){
       (canDesc && openDesc.has(id) ? '<div class="adm-d" data-did="' + E(id) + '"><textarea maxlength="400" data-dt aria-label="Descripción de ' + E(it.name) + '">' + E(descOf(id)) + '</textarea><div class="adm-dh"><span>Se guarda al salir del cuadro</span>' + (dEdited ? '<button type="button" data-drs>Restaurar original</button>' : "") + '</div></div>' : "");
   };
   const topBar = () => '<div class="adm-top"><h2>Panel <span>SF</span></h2><span class="adm-st">Guardado ✓</span><button class="adm-btn g" data-act="ver" type="button">Ver carta</button><button class="adm-btn g" data-act="salir" type="button">Salir</button></div>';
-  const tabs = () => '<div class="adm-tabs"><button type="button" data-tab="prod" aria-pressed="' + (view === "prod") + '">Productos</button><button type="button" data-tab="log" aria-pressed="' + (view === "log") + '">Historial</button></div>';
+  const nNuevos = () => peds.filter(o => o.estado === "por_aprobar" || o.estado === "error_toteat").length;
+  const tabs = () => '<div class="adm-tabs"><button type="button" data-tab="ped" aria-pressed="' + (view === "ped") + '">Pedidos' + (nNuevos() ? " (" + nNuevos() + ")" : "") + '</button>' + (rol === "admin" ? '<button type="button" data-tab="prod" aria-pressed="' + (view === "prod") + '">Productos</button><button type="button" data-tab="log" aria-pressed="' + (view === "log") + '">Historial</button>' : "") + '</div>';
   const promoCard = () => { const p = promoSt; return '<div class="adm-promo' + (p.on ? " on" : "") + '"><div class="adm-pr1"><div class="adm-n"><b>Descuento general</b><small>' + (p.on ? "Activo: " + p.pct + "% en la carta. " : "Apagado. ") + 'Los precios de abajo son los normales.</small></div><button class="adm-sw" role="switch" type="button" data-psw aria-checked="' + p.on + '" aria-label="Activar descuento general"></button></div><div class="adm-pr2"><input class="adm-pl" data-pl maxlength="30" value="' + E(p.label) + '" aria-label="Nombre de la promoción"><label class="adm-p' + (p.on ? " ed" : "") + '"><input inputmode="numeric" data-pp value="' + p.pct + '" aria-label="Porcentaje de descuento"><span>%</span></label></div><label class="adm-ck"><input type="checkbox" data-pagr' + (p.agr ? " checked" : "") + '><span>Incluir agregados y salsas</span></label><label class="adm-ck"><input type="checkbox" data-pbeb' + (p.beb ? " checked" : "") + '><span>Incluir bebidas</span></label></div>'; };
   const render = () => {
     const top = panel.scrollTop, qv = (panel.querySelector(".adm-q") || {}).value || "";
+    if (view === "ped") { renderPed(top); return; }
     if (view === "log") { renderLog(top); return; }
     panel.innerHTML = topBar() + '<div class="adm-body adm-sc">' + tabs() + promoCard() + '<input class="adm-q" type="search" placeholder="Buscar producto…" value="' + E(qv) + '">' +
       MENU.map(c => {
@@ -3091,6 +3200,42 @@ window.addEventListener("load", function(){
     if (qv) filter(qv);
     panel.scrollTop = top;
     if (pending) setStatus("sav");
+  };
+  const ESTL = { por_aprobar: ["Por aprobar", "w"], enviando: ["Enviando", "w"], error_toteat: ["Error al enviar", "e"], en_cocina: ["En cocina", "k"], listo: ["Listo", "k"], entregado: ["Entregado", ""], rechazado: ["Rechazado", "r"] };
+  const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ahora" : m < 60 ? "hace " + m + " min" : "hace " + Math.floor(m / 60) + " h"; };
+  const pedCard = (o, nuevo) => {
+    const e = ESTL[o.estado] || [o.estado, ""], c = o.cliente || {}, abierto = o.estado === "por_aprobar" || o.estado === "error_toteat";
+    const busy = pedBusy === o.numero;
+    return '<div class="adm-o' + (nuevo ? " new" : "") + '" data-n="' + E(o.numero) + '"><div class="adm-oh"><b>' + E(o.numero) + ' · ' + (o.tipo === "delivery" ? "Delivery" : "Retiro") + '</b><span class="adm-tag ' + e[1] + '">' + e[0] + '</span></div>' +
+      '<small style="color:#777">' + ago(o.t) + ' · ' + E(c.nombre) + ' · +' + E(c.telefono) + '</small>' +
+      '<ul class="adm-ol">' + (o.lineas || []).map(l => '<li><span>' + l.qty + 'x ' + E(l.name) + '</span><span>' + money(l.qty * l.price) + '</span></li>').join("") + (o.fee ? '<li><span>Delivery</span><span>' + money(o.fee) + '</span></li>' : "") + '<li><b>Total</b><b>' + money(o.total) + '</b></li></ul>' +
+      (o.tipo === "delivery" ? '<div class="adm-oc">' + E(c.direccion) + (c.detalle ? ", " + E(c.detalle) : "") + '</div>' : "") + (c.nota ? '<div class="adm-oc">Nota: ' + E(c.nota) + '</div>' : "") +
+      (o.error ? '<div class="adm-oe">' + E(o.error) + '</div>' : "") +
+      (abierto ? '<div class="adm-oa"><button type="button" class="ok" data-oa="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>' + (busy ? "Enviando…" : o.estado === "error_toteat" ? "Reintentar envío" : "Aprobar pago") + '</button><button type="button" class="no" data-orj="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>Rechazar</button></div>' : "") +
+      (o.estado === "en_cocina" ? '<div class="adm-oa"><button type="button" data-olis="' + E(o.numero) + '">Marcar listo</button></div>' : "") +
+      (o.estado === "listo" ? '<div class="adm-oa"><button type="button" data-oent="' + E(o.numero) + '">Marcar entregado</button></div>' : "") + '</div>';
+  };
+  const renderPed = top => {
+    const q = peds.filter(o => ["por_aprobar", "error_toteat", "enviando"].includes(o.estado)), act = peds.filter(o => ["en_cocina", "listo"].includes(o.estado)), fin = peds.filter(o => ["entregado", "rechazado"].includes(o.estado));
+    const sec = (t, a, nw) => a.length ? '<h3 style="margin:14px 0 8px;font-size:15px">' + t + ' (' + a.length + ')</h3>' + a.map(o => pedCard(o, nw)).join("") : "";
+    panel.innerHTML = topBar() + '<div class="adm-body adm-sc">' + tabs() + '<div class="adm-ped">' + (peds.length ? sec("Por aprobar", q, true) + sec("En curso", act, false) + sec("Cerrados", fin, false) : '<div class="adm-le2">Aún no hay pedidos.</div>') + '</div></div>';
+    panel.scrollTop = top || 0;
+  };
+  const beep = () => { try { pedAudio = pedAudio || new (window.AudioContext || window.webkitAudioContext)(); const o = pedAudio.createOscillator(), g = pedAudio.createGain(); o.connect(g); g.connect(pedAudio.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => o.stop(), 350); } catch (_) {} };
+  const loadPed = async quiet => {
+    try {
+      const j = await apiO({ op: "list" }); peds = j.pedidos || [];
+      const abiertos = new Set(peds.filter(o => o.estado === "por_aprobar").map(o => o.numero));
+      if (pedSeen) { for (const n of abiertos) if (!pedSeen.has(n)) { beep(); break; } }
+      pedSeen = abiertos;
+      document.title = nNuevos() ? "(" + nNuevos() + ") Pedidos · Street Flags" : "Panel Street Flags";
+      if (view === "ped" && admOpen && !pedBusy && !(document.activeElement && document.activeElement.closest && document.activeElement.closest(".adm-o"))) render();
+    } catch (x) { if (x.status === 401) { try { localStorage.removeItem("sf_adm_pin"); } catch (_) {} panel.hidden = true; showLogin("Clave incorrecta."); } else if (!quiet) { peds = peds || []; } }
+  };
+  const pedOp = async (op, n, extra) => {
+    pedBusy = n; render();
+    try { await apiO(Object.assign({ op, n }, extra || {})); } catch (x) { alert(x.message || "No se pudo completar."); }
+    pedBusy = ""; await loadPed(true); render();
   };
   const renderLog = async top => {
     panel.innerHTML = topBar() + '<div class="adm-body adm-sc">' + tabs() + '<div class="adm-lg" id="admLg"><div class="adm-le2">Cargando historial…</div></div></div>';
@@ -3162,8 +3307,14 @@ window.addEventListener("load", function(){
   panel.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-psw]")) { setPromo({ on: !promoSt.on }); return; }
+    const pa = t.closest("[data-oa]");
+    if (pa) { if (confirm("¿Confirmas que el pago del pedido " + pa.dataset.oa + " llegó? Se enviará a cocina.")) pedOp("aprobar", pa.dataset.oa); return; }
+    const prj = t.closest("[data-orj]");
+    if (prj) { const m = prompt("Motivo (opcional):", "") ; if (m !== null) pedOp("rechazar", prj.dataset.orj, { motivo: m }); return; }
+    const pl = t.closest("[data-olis]"); if (pl) { pedOp("listo", pl.dataset.olis); return; }
+    const pe = t.closest("[data-oent]"); if (pe) { pedOp("entregado", pe.dataset.oent); return; }
     const tab = t.closest("[data-tab]");
-    if (tab) { view = tab.dataset.tab; if (view === "log") logData = null; render(); return; }
+    if (tab) { view = tab.dataset.tab; if (view === "log") logData = null; if (view === "ped") loadPed(true); render(); return; }
     const act = t.closest("[data-act]");
     if (act) { if (act.dataset.act === "ver") { closePanel(); } else { try { localStorage.removeItem("sf_adm_pin"); } catch (_) {} pin = ""; closePanel(true); location.href = "/carta"; } return; }
     const ed = t.closest("[data-ed]");
@@ -3187,7 +3338,7 @@ window.addEventListener("load", function(){
     }
   });
 
-  const closePanel = quiet => { panel.hidden = true; admOpen = false; document.body.classList.remove("adm-open"); if (!quiet) { fab.hidden = false; if (lastState) applyEstado(lastState); } };
+  const closePanel = quiet => { panel.hidden = true; admOpen = false; clearInterval(pedTimer); document.body.classList.remove("adm-open"); if (!quiet) { fab.hidden = false; if (lastState) applyEstado(lastState); } };
   async function openPanel(){
     login.hidden = true;
     try {
@@ -3195,12 +3346,13 @@ window.addEventListener("load", function(){
       lastState = d; st.off = new Set(d.disabledProducts || []); st.offOpt = {}; Object.keys(d.disabledOptions || {}).forEach(k => { st.offOpt[k] = (d.disabledOptions[k] || []).map(String); }); st.prices = Object.assign({}, d.prices || {}); st.descs = Object.assign({}, d.descs || {}); promoSt = normPromo(d.promo);
     } catch (e) {}
     admOpen = true; fab.hidden = true; document.body.classList.add("adm-open");
-    view = "prod"; render(); panel.hidden = false; panel.scrollTop = 0;
+    view = "ped"; pedSeen = null; await loadPed(true); render(); panel.hidden = false; panel.scrollTop = 0;
+    clearInterval(pedTimer); pedTimer = setInterval(() => { if (admOpen && !document.hidden) loadPed(true); }, 12000);
   }
   window.addEventListener("online", () => { if (admOpen && pending === 0) setStatus("ok"); });
 
   (async () => {
-    if (pin && who) { try { await api({ op: "login" }); openPanel(); return; } catch (x) { if (x.status !== 401) { openPanel(); return; } } }
+    if (pin && who) { try { await tryLogin(); openPanel(); return; } catch (x) { if (x.status !== 401) { openPanel(); return; } } }
     showLogin();
   })();
 })();
