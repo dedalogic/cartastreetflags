@@ -14,7 +14,12 @@ export async function enviarACocina(store, o, env, who, enviar = crearPedidoTote
   catch (e) { res = { statusCode: 500, body: JSON.stringify({ ok: false, error: "No se pudo contactar a Toteat." }) }; }
   let j = {}; try { j = JSON.parse(res.body); } catch (_) {}
   o.hist = o.hist || [];
-  if (res.statusCode === 200 && j.ok) { o.estado = "en_cocina"; o.error = ""; o.toteat = { ref: j.ref, variante: j.variante }; o.hist.push({ t: Date.now(), who, text: o.metodo === "mp" ? "Pago Mercado Pago recibido y enviado a cocina" : "Aprobó el pago y envió a cocina" }); }
+  if (res.statusCode === 200 && j.ok) { o.estado = "en_cocina"; o.error = ""; delete o.verificar; o.toteat = { ref: j.ref, variante: j.variante }; o.hist.push({ t: Date.now(), who, text: o.metodo === "mp" ? "Pago Mercado Pago recibido y enviado a cocina" : "Aprobó el pago y envió a cocina" }); }
+  else if (j.lento) {
+    // Toteat recibe el pedido pero tarda en responder: se da por enviado (no se reintenta solo, para no duplicar) y se pide verificar.
+    o.estado = "en_cocina"; o.error = ""; o.verificar = true; o.toteat = { ref: j.ref, variante: "sin-confirmar" };
+    o.hist.push({ t: Date.now(), who, text: (o.metodo === "mp" ? "Pago Mercado Pago recibido. " : "") + "Enviado a Toteat; Toteat no confirmó a tiempo. Verificar que esté en Toteat." });
+  }
   else {
     o.estado = "error_toteat"; o.error = String((j.toteat && j.toteat.intentos && j.toteat.intentos[0]) || j.error || "Toteat no recibió el pedido").slice(0, 300);
     o.hist.push({ t: Date.now(), who, text: "Toteat no recibió el pedido: " + o.error });

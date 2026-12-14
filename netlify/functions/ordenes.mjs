@@ -68,7 +68,7 @@ async function nuevoNumero(store) {
 }
 const vista = o => ({ pagado: !!o.pagoMp, numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
   direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
-const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null });
+const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar });
 
 async function listar(store) {
   const idx = (await store.get("idx", { type: "json" })) || [];
@@ -128,9 +128,15 @@ export async function handle(req, store, env, deps = {}) {
 
   if (b.op === "aprobar") {
     if (o.metodo === "mp" && !o.pagoMp) return J(409, { ok: false, error: "Este pedido espera el pago con tarjeta." });
-    if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
+    if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "en_cocina" && o.verificar) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
     await enviarACocina(store, o, env, who, enviar);
     return J(o.estado === "en_cocina" ? 200 : 502, { ok: o.estado === "en_cocina", pedido: completo(o) });
+  }
+  if (b.op === "entoteat") {   // la cajera confirma que el pedido YA está en Toteat (no se vuelve a enviar)
+    if (!(o.verificar || o.estado === "error_toteat")) return J(409, { ok: false, error: "Este pedido no necesita verificación.", estado: o.estado });
+    if (o.estado === "error_toteat" && !o.pagoMp && o.metodo === "mp") return J(409, { ok: false, error: "Este pedido no está pagado." });
+    o.estado = "en_cocina"; o.error = ""; delete o.verificar; log("Confirmó que el pedido ya está en Toteat"); await store.setJSON("o/" + n, o);
+    return J(200, { ok: true, pedido: completo(o) });
   }
   if (b.op === "rechazar") {
     if (o.pagoMp) return J(409, { ok: false, error: "Este pedido ya fue pagado con Mercado Pago. Se devuelve desde Mercado Pago." });

@@ -109,7 +109,7 @@ export async function crearPedidoToteat(b, e) {
     ["ref-numerico-sin-pago", mk(false), armar([], Number(ref))],
     ["sin-modificadores", mk(true), armar(pago, ref, lineasPlanoT)]
   ];
-  const intentos = [];
+  const intentos = []; let lentoFlag = false;
   for (let n = 0; n < variantes.length; n++) {
     const [nombre, url, body] = variantes[n];
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
@@ -125,8 +125,8 @@ export async function crearPedidoToteat(b, e) {
     } catch (err) {
       const lento = err && err.name === "AbortError";
       intentos.push(nombre + ": " + (lento ? "sin respuesta a tiempo" : "sin conexión"));
-      if (lento) break;   // Toteat pudo haber recibido el pedido: no se prueba otra variante (evita duplicados)
+      if (lento) { lentoFlag = true; break; }   // Toteat pudo haber recibido el pedido: no se prueba otra variante (evita duplicados)
     } finally { clearTimeout(t); }
   }
-  return json(502, { ok: false, ref, toteat: { intentos } });
+  return json(lentoFlag ? 504 : 502, { ok: false, lento: lentoFlag, ref, toteat: { intentos } });
 }
