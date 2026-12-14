@@ -1105,6 +1105,13 @@ body.tk-open{overflow:hidden}
 .adm-oa button.ok{background:#1f9d55}.adm-oa button.no{background:#fff;color:#c0392b;border:2px solid #c0392b}
 .adm-oa button:disabled{opacity:.5}
 .adm-oe{color:#c0392b;font-size:13px;margin:6px 0}
+
+.pm{margin:10px 0 4px}.pm-t{margin:0 0 6px;font:700 13px Inter,system-ui,sans-serif;color:#232323}
+.pm-o{display:flex;gap:8px}.pm-b{flex:1;border:2px solid #d9d2c7;background:#fff;color:#232323;border-radius:12px;padding:12px 8px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.pm-b.on{border-color:#FF56A7;background:#FFF0F7;color:#232323}
+.pm-e{width:100%;box-sizing:border-box;margin-top:8px;border:2px solid #d9d2c7;border-radius:12px;padding:12px;font:500 15px Inter,system-ui,sans-serif}
+.pm-e[hidden]{display:none}
+.mp-c{max-height:92vh;overflow:auto}.mp-err{color:#c0392b;font:600 14px Inter,system-ui,sans-serif;margin:0 0 8px;min-height:0}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -1239,11 +1246,12 @@ body.tk-open{overflow:hidden}
         <button type="button" class="copy" id="copyPay">Copiar datos</button>
       </div>
       <ol class="steps" id="steps" hidden></ol>
+      <div class="pm" id="pm" hidden><p class="pm-t">Forma de pago</p><div class="pm-o"><button type="button" class="pm-b on" data-pm="wa">Transferencia</button><button type="button" class="pm-b" data-pm="mp">Tarjeta</button></div><input id="cemail" class="pm-e" type="email" placeholder="Correo" autocomplete="email" inputmode="email" hidden></div>
       <button class="send" id="send" type="button" aria-label="Continuar en WhatsApp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M8.7 8.1c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.3.1.5-.1.7l-.6.7c-.2.2-.2.4-.1.6.6 1.2 1.5 2.1 2.7 2.7.2.1.4.1.6-.1l.8-1c.2-.2.4-.3.7-.2l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.5-.8 2.1-.6.6-1.5.9-2.5.6-1.1-.3-2.5-.8-4.2-2.3-1.4-1.2-2.4-2.8-2.7-3.8-.4-1-.1-2 .3-2.6Z"/></svg>
-        <span>Continuar en WhatsApp</span>
+        <span id="sendT">Continuar en WhatsApp</span>
       </button>
-      <p class="wa-hint">Se abre WhatsApp con tu pedido ya escrito. Solo presiona enviar.</p>
+      <p class="wa-hint" id="waHint">Se abre WhatsApp con tu pedido ya escrito. Solo presiona enviar.</p>
       <p class="checkout-info" id="orderStep"></p>
       <a class="wa-fallback" id="waFallback" href="#" target="_blank" rel="noopener" hidden>¿No se abrió WhatsApp? Tócalo aquí</a>
     </div>
@@ -2937,6 +2945,13 @@ $("#send").addEventListener("click", () => {
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
   const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
   const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
+  if (PAYMODE === "mp" && !PRUEBA.key){
+    const em = $("#cemail").value.trim();
+    if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)){ err.textContent = "Escribe tu correo."; $("#cemail").focus(); return; }
+    cliente.email = em;
+    crearOrdenMp({ metodo: "mp", tipo: delivery ? "delivery" : "retiro", fee, cliente, lineas: lineasPay });
+    return;
+  }
   if (PRUEBA.key){
     enviarPrueba({ k: PRUEBA.key, simular: PRUEBA.sim, prueba: true, tipo: delivery ? "delivery" : "retiro", fee, cliente, lineas: lineasPay });
     return;
@@ -2950,6 +2965,7 @@ const TK_KEY = "sf_pedido", TK_MSG = "Confirmaremos tu pedido y te enviaremos lo
 const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) || "null"); return o && o.n && o.tk && Date.now() - o.t < 36 * 3600e3 ? o : null; } catch(_){ return null; } };
 const tkSet = o => { try { o ? localStorage.setItem(TK_KEY, JSON.stringify(o)) : localStorage.removeItem(TK_KEY); } catch(_){} };
 const TK_ST = {
+  esperando_pago: ["Esperando el pago", "Estamos confirmando tu pago con tarjeta.", 0],
   por_aprobar: ["Esperando tu pago", "Envía el pedido por WhatsApp. " + TK_MSG, 1],
   enviando:    ["Esperando tu pago", "Estamos confirmando tu pago.", 1],
   error_toteat:["Esperando tu pago", "Estamos confirmando tu pago.", 1],
@@ -3010,6 +3026,79 @@ async function crearOrden(body, txt){
   finally { send.disabled = false; }
 }
 (() => { const o = tkGet(); if (o) tkPoll(o); })();
+
+/* ---------- Pago con tarjeta (Mercado Pago, Checkout API) ---------- */
+let PAYMODE = "wa", MPCFG = { enabled: false }, MPS = { last: "", ord: null, mp: null, brick: null, busy: false };
+fetch("/api/mp-pagar", { cache: "no-store" }).then(r => r.json()).then(c => { MPCFG = c || { enabled: false }; if (MPCFG.enabled) $("#pm").hidden = false; }).catch(() => {});
+function setPayMode(m){
+  PAYMODE = m === "mp" ? "mp" : "wa";
+  document.querySelectorAll("[data-pm]").forEach(b => b.classList.toggle("on", b.dataset.pm === PAYMODE));
+  $("#cemail").hidden = PAYMODE !== "mp";
+  $("#sendT").textContent = PAYMODE === "mp" ? "Pagar con tarjeta" : "Continuar en WhatsApp";
+  const ic = $("#send svg"); if (ic) ic.style.display = PAYMODE === "mp" ? "none" : "";
+  $("#waHint").hidden = PAYMODE === "mp";
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pm]"); if (b) setPayMode(b.dataset.pm); });
+const loadMpSdk = () => window.MercadoPago ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sdk.mercadopago.com/js/v2"; s.onload = ok; s.onerror = () => no(new Error("sdk")); document.head.appendChild(s); });
+function mpSheet(){
+  let b = $("#mpSheet");
+  if (!b){ b = document.createElement("div"); b.id = "mpSheet"; b.className = "tk"; b.hidden = true;
+    b.innerHTML = '<div class="tk-c mp-c"><button type="button" class="tk-x" data-mpx aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="tk-n" id="mpN"></p><h2>Pagar con tarjeta</h2><p class="tk-t" id="mpTot"></p><p class="mp-err" id="mpErr" role="alert"></p><div id="mpBrick"></div><p class="tk-m" id="mpProc" hidden>Procesando tu pago…</p></div>';
+    document.body.appendChild(b); }
+  return b;
+}
+function mpClose(){ const b = $("#mpSheet"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); try { MPS.brick && MPS.brick.unmount(); } catch(_){} MPS.brick = null; }
+document.addEventListener("click", e => { if (e.target.closest("[data-mpx]") && !MPS.busy) mpClose(); });
+async function crearOrdenMp(body){
+  const send = $("#send"), err = $("#err"); send.disabled = true; err.textContent = "";
+  try {
+    const key = JSON.stringify(body);
+    if (!MPS.ord || MPS.last !== key){
+      const r = await fetch("/api/orden", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok){ err.textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
+      MPS.ord = j; MPS.last = key; MPS.tipo = body.tipo;
+    }
+    track("card_pay_open", { order_total: MPS.ord.total });
+    const b = mpSheet(); $("#mpN").textContent = "Pedido " + MPS.ord.numero; $("#mpTot").textContent = "Total " + fmt(MPS.ord.total); $("#mpErr").textContent = ""; $("#mpProc").hidden = true; $("#mpBrick").hidden = false;
+    b.hidden = false; document.body.classList.add("tk-open");
+    $("#mpBrick").innerHTML = '<p class="tk-m">Cargando medios de pago…</p>';
+    await loadMpSdk();
+    MPS.mp = MPS.mp || new MercadoPago(MPCFG.public_key, { locale: "es-CL" });
+    try { MPS.brick && MPS.brick.unmount(); } catch(_){}
+    MPS.brick = await MPS.mp.bricks().create("payment", "mpBrick", {
+      initialization: { amount: MPS.ord.total, payer: { email: body.cliente.email } },
+      customization: { paymentMethods: { creditCard: "all", debitCard: "all", maxInstallments: 1 }, visual: { style: { theme: "default" } } },
+      callbacks: {
+        onReady: () => { const l = $("#mpBrick .tk-m"); if (l) l.remove(); },
+        onSubmit: ({ selectedPaymentMethod, formData }) => mpSubmit(selectedPaymentMethod, formData),
+        onError: e => { console.error("Brick", e); $("#mpErr").textContent = "No pudimos cargar el formulario de pago."; }
+      }
+    });
+  } catch(e){ console.error(e); err.textContent = "No pudimos cargar el pago con tarjeta. Revisa tu conexión o elige transferencia."; mpClose(); }
+  finally { send.disabled = false; }
+}
+function mpSubmit(selected, fd){
+  return new Promise(async (resolve, reject) => {
+    if (MPS.busy) return reject();
+    MPS.busy = true; $("#mpErr").textContent = ""; $("#mpBrick").hidden = true; $("#mpProc").hidden = false;
+    const fail = msg => { MPS.busy = false; $("#mpBrick").hidden = false; $("#mpProc").hidden = true; $("#mpErr").textContent = msg; reject(); };
+    try {
+      const r = await fetch("/api/mp-pagar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ numero: MPS.ord.numero, tk: MPS.ord.tk, attempt: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2, 10)),
+        payment: { token: fd.token, payment_method_id: fd.payment_method_id, payment_method_type: selected || fd.payment_method_type, payer: fd.payer } }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok){
+        resolve(); MPS.busy = false;
+        const o = { n: MPS.ord.numero, tk: MPS.ord.tk, t: Date.now() }; tkSet(o); track("card_pay_ok", { order_total: MPS.ord.total });
+        const tot = MPS.ord.total, tipo = MPS.tipo; MPS.ord = null; MPS.last = ""; mpClose();
+        tkView(o, { numero: o.n, estado: j.paid ? "en_cocina" : "esperando_pago", tipo, total: tot }); tkPoll(o);
+        return;
+      }
+      track("card_pay_fail", { reason: j.error || "http_" + r.status });
+      return fail(j.error || "No pudimos procesar el pago. Inténtalo de nuevo.");
+    } catch(e){ console.error(e); return fail("No pudimos conectar. Revisa tu conexión e inténtalo de nuevo."); }
+  });
+}
 
 
 /* ---------- Opciones de diseño (solo en la versión de prueba) ---------- */
