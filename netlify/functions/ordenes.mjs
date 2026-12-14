@@ -1,0 +1,159 @@
+// Pedidos web de Street Flags.
+//   POST /api/orden   (público)  Crea un pedido "por aprobar" (transferencia por WhatsApp). Valida precios en el servidor.
+//   GET  /api/orden?n=0001&tk=…  (público) Estado del pedido para el cliente (no muestra datos personales).
+//   POST /api/ordenes (personal) { pin, op } con clave de admin (ADMIN_PIN / ADMIN_KEY) o de cajera (CAJA_PASSWORD).
+//        op: login | list | aprobar | rechazar | listo | entregado
+//   Al aprobar, el pedido se envía a Toteat y se imprime la comanda.
+import { getStore } from "@netlify/blobs";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { PRECIOS, FEES } from "./_precios.mjs";
+import { crearPedidoToteat } from "./_toteat.mjs";
+
+const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
+const ESTADOS = ["por_aprobar", "enviando", "error_toteat", "en_cocina", "listo", "entregado", "rechazado"];
+const VIGENTE_MS = 36 * 3600 * 1000;
+
+const promoPrice = (v, pct) => Math.round(v * (100 - pct) / 1000) * 10;
+
+// Precios que se aceptan para un producto: base, editado en /admin y con descuento general encendido.
+function preciosValidos(id, estado) {
+  const base = new Set(PRECIOS[id] || []);
+  const s = estado || {}, set = new Set(base);
+  for (const [k, v] of Object.entries(s.prices || {})) if (k === id || k.startsWith(id + "|")) set.add(v);
+  if (s.promo && s.promo.on && Number.isInteger(s.promo.pct)) for (const v of [...set]) set.add(promoPrice(v, s.promo.pct));
+  return set;
+}
+
+export function validarPedido(b, estado) {
+  const L = Array.isArray(b.lineas) ? b.lineas : [];
+  if (!L.length || L.length > 40) return { error: "Pedido vacío o demasiado grande." };
+  const lineas = [];
+  for (const l of L) {
+    const id = clean(l && l.id, 61), qty = Number(l && l.qty), price = Number(l && l.price);
+    if (!ID.test(id) || !PRECIOS[id]) return { error: "Producto no válido." };
+    if (!Number.isInteger(qty) || qty < 1 || qty > 20) return { error: "Cantidad no válida." };
+    if (!Number.isInteger(price) || !preciosValidos(id, estado).has(price)) return { error: "El precio cambió. Actualiza la carta e inténtalo de nuevo." };
+    lineas.push({ id, name: clean(l.name, 260), qty, price, pick: clean(l.pick, 60), pickKind: l.pickKind === "side" ? "side" : (l.pickKind === "sauce" ? "sauce" : "") });
+  }
+  const delivery = b.tipo === "delivery";
+  let fee = 0;
+  if (delivery) { fee = Number(b.fee) || 0; if (fee !== 0 && !FEES.includes(fee)) return { error: "Delivery no válido." }; }
+  const c = b.cliente || {};
+  const nombre = clean(c.nombre, 80);
+  if (nombre.length < 2) return { error: "Escribe tu nombre." };
+  let tel = String(c.telefono || "").replace(/\D/g, "");
+  if (tel.length === 9) tel = "56" + tel; else if (tel.length === 8) tel = "569" + tel;
+  if (tel.length < 10 || tel.length > 13) return { error: "Escribe tu teléfono." };
+  const direccion = clean(c.direccion, 160);
+  if (delivery && direccion.length < 5) return { error: "Escribe tu dirección." };
+  const lat = Number.isFinite(Number(c.lat)) && c.lat !== null ? Number(c.lat) : null, lon = Number.isFinite(Number(c.lon)) && c.lon !== null ? Number(c.lon) : null;
+  const total = lineas.reduce((a, l) => a + l.qty * l.price, 0) + fee;
+  return { ok: { lineas, tipo: delivery ? "delivery" : "retiro", fee, total, cliente: { nombre, telefono: tel, direccion: delivery ? direccion : "", detalle: clean(c.detalle, 80), lat: delivery ? lat : null, lon: delivery ? lon : null, nota: clean(c.nota, 200) } } };
+}
+
+const pad = n => String(n).padStart(4, "0");
+async function nuevoNumero(store) {
+  let n = Number(await store.get("seq")) || 0;
+  for (let i = 0; i < 40; i++) {
+    n += 1;
+    const r = await store.setJSON("o/" + pad(n), { numero: pad(n), reservado: true }, { onlyIfNew: true });
+    if (!r || r.modified !== false) { await store.set("seq", String(n)); return pad(n); }
+  }
+  throw new Error("No se pudo numerar el pedido.");
+}
+const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t });
+const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null });
+
+async function listar(store) {
+  const idx = (await store.get("idx", { type: "json" })) || [];
+  const now = Date.now(), out = [];
+  for (const n of idx) {
+    const o = await store.get("o/" + n, { type: "json" });
+    if (o && !o.reservado && now - o.t < VIGENTE_MS) out.push(o);
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
+
+export async function handle(req, store, env, deps = {}) {
+  const url = new URL(req.url), enviar = deps.enviar || crearPedidoToteat, leerEstado = deps.estado || (async () => null);
+  const staff = /\/ordenes\/?$/.test(url.pathname);
+
+  if (!staff) {
+    if (req.method === "GET") {
+      const n = clean(url.searchParams.get("n"), 8), tk = clean(url.searchParams.get("tk"), 40);
+      const o = /^\d{4,8}$/.test(n) ? await store.get("o/" + n, { type: "json" }) : null;
+      if (!o || o.reservado || !o.tk || !same(tk, o.tk)) return J(404, { ok: false, error: "No encontramos ese pedido." });
+      return J(200, { ok: true, ...vista(o) });
+    }
+    if (req.method !== "POST") return J(405, { ok: false, error: "Método no permitido." });
+    let b; try { b = await req.json(); } catch (_) { return J(400, { ok: false, error: "Datos inválidos." }); }
+    const v = validarPedido(b || {}, await leerEstado());
+    if (v.error) return J(400, { ok: false, error: v.error });
+    const idx = (await store.get("idx", { type: "json" })) || [];
+    const tel = v.ok.cliente.telefono, now = Date.now();
+    let pend = 0;
+    for (const n of idx.slice(0, 40)) { const o = await store.get("o/" + n, { type: "json" }); if (o && o.cliente && o.cliente.telefono === tel && o.estado === "por_aprobar" && now - o.t < 30 * 60000) pend++; }
+    if (pend >= 4) return J(429, { ok: false, error: "Ya tienes pedidos esperando confirmación. Escríbenos por WhatsApp." });
+    const numero = await nuevoNumero(store), tk = randomBytes(12).toString("hex");
+    const o = { numero, tk, t: now, estado: "por_aprobar", metodo: "transferencia", ...v.ok, hist: [{ t: now, who: "cliente", text: "Pedido creado" }] };
+    await store.setJSON("o/" + numero, o);
+    idx.unshift(numero); await store.setJSON("idx", idx.slice(0, 400));
+    return J(200, { ok: true, numero, tk, total: o.total });
+  }
+
+  // ---- personal ----
+  if (req.method !== "POST") return J(405, { ok: false, error: "Método no permitido." });
+  let b; try { b = await req.json(); } catch (_) { return J(400, { ok: false, error: "Datos inválidos." }); }
+  const admin = env.ADMIN_PIN || env.ADMIN_KEY, caja = env.CAJA_PASSWORD;
+  if (!admin && !caja) return J(503, { ok: false, error: "Faltan las claves en Netlify (ADMIN_PIN y CAJA_PASSWORD)." });
+  const pin = typeof (b && b.pin) === "string" ? b.pin : "";
+  const rol = pin && admin && same(pin, admin) ? "admin" : (pin && caja && same(pin, caja) ? "caja" : "");
+  if (!rol) { await sleep(700); return J(401, { ok: false, error: "Clave incorrecta." }); }
+  const who = clean(b.who, 30) || (rol === "admin" ? "Admin" : "Caja");
+  if (b.op === "login") return J(200, { ok: true, rol });
+  if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
+
+  const n = clean(b.n, 8), o = /^\d{4,8}$/.test(n) ? await store.get("o/" + n, { type: "json" }) : null;
+  if (!o || o.reservado) return J(404, { ok: false, error: "Pedido no encontrado." });
+  const log = text => { o.hist = o.hist || []; o.hist.push({ t: Date.now(), who, text }); };
+
+  if (b.op === "aprobar") {
+    if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
+    o.estado = "enviando"; o.lock = Date.now(); await store.setJSON("o/" + n, o);
+    let res;
+    try {
+      res = await enviar({ prueba: false, tipo: o.tipo, fee: o.fee, cliente: o.cliente, lineas: o.lineas, numero: o.numero, pagoTxt: "transferencia aprobada" }, env);
+    } catch (e) { res = { statusCode: 500, body: JSON.stringify({ ok: false, error: "No se pudo contactar a Toteat." }) }; }
+    let j = {}; try { j = JSON.parse(res.body); } catch (_) {}
+    if (res.statusCode === 200 && j.ok) { o.estado = "en_cocina"; o.error = ""; o.toteat = { ref: j.ref, variante: j.variante }; log("Aprobó el pago y envió a cocina"); }
+    else {
+      o.estado = "error_toteat"; o.error = String((j.toteat && j.toteat.intentos && j.toteat.intentos[0]) || j.error || "Toteat no recibió el pedido").slice(0, 300);
+      log("Toteat no recibió el pedido: " + o.error);
+    }
+    delete o.lock; await store.setJSON("o/" + n, o);
+    return J(o.estado === "en_cocina" ? 200 : 502, { ok: o.estado === "en_cocina", pedido: completo(o) });
+  }
+  if (b.op === "rechazar") {
+    if (!["por_aprobar", "error_toteat"].includes(o.estado)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
+    o.estado = "rechazado"; log("Rechazó el pedido" + (clean(b.motivo, 80) ? ": " + clean(b.motivo, 80) : "")); await store.setJSON("o/" + n, o);
+    return J(200, { ok: true, pedido: completo(o) });
+  }
+  if (b.op === "listo" || b.op === "entregado") {
+    const desde = b.op === "listo" ? ["en_cocina"] : ["en_cocina", "listo"];
+    if (!desde.includes(o.estado)) return J(409, { ok: false, error: "El pedido no está en preparación.", estado: o.estado });
+    o.estado = b.op; log(b.op === "listo" ? "Marcó listo" : "Marcó entregado"); await store.setJSON("o/" + n, o);
+    return J(200, { ok: true, pedido: completo(o) });
+  }
+  return J(400, { ok: false, error: "Operación desconocida." });
+}
+
+export default async (req) => {
+  const cartaStore = getStore({ name: "carta", consistency: "strong" });
+  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null });
+};
+export const config = { path: ["/api/orden", "/api/ordenes"] };
+export { ESTADOS };
