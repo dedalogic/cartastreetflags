@@ -8,13 +8,14 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { PRECIOS, FEES } from "./_precios.mjs";
 import { crearPedidoToteat } from "./_toteat.mjs";
+import { enviarACocina } from "./_pedidos.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
-const ESTADOS = ["por_aprobar", "enviando", "error_toteat", "en_cocina", "listo", "entregado", "rechazado"];
+const ESTADOS = ["esperando_pago", "por_aprobar", "enviando", "error_toteat", "en_cocina", "listo", "entregado", "rechazado"];
 const VIGENTE_MS = 36 * 3600 * 1000;
 
 const promoPrice = (v, pct) => Math.round(v * (100 - pct) / 1000) * 10;
@@ -52,7 +53,7 @@ export function validarPedido(b, estado) {
   if (delivery && direccion.length < 5) return { error: "Escribe tu dirección." };
   const lat = Number.isFinite(Number(c.lat)) && c.lat !== null ? Number(c.lat) : null, lon = Number.isFinite(Number(c.lon)) && c.lon !== null ? Number(c.lon) : null;
   const total = lineas.reduce((a, l) => a + l.qty * l.price, 0) + fee;
-  return { ok: { lineas, tipo: delivery ? "delivery" : "retiro", fee, total, cliente: { nombre, telefono: tel, direccion: delivery ? direccion : "", detalle: clean(c.detalle, 80), lat: delivery ? lat : null, lon: delivery ? lon : null, nota: clean(c.nota, 200) } } };
+  return { ok: { lineas, tipo: delivery ? "delivery" : "retiro", fee, total, cliente: { nombre, telefono: tel, direccion: delivery ? direccion : "", detalle: clean(c.detalle, 80), lat: delivery ? lat : null, lon: delivery ? lon : null, nota: clean(c.nota, 200), email: clean(c.email, 120).toLowerCase() } } };
 }
 
 const pad = n => String(n).padStart(4, "0");
@@ -65,7 +66,7 @@ async function nuevoNumero(store) {
   }
   throw new Error("No se pudo numerar el pedido.");
 }
-const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t });
+const vista = o => ({ numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo });
 const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null });
 
 async function listar(store) {
@@ -98,8 +99,11 @@ export async function handle(req, store, env, deps = {}) {
     let pend = 0;
     for (const n of idx.slice(0, 40)) { const o = await store.get("o/" + n, { type: "json" }); if (o && o.cliente && o.cliente.telefono === tel && o.estado === "por_aprobar" && now - o.t < 30 * 60000) pend++; }
     if (pend >= 4) return J(429, { ok: false, error: "Ya tienes pedidos esperando confirmación. Escríbenos por WhatsApp." });
+    const mp = b.metodo === "mp";
+    if (mp && !/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(v.ok.cliente.email)) return J(400, { ok: false, error: "Escribe un correo válido." });
+    if (mp && !(env.SF_MP_ENABLED === "true" && env.MERCADOPAGO_ACCESS_TOKEN)) return J(403, { ok: false, error: "El pago con tarjeta no está disponible por ahora." });
     const numero = await nuevoNumero(store), tk = randomBytes(12).toString("hex");
-    const o = { numero, tk, t: now, estado: "por_aprobar", metodo: "transferencia", ...v.ok, hist: [{ t: now, who: "cliente", text: "Pedido creado" }] };
+    const o = { numero, tk, t: now, estado: mp ? "esperando_pago" : "por_aprobar", metodo: mp ? "mp" : "transferencia", ...v.ok, hist: [{ t: now, who: "cliente", text: "Pedido creado" }] };
     await store.setJSON("o/" + numero, o);
     idx.unshift(numero); await store.setJSON("idx", idx.slice(0, 400));
     return J(200, { ok: true, numero, tk, total: o.total });
@@ -122,22 +126,13 @@ export async function handle(req, store, env, deps = {}) {
   const log = text => { o.hist = o.hist || []; o.hist.push({ t: Date.now(), who, text }); };
 
   if (b.op === "aprobar") {
+    if (o.metodo === "mp" && !o.pagoMp) return J(409, { ok: false, error: "Este pedido espera el pago con tarjeta." });
     if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
-    o.estado = "enviando"; o.lock = Date.now(); await store.setJSON("o/" + n, o);
-    let res;
-    try {
-      res = await enviar({ prueba: false, tipo: o.tipo, fee: o.fee, cliente: o.cliente, lineas: o.lineas, numero: o.numero, pagoTxt: "transferencia aprobada" }, env);
-    } catch (e) { res = { statusCode: 500, body: JSON.stringify({ ok: false, error: "No se pudo contactar a Toteat." }) }; }
-    let j = {}; try { j = JSON.parse(res.body); } catch (_) {}
-    if (res.statusCode === 200 && j.ok) { o.estado = "en_cocina"; o.error = ""; o.toteat = { ref: j.ref, variante: j.variante }; log("Aprobó el pago y envió a cocina"); }
-    else {
-      o.estado = "error_toteat"; o.error = String((j.toteat && j.toteat.intentos && j.toteat.intentos[0]) || j.error || "Toteat no recibió el pedido").slice(0, 300);
-      log("Toteat no recibió el pedido: " + o.error);
-    }
-    delete o.lock; await store.setJSON("o/" + n, o);
+    await enviarACocina(store, o, env, who, enviar);
     return J(o.estado === "en_cocina" ? 200 : 502, { ok: o.estado === "en_cocina", pedido: completo(o) });
   }
   if (b.op === "rechazar") {
+    if (o.pagoMp) return J(409, { ok: false, error: "Este pedido ya fue pagado con Mercado Pago. Se devuelve desde Mercado Pago." });
     if (!["por_aprobar", "error_toteat"].includes(o.estado)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
     o.estado = "rechazado"; log("Rechazó el pedido" + (clean(b.motivo, 80) ? ": " + clean(b.motivo, 80) : "")); await store.setJSON("o/" + n, o);
     return J(200, { ok: true, pedido: completo(o) });
