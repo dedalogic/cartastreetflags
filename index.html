@@ -3016,7 +3016,7 @@ function zoneAt(lat, lng){
   const id = g.zonas[k]; return ZONAS.find(z => z.id === id) || null;
 }
 var DEL = { st:"idle", zone:null, lat:null, lon:null, label:"", opts:[] };
-var FEE_FIJO = 3500;   // delivery: precio único para todos (sin zonas)
+var FEE_FIJO = 1;   // PRUEBA: delivery a $1. Volver a 3500 al terminar las pruebas
 function feeNow(){ return tipo() === "retiro" ? 0 : FEE_FIJO; }
 const MAPA = { css:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", js:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", centro:[-20.2307, -70.1357] };
 
@@ -3231,7 +3231,7 @@ $("#send").addEventListener("click", () => {
     ...ls.map(orderLine),
     "",
     "Subtotal: " + fmt(sum),
-    delivery && fee ? "Delivery (" + DEL.zone.nombre + "): " + fmt(fee) : null,
+    delivery && fee ? "Delivery: " + fmt(fee) : null,
     delivery && !fee ? "Delivery: se confirma por WhatsApp" : null,
     "*Total: " + fmt(sum + fee) + (delivery && !fee ? " + delivery" : "") + "*",
     "Pago: transferencia",
@@ -3359,7 +3359,7 @@ function payErr(){ setTimeout(() => { const m = $("#err").textContent; if (m){ $
 document.addEventListener("click", e => {
   if (e.target.closest("[data-psx]")){ payClose(); return; }
   if (e.target.closest("#psWa")){ setPayMode("wa"); $("#send").click(); payErr(); return; }
-  if (e.target.closest("#psWallet")){ if (MPS.opening) return; MPS.opening = true; $("#psTiles").classList.add("busy"); MPS.wallet = true; setPayMode("mp"); $("#psWallet").classList.add("on"); $("#psCard").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); return; }
+  if (e.target.closest("#psWallet")){ if (MPS.opening) return; MPS.opening = true; $("#psTiles").classList.add("busy"); MPS.wallet = true; setPayMode("mp"); $("#psWallet").classList.add("on"); $("#psCard").classList.remove("on"); $("#psErr").textContent = ""; MPS.started = false; $("#send").click(); payErr(); setTimeout(() => { if (!MPS.started && !MPS.redirecting){ MPS.opening = false; $("#psTiles").classList.remove("busy"); $("#psWallet").classList.remove("on"); payErr(); } }, 1500); return; }
   if (e.target.closest("#psCard")){ if (MPS.opening) return; MPS.wallet = false; setPayMode("mp"); $("#psCard").classList.add("on"); $("#psWallet").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); }
 });
 
@@ -3381,6 +3381,7 @@ async function crearOrden(body, txt){
 
 /* Tarjeta (Mercado Pago, Checkout API) */
 async function crearOrdenMp(body){
+  MPS.started = true;
   const send = $("#send"); send.disabled = true; $("#err").textContent = "";
   try {
     const key = JSON.stringify(body);
