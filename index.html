@@ -3262,7 +3262,7 @@ const loadMpSdk = () => window.MercadoPago ? Promise.resolve() : new Promise((ok
 const TK_KEY = "sf_pedido";
 const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) || "null"); return o && o.n && o.tk && Date.now() - o.t < 36 * 3600e3 ? o : null; } catch(_){ return null; } };
 const tkSet = o => { try { o ? localStorage.setItem(TK_KEY, JSON.stringify(o)) : localStorage.removeItem(TK_KEY); } catch(_){} };
-const PAID = new Set(["en_cocina", "listo", "entregado"]), STAGES = ["Pagado", "Preparando", "Listo", "Entregado"], STAGE_OF = { en_cocina: 1, listo: 2, entregado: 3 };
+const PAID = new Set(["en_cocina", "listo", "entregado"]), isPaid = d => !!(d && (d.pagado || PAID.has(d.estado))), STAGES = ["Pagado", "Preparando", "Listo", "Entregado"], STAGE_OF = { en_cocina: 1, listo: 2, entregado: 3 };
 let tkTimer = 0, TKD = null;
 
 function payShow(id){
@@ -3273,6 +3273,7 @@ function payClose(){ $("#payS").hidden = true; document.body.classList.remove("t
 function stageText(d){
   const del = d.tipo === "delivery", s = d.estado;
   if (s === "rechazado") return ["Pedido no confirmado", "No pudimos confirmar el pago. Escríbenos por WhatsApp."];
+  if (d.pagado && !PAID.has(s) && s !== "rechazado") return ["Pago recibido", "Estamos confirmando tu pedido con el local. No necesitas hacer nada más."];
   if (!PAID.has(s)) return d.metodo === "mp" ? ["Esperando la confirmación del pago", "Mercado Pago aún no confirma tu pago. No vuelvas a pagar."] : ["Recibimos tu pedido", "Envíalo por WhatsApp. Te mandaremos los datos de transferencia y, una vez recibido el pago, comenzaremos a preparar tu orden."];
   if (s === "en_cocina") return ["Estamos preparando tu pedido", "Ya está en cocina."];
   if (s === "listo") return del ? ["Tu pedido está listo", "Va saliendo a reparto."] : ["Tu pedido está listo", "Ya puedes retirarlo en el local."];
@@ -3281,7 +3282,7 @@ function stageText(d){
 const ETA = { retiro: 25, delivery: 40 };
 function renderTicket(d){
   TKD = d;
-  const del = d.tipo === "delivery", st = PAID.has(d.estado) ? (STAGE_OF[d.estado] ?? 1) : -1, [h, sub] = stageText(d), eta = (st < 0 || st > 1) ? "" : ETA[d.tipo] || 25;
+  const del = d.tipo === "delivery", st = isPaid(d) ? (STAGE_OF[d.estado] ?? 1) : -1, [h, sub] = stageText(d), eta = (st < 0 || st > 1 || !PAID.has(d.estado)) ? "" : ETA[d.tipo] || 25;
   const when = d.t ? new Date(d.t).toLocaleString("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
   const wait = st < 0, ls = d.lineas || [], sumP = ls.reduce((a, l) => a + l.qty * l.price, 0), o = tkGet();
   $("#tk").innerHTML = `<div class="tk-body"><div class="tk-ok"><div class="tk-ck${wait ? " wait" : ""}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h3>${esc(h)}</h3><p class="tk-sub">${esc(sub)}</p><span class="tk-code">#${esc(d.numero)}</span>${eta ? `<span class="tk-eta">Listo en unos ${eta} min</span>` : ""}</div>` +
@@ -3316,7 +3317,9 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-tkdone]")){ const d = TKD; payClose(); if (d && (d.estado === "entregado" || d.estado === "rechazado")) { tkSet(null); TKD = null; tkChip(null); } }
 });
 (async () => {
-  const o = tkGet(), q = new URLSearchParams(location.search), ret = q.get("mp");
+  const q = new URLSearchParams(location.search), ret = q.get("mp");
+  if (ret && q.get("n") && q.get("tk")) tkSet({ n: q.get("n"), tk: q.get("tk"), t: Date.now() });
+  const o = tkGet();
   if (ret){ try { history.replaceState(null, "", location.pathname); } catch(_){} }
   if (!o) return;
   if (ret && ret !== "failure"){
