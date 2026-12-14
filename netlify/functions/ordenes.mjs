@@ -128,7 +128,7 @@ export async function handle(req, store, env, deps = {}) {
 
   if (b.op === "aprobar") {
     if (o.metodo === "mp" && !o.pagoMp) return J(409, { ok: false, error: "Este pedido espera el pago con tarjeta." });
-    if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "en_cocina" && o.verificar) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
+    if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "en_cocina" && (o.verificar || b.forzar)) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
     await enviarACocina(store, o, env, who, enviar);
     return J(o.estado === "en_cocina" ? 200 : 502, { ok: o.estado === "en_cocina", pedido: completo(o) });
   }
