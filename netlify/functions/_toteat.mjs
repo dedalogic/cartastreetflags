@@ -92,7 +92,7 @@ export async function crearPedidoToteat(b, e) {
   if (delivery) cliente.delivery = { address: clean(c.direccion, 160) + (c.detalle ? ", " + clean(c.detalle, 80) : ""), city: "Iquique", country: "Chile" };
   const armar = (pagos, refv, lt = lineasT) => ({
     restaurantId: Number(e.TOTEAT_XIR), localNumber: Number(e.TOTEAT_XIL), orderId: 0, orderReference: refv,
-    status: String(e.TOTEAT_STATUS||"").trim() || "new", type: delivery ? "delivery" : "takeaway", channel: "webstore", vendorName: "Street Flags Carta Web",
+    status: String(e.TOTEAT_STATUS||"").trim() || "preparing",   /* new = espera confirmación en Toteat; preparing = entra a cocina */ type: delivery ? "delivery" : "takeaway", channel: "webstore", vendorName: "Street Flags Carta Web",
     comment: comentario,
     document: { deliveryDate: hora, comment: comentario, payments: pagos, line: lt, customer: cliente, dispatcher: {} },
     operationDate: hora, modifiedDate: hora
@@ -110,7 +110,7 @@ export async function crearPedidoToteat(b, e) {
     ["ref-numerico-sin-pago", mk(false), armar([], Number(ref))],
     ["sin-modificadores", mk(true), armar(pago, ref, lineasPlanoT)]
   ];
-  const intentos = []; let lentoFlag = false;
+  const intentos = []; let lentoFlag = false, limite = false;
   for (let n = 0; n < variantes.length; n++) {
     const [nombre, url, body] = variantes[n];
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
@@ -121,7 +121,9 @@ export async function crearPedidoToteat(b, e) {
       const ok = r.ok && j.ok !== false;
       console.log("pedido", ref, nombre, r.status, ok ? "OK" : JSON.stringify(j).slice(0, 300));
       if (ok) return json(200, { ok: true, ref, variante: nombre, status: r.status, toteat: j });
-      intentos.push(nombre + ": " + String((j.msg && j.msg.texto) || j.raw || "?") + " / " + String((j.errors && j.errors[0]) || "").slice(0, 60));
+      const txt = typeof j.msg === "string" ? j.msg : ((j.msg && j.msg.texto) || j.raw || "");
+      intentos.push(nombre + " [HTTP " + r.status + "]: " + String(txt || JSON.stringify(j) || "sin detalle").slice(0, 160) + " / " + String((j.errors && j.errors[0]) || "").slice(0, 60));
+      if (r.status === 429){ limite = true; break; }   // Toteat limita las solicitudes: no probar otra variante, esperar y reintentar
       if (j && j.msg && /authoriz/i.test(String(j.msg.texto))) break; // credenciales mal: no sirve reintentar
     } catch (err) {
       const lento = err && err.name === "AbortError";
@@ -129,5 +131,6 @@ export async function crearPedidoToteat(b, e) {
       if (lento) { lentoFlag = true; break; }   // Toteat pudo haber recibido el pedido: no se prueba otra variante (evita duplicados)
     } finally { clearTimeout(t); }
   }
-  return json(lentoFlag ? 504 : 502, { ok: false, lento: lentoFlag, ref, toteat: { intentos } });
+  if (limite) intentos.push("Toteat pidió esperar un momento. Espera 1 minuto y reintenta.");
+  return json(lentoFlag ? 504 : (limite ? 429 : 502), { ok: false, lento: lentoFlag, ref, toteat: { intentos } });
 }
