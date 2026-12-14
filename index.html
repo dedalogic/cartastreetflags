@@ -1175,7 +1175,7 @@ body.tk-open .verbar,body.adm-open .verbar{display:none}
 .drawer .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .drawer .seg label{display:block}
 .drawer .seg label>span{display:grid;place-items:center;min-height:54px;border:2px solid var(--line);border-radius:14px;background:var(--surface);font-weight:800;cursor:pointer;text-align:center}
-.drawer .seg input:checked+span{background:#232323;border-color:#232323;color:#fff}
+.drawer .seg input:checked+span,.drawer .seg input:checked+span b{background:#232323 !important;border-color:#232323 !important;color:#fff !important}
 .drawer .total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 6px;border-top:2px solid var(--line);font:800 16px Inter,system-ui,sans-serif}
 .drawer .total #total{font-size:28px;font-weight:900}
 .drawer .next,.drawer .send{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:14px;background:#FF56A7;color:#fff;font:800 17px Inter,system-ui,sans-serif;box-shadow:0 6px 16px rgba(255,86,167,.35);cursor:pointer}
@@ -1192,6 +1192,149 @@ body.tk-open .verbar,body.adm-open .verbar{display:none}
 .sh-tile.multi.st .tl-main{aspect-ratio:5/4}
 .sh-tile.multi.st .sh-thumb,.sh-tile.multi.st .tl-main .sh-thumb{padding:0}
 body:has(.drawer.on) .verbar{display:none !important}
+
+/* ---- checkout por pasos y pantalla de pago ---- */
+.prog{display:flex;gap:6px;margin:2px 0 14px}.prog i{flex:1;height:5px;border-radius:4px;background:#e1d9cc}.prog i.on{background:#FF56A7}
+.qh{margin:6px 0 14px;font:900 26px/1.1 Inter,system-ui,sans-serif;color:var(--text)}
+#checkout2 section{display:grid;gap:12px}
+.rc{border:2px solid #232323;border-radius:16px;padding:16px;display:grid;gap:8px;background:var(--surface)}
+.rc-h{margin:0;font:900 22px Inter,system-ui,sans-serif}.rc-s{margin:0;color:var(--muted);font:500 14px/1.4 Inter,system-ui,sans-serif}
+.lnk-b{border:0;background:none;color:var(--text);text-decoration:underline;font:700 15px Inter,system-ui,sans-serif;padding:10px;cursor:pointer}
+.payS{position:fixed;inset:0;z-index:9000;background:#FFFBF5;overflow-y:auto;font-family:Inter,system-ui,sans-serif;color:#232323}
+.payS[hidden]{display:none}
+.ps-c{max-width:520px;margin:0 auto;padding:18px 20px 40px;display:grid;gap:14px}
+.ps-h{display:flex;align-items:center;gap:6px;min-height:48px}.ps-h h2{margin:0;font:900 26px Inter,system-ui,sans-serif}
+.ps-b{border:0;background:none;color:#232323;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer}
+.ps-sum{display:grid;gap:8px;padding:16px;border-radius:16px;background:#fff;border:2px solid #e1d9cc;font:600 15px Inter,system-ui,sans-serif}
+.ps-sum .r{display:flex;justify-content:space-between;gap:12px}.ps-sum .t{border-top:2px solid #e1d9cc;padding-top:10px;font:900 24px Inter,system-ui,sans-serif}
+.ps-lab{margin:6px 0 0;font:800 16px Inter,system-ui,sans-serif}
+.ps-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ps-tiles:has(#psCard[hidden]){grid-template-columns:1fr}
+.ps-tile{display:grid;justify-items:center;align-content:center;gap:4px;min-height:140px;padding:14px 10px;border:3px solid #e1d9cc;border-radius:18px;background:#fff;color:#232323;cursor:pointer;font-family:inherit;transition:border-color .15s,transform .1s}
+.ps-tile[hidden]{display:none}
+.ps-tile:active{transform:scale(.98)}
+.ps-tile.on{border-color:#232323;box-shadow:0 0 0 3px rgba(35,35,35,.15)}
+.ps-tile .ps-im{display:grid;place-items:center;height:44px}.ps-tile .ps-im img{max-height:40px;width:auto}
+.ps-tile b{font:900 17px Inter,system-ui,sans-serif}.ps-tile small{font:600 13px Inter,system-ui,sans-serif;color:#6B6661}
+.ps-tile .ps-mp img{display:block;margin-top:4px;height:26px;width:auto}
+.ps-mail{display:grid;gap:10px;padding:16px;border-radius:16px;background:#fff;border:2px solid #e1d9cc}
+.ps-mail label{font:700 14px Inter,system-ui,sans-serif}
+.ps-mail input{border:2px solid #d9d2c7;border-radius:12px;padding:14px;font:500 16px Inter,system-ui,sans-serif;width:100%;box-sizing:border-box}
+.ps-mail input:focus{outline:0;border-color:#FF56A7;box-shadow:0 0 0 3px rgba(255,86,167,.2)}
+.ps-info{margin:0;padding:14px;border-radius:14px;background:#f3efe8;font:500 14px/1.45 Inter,system-ui,sans-serif;color:#444}
+.payS .err{color:#c0392b;font:700 14px Inter,system-ui,sans-serif;margin:0;min-height:0}
+@media(min-width:700px){.payS{background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}.payS[hidden]{display:none}.ps-c{background:#FFFBF5;border-radius:22px;width:520px;max-height:92vh;overflow:auto;padding:22px 24px 28px}}
+#checkout2 section[hidden],.rc[hidden],.drawer .next[hidden],.drawer .df [hidden]{display:none !important}
+
+/* ===== estilo MAFIA: carrito flotante, pantalla de pago y comprobante ===== */
+@media(min-width:900px){
+  .drawer{top:16px !important;right:16px !important;bottom:16px !important;height:auto !important;width:420px !important;max-height:none !important;border-radius:24px !important;border:0 !important;box-shadow:0 30px 80px rgba(20,10,0,.45);overflow-y:auto;transform:translateX(calc(100% + 40px))}
+  .drawer.on{transform:none}
+  .drawer .dh{padding:22px 22px 10px}
+}
+.drawer,.drawer .dh{background:#F0E6D8 !important;color:#232323}
+.drawer .df{background:#fff;padding:18px 20px 22px}
+.drawer .lines{padding:4px 18px 14px;display:grid;gap:10px}
+.drawer .line{background:#fff;border:1px solid #e0d6c2;border-radius:16px;padding:10px;box-shadow:0 1px 2px rgba(60,40,10,.06)}
+.drawer .dh{border-bottom:0}
+.payS{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#232323;padding:0}
+.payS[hidden]{display:none}
+.payS .ps-c{display:none}
+.pv{display:none;flex:none;flex-direction:column;width:min(520px,100%);height:min(660px,90dvh);margin:0;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.pv.on{display:flex;animation:pvIn .28s ease-out}
+@keyframes pvIn{from{opacity:0;transform:translateY(14px)}}
+.pv>:not(.pv-head){margin-left:20px;margin-right:20px}
+.pv-head{flex:none;display:flex;align-items:center;gap:10px;min-height:76px;margin:0 !important;padding:20px;background:#F0E6D8;box-sizing:border-box}
+.pv-head h2{margin:0;font:800 22px Inter,system-ui,sans-serif;color:#232323}
+.pv-back{border:0;background:none;color:#232323;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer}
+.pv .prog{margin-top:16px;margin-bottom:4px}
+.pv-sum{margin-top:12px;margin-bottom:14px;padding:14px;border:2px solid #e1d9cc;border-radius:16px;display:grid;gap:8px;font:600 15px Inter,system-ui,sans-serif;color:#555}
+.pv-sum .row{display:flex;justify-content:space-between;gap:12px}.pv-sum .tot{border-top:2px solid #e1d9cc;padding-top:10px;font:900 20px Inter,system-ui,sans-serif;color:#232323}
+.pm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.pm-tiles:has(#psCard[hidden]){grid-template-columns:1fr}
+.pm-tiles[hidden]{display:none}
+.pm-tile{display:grid;justify-items:center;align-content:center;gap:6px;min-height:112px;padding:12px;border:2px solid #d9d2c7;border-radius:16px;background:#fff;color:#232323;cursor:pointer;font-family:inherit;transition:border-color .15s,transform .1s}
+.pm-tile[hidden]{display:none}.pm-tile:active{transform:scale(.98)}.pm-tile.on{border-color:#232323;box-shadow:0 0 0 3px rgba(35,35,35,.12)}
+.pm-tile img{display:block;max-width:100%;width:auto}
+.pm-tile b{font:800 16px Inter,system-ui,sans-serif}.pm-tile small{font:600 13px Inter,system-ui,sans-serif;color:#6B6661}
+.pm-tile img{max-height:46px;object-fit:contain}#psWallet img{max-height:74px}.pm-test{margin:0 20px 14px;min-height:50px;border:2px dashed #999;border-radius:14px;background:#fff;font:700 14px Inter,system-ui,sans-serif}.pm-test[hidden]{display:none}
+.pm-sub{display:flex;align-items:center;gap:6px;font:600 13px Inter,system-ui,sans-serif;color:#6B6661}.pm-sub img{height:30px}
+.pm-cbody{margin-bottom:14px}.pm-cbody[hidden]{display:none}
+.ps-mail{display:grid;gap:10px}
+.ps-mail label{font:700 14px Inter,system-ui,sans-serif}
+.ps-mail input{border:2px solid #d9d2c7;border-radius:12px;padding:14px;font:500 16px Inter,system-ui,sans-serif;width:100%;box-sizing:border-box}
+.ps-mail input:focus{outline:0;border-color:#FF56A7;box-shadow:0 0 0 3px rgba(255,86,167,.2)}
+.ps-info{margin:0 20px 10px;padding:14px;border-radius:14px;background:#f3efe8;font:500 14px/1.45 Inter,system-ui,sans-serif;color:#444}
+.pv-err{margin:10px 20px 0;padding:12px 14px;border-radius:12px;background:#fde8e8;border:1px solid #f1b5b5;color:#8a1f1f;font:600 14px Inter,system-ui,sans-serif}
+.pv-err:empty{display:none}
+.pv-load{color:#777;font-size:14px;padding:20px 0}
+.pv-center{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:30px 0}
+.pv-center h2{margin:0;font:900 30px Inter,system-ui,sans-serif}.pv-center p{margin:0;color:#6B6661;font-size:15px}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid #eadfd0;border-top-color:#FF56A7;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.okc{width:84px;height:84px;border-radius:50%;background:#FF56A7;display:grid;place-items:center;animation:pop .4s cubic-bezier(.22,1.4,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.okc svg,.tk-ck svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tk-body{display:grid;gap:16px;padding-top:18px}
+.tk-ok{display:grid;justify-items:center;text-align:center;gap:8px}
+.tk-ck{width:64px;height:64px;border-radius:50%;background:#FF56A7;display:grid;place-items:center}.tk-ck.wait{background:#e7b24a}
+.tk-ok h3{margin:4px 0 0;font:900 22px Inter,system-ui,sans-serif}.tk-sub{margin:0;color:#555;font:500 14px/1.45 Inter,system-ui,sans-serif}
+.tk-code{font:800 15px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:99px;background:#f3efe8}.tk-eta{font:700 14px Inter,system-ui,sans-serif;color:#FF56A7}
+.tk-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font:700 12px Inter,system-ui,sans-serif;color:#9a948a}
+.tk-track li{display:grid;justify-items:center;gap:6px;position:relative}
+.tk-track .dot{width:26px;height:26px;border-radius:50%;border:3px solid #e1d9cc;display:grid;place-items:center;font-size:13px;color:#fff;background:#fff}
+.tk-track li.done .dot{background:#FF56A7;border-color:#FF56A7}.tk-track li.cur .dot{border-color:#FF56A7}.tk-track li.done,.tk-track li.cur{color:#232323}
+.tk-wa{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:#FF56A7;color:#fff;text-decoration:none;font:800 16px Inter,system-ui,sans-serif}
+.tk-det{border:2px solid #e1d9cc;border-radius:16px;padding:12px 14px}.tk-det summary{font:800 15px Inter,system-ui,sans-serif;cursor:pointer}
+.tk-meta{display:grid;gap:8px;margin-top:12px;font:500 14px Inter,system-ui,sans-serif}.tk-meta>div,.tk-tot>div{display:flex;justify-content:space-between;gap:12px}.tk-meta span,.tk-tot span:first-child{color:#6B6661}
+.tk-items{display:grid;gap:10px;margin:12px 0;font:500 14px Inter,system-ui,sans-serif}.tk-it{display:grid;grid-template-columns:auto 1fr auto;gap:10px}.tk-it .q{font-weight:800}
+.tk-tot{display:grid;gap:6px;border-top:2px solid #e1d9cc;padding-top:10px;font:600 14px Inter,system-ui,sans-serif}.tk-tot .grand{font:900 18px Inter,system-ui,sans-serif}.tk-tot .grand span:first-child{color:#232323}
+.tk-help{margin:12px 20px 0;text-align:center}.tk-help a{color:#232323;font:600 14px Inter,system-ui,sans-serif}
+.pv-done{margin:12px 20px 0;min-height:52px;border:0;border-radius:14px;background:#232323;color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.tk-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:8999;border:0;border-radius:999px;background:#232323;color:#fff;font:800 14px Inter,system-ui,sans-serif;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+.tk-chip[hidden]{display:none}
+@media(min-width:700px){.payS{align-items:center}.pv{border-radius:22px;height:min(680px,90dvh)}.pv-head{border-radius:22px 22px 0 0}}
+
+/* sugerencias y total como en MAFIA */
+.drawer .sug{padding:6px 0 10px}
+.drawer .sug .sug-t{margin:0 0 10px;font:700 15px Inter,system-ui,sans-serif;color:#E6007E}
+.drawer .sug-list{display:grid;gap:8px}
+.drawer .sug-row{display:flex !important;align-items:center;gap:12px;background:#fff !important;border:0 !important;border-radius:14px !important;padding:8px 10px 8px 8px !important;box-shadow:0 1px 2px rgba(60,40,10,.08)}
+.drawer .sug-img{width:50px;height:50px;border-radius:12px;object-fit:contain;flex:none;background:#EDE5D3;padding:3px;box-sizing:border-box}
+.drawer .sug-copy{display:grid;gap:2px;flex:1;min-width:0}
+.drawer .sug-name{font:700 15px/1.2 Inter,system-ui,sans-serif;color:#232323;white-space:normal}
+.drawer .sug-price{font:700 14px Inter,system-ui,sans-serif;color:#E6007E}
+.drawer .sug-add,.drawer .sug-row .sug-add{width:36px !important;height:36px !important;min-width:36px !important;border-radius:11px !important;border:1.5px solid #FF56A7 !important;background:#fff !important;color:#E6007E !important;font:700 20px/1 Inter,system-ui,sans-serif;padding:0}
+.drawer .total{border-top:0 !important;padding:14px 0 12px !important;font:500 20px Inter,system-ui,sans-serif !important;color:#232323;align-items:center}
+.drawer .total #total{font-weight:800}
+.drawer .x,.drawer .x:focus,.drawer .x:focus-visible,.drawer .x:active{outline:0 !important;border:0 !important;box-shadow:none !important;background:none !important}
+.drawer .seg label:nth-child(1)>span{border-color:#FF56A7 !important;background:#fff !important;color:#232323}
+.drawer .seg label:nth-child(2)>span{border-color:#3FBFF2 !important;background:#fff !important;color:#232323}
+.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(1) input:checked+span b{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important}
+.drawer .seg label:nth-child(2) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span b{background:#3FBFF2 !important;border-color:#3FBFF2 !important;color:#10303f !important}
+.sh-tile.multi.st .tl-q .qm,.sh-tile.multi.st .tl-q .qp:not(.st-add){width:36px !important;height:36px !important;border-radius:50% !important;background:#232323 !important;color:#fff !important;font:700 22px/1 Inter,system-ui,sans-serif !important;display:grid !important;place-items:center;padding:0 !important;-webkit-text-fill-color:#fff}
+.sh-tile.multi.st .tl-q .qn{color:#232323 !important;font:800 16px Inter,system-ui,sans-serif;min-width:22px}
+/* salsas: minimalista */
+.sh-tile.multi.st{background:#fff !important;border:1.5px solid #EFE9E0 !important;box-shadow:none !important;gap:6px}
+.sh-tile.multi.st[data-q]:not([data-q="0"]){border-color:#FF56A7 !important;background:#FFF7FB !important}
+.sh-tile.multi.st .tl-main{background:#F7F3EC !important}
+.sh-tile.multi.st .sh-thumb{object-fit:contain !important;padding:6px;box-sizing:border-box}
+.sh-tile.multi.st .st-n{font:600 14px Inter,system-ui,sans-serif !important;color:#232323}
+.sh-tile.multi.st .tl-q .st-add,.sh-tile.multi.st .tl-q button.st-add,.st-add{background:#fff !important;color:#E6007E !important;border:1.5px solid #FF56A7 !important;font:700 13px Inter,system-ui,sans-serif !important;padding:9px 4px !important;border-radius:12px !important}
+.sh-tile.multi.st .tl-q .qm,.sh-tile.multi.st .tl-q .qp:not(.st-add){width:32px !important;height:32px !important;background:#fff !important;color:#E6007E !important;-webkit-text-fill-color:#E6007E;border:1.5px solid #FF56A7 !important;font:600 20px/1 Inter,system-ui,sans-serif !important}
+.sh-tile.multi.st .tl-q .qn{color:#232323 !important;font:700 15px Inter,system-ui,sans-serif;min-width:22px}
+.sd-q .qp,.sd-q .qm{background:#fff !important;color:#E6007E !important;border:1.5px solid #FF56A7 !important}
+.drawer .line-thumb{background:#F3EEE5 !important;object-fit:contain !important;padding:4px;box-sizing:border-box;border:0 !important;border-radius:12px}
+.drawer .line-thumb[src*="burger"],.drawer .line-thumb[src*="crunchy"]{padding:0}
+.drawer .seg label:nth-child(1)>span{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important;opacity:.5}
+.drawer .seg label:nth-child(2)>span{background:#29B6F0 !important;border-color:#29B6F0 !important;color:#fff !important;opacity:.5}
+.drawer .seg label>span b,.drawer .seg label>span{color:#fff !important}
+.drawer .seg input:checked+span,.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span{opacity:1 !important;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(1) input:checked+span b{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important}
+.drawer .seg label:nth-child(2) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span b{background:#29B6F0 !important;border-color:#29B6F0 !important;color:#fff !important}
+/* sin foto: nunca un cuadro negro */
+.ph{background:#F3EEE5 !important;border:1px solid #EAE3D6 !important}
+.line-thumb-ph{display:none !important}
+.line:has(.line-thumb-ph){grid-template-columns:minmax(0,1fr) auto !important}
+.line-thumb,.sh-thumb{background:#F3EEE5 !important}
+.sh-opt .ex-img{width:46px;height:46px;flex:none;object-fit:contain;border-radius:12px;background:#fff;border:1px solid #EFE9E0;padding:3px;box-sizing:border-box}
+.drawer .sug-row .sug-img{background:#fff;border:1px solid #EFE9E0}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -1295,13 +1438,25 @@ body:has(.drawer.on) .verbar{display:none !important}
 
   <div class="checkout-step" id="checkout2" hidden>
     <div class="df">
-      <div class="step2-summary" id="step2Summary">Subtotal $0 · Entrega: Delivery</div>
-      <label>Nombre
-        <input id="cname" type="text" autocomplete="name" placeholder="Ej: Camila" required>
-      </label>
-      <label>Teléfono
-        <input id="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 9 1234 5678" maxlength="16">
-      </label>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <div id="rcCard" class="rc" hidden></div>
+      <section id="sWho">
+        <h3 class="qh">¿Cuál es tu nombre?</h3>
+        <label>Nombre
+          <input id="cname" type="text" autocomplete="name" placeholder="Tu nombre" required>
+        </label>
+        <label>Teléfono
+          <input id="cphone" type="tel" inputmode="tel" autocomplete="tel" value="+56 9 " maxlength="18">
+        </label>
+      <div>
+        <button class="note-toggle" id="noteToggle" type="button" aria-expanded="false" aria-controls="noteWrap">Agregar nota <span aria-hidden="true">+</span></button>
+        <div class="note-wrap" id="noteWrap" hidden>
+          <textarea id="cnote" rows="2" aria-label="Notas opcionales" placeholder="Ej: Cheese Burger sin cebolla"></textarea>
+        </div>
+      </div>
+      </section>
+      <section id="sWhere" hidden>
+        <h3 class="qh">¿Dónde lo llevamos?</h3>
       <div id="addrWrap" class="addr">
         <label for="caddr">Dirección exacta</label>
         <div class="addr-row">
@@ -1313,13 +1468,11 @@ body:has(.drawer.on) .verbar{display:none !important}
         <input id="cunit" type="text" autocomplete="off" placeholder="Ej: Depto 504, casa 12, portón negro">
         <div class="zone-box" id="zoneBox" role="status" aria-live="polite" hidden></div>
       </div>
-      <div>
-        <button class="note-toggle" id="noteToggle" type="button" aria-expanded="false" aria-controls="noteWrap">Agregar nota <span aria-hidden="true">+</span></button>
-        <div class="note-wrap" id="noteWrap" hidden>
-          <textarea id="cnote" rows="2" aria-label="Notas opcionales" placeholder="Ej: Cheese Burger sin cebolla"></textarea>
-        </div>
-      </div>
+      </section>
       <p class="err" id="err" role="alert"></p>
+      <button class="next" id="stepNext" type="button">Continuar</button>
+      <div class="step2-summary" id="step2Summary" hidden></div>
+      <div id="legacy" hidden>
       <div class="pay" id="pay" hidden>
         <p class="pay-t" id="payT"></p>
         <div id="payRows"></div>
@@ -1334,9 +1487,27 @@ body:has(.drawer.on) .verbar{display:none !important}
       <p class="wa-hint" id="waHint">Se abre WhatsApp con tu pedido ya escrito. Solo presiona enviar.</p>
       <p class="checkout-info" id="orderStep"></p>
       <a class="wa-fallback" id="waFallback" href="#" target="_blank" rel="noopener" hidden>¿No se abrió WhatsApp? Tócalo aquí</a>
+      </div>
     </div>
   </div>
 </aside>
+<div class="payS" id="payS" hidden role="dialog" aria-modal="true" aria-label="Pago del pedido">
+  <section class="pv on" id="pvForm" aria-labelledby="pvFormT">
+    <div class="pv-head"><button type="button" class="pv-back" data-psx aria-label="Volver a mis datos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pvFormT">Pagar</h2></div>
+    <div class="prog" id="psProg" aria-hidden="true"></div>
+    <div class="pv-sum" id="psSum"></div>
+    <div class="pm-tiles" id="psTiles">
+      <button type="button" class="pm-tile" id="psWallet" aria-label="Pagar con Mercado Pago"><img src="mp-logo.png" alt="Mercado Pago"></button>
+      <button type="button" class="pm-tile" id="psCard" aria-label="Pagar con tarjeta de crédito o débito"><img src="tarjetas.png" alt="Visa y Mastercard"></button>
+    </div>
+    <button type="button" class="pm-test" id="psWa" hidden>Enviar prueba a Toteat</button>
+    <div class="pm-cbody" id="cardBody" hidden><div id="mpBrick"></div></div>
+    <p class="pv-err" id="psErr" role="alert"></p>
+  </section>
+  <section class="pv" id="pvProc" aria-live="polite"><div class="pv-center"><div class="spin" aria-hidden="true"></div><h2>Procesando pago</h2><p>Validando tu transacción</p></div></section>
+  <section class="pv" id="pvOk" aria-live="polite"><div class="pv-center"><div class="okc" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h2>Pago aprobado</h2><p>Pedido confirmado</p></div></section>
+  <section class="pv" id="pvTicket" aria-labelledby="pvTicketT"><h2 id="pvTicketT" class="sr">Comprobante de tu pedido</h2><div class="tkc" id="tk"></div><p class="tk-help" id="tkHelp"></p><button class="pv-done" type="button" data-tkdone>Volver a la carta</button></section>
+</div>
 
 
 
@@ -1647,6 +1818,7 @@ const basePrice = (it, o, pi=-1) => {
   return it.price;
 };
 const unitPrice = (it, o, c, pi=-1) => basePrice(it, o, pi) + (c && comboOf(it, o) ? comboOf(it, o).extra : 0);
+const exImg = (id, cls) => /^e-/.test(id) ? `<img class="${cls}" src="${assetPath(id + ".png")}" alt="" loading="lazy" onerror="this.remove()">` : "";
 const isCompact = id => { const c = MENU.find(c => c.items.some(i => i.id === id)); return !!(c && c.compact); };
 const assetPath = f => {
   if (!f || CONFIG.fotosCarpeta == null) return "";
@@ -2082,9 +2254,10 @@ const miniQty = () => Object.entries(cart).reduce((n, [k, q]) => n + (k.split("|
 let toastT;
 function toast(msg){ let t = document.getElementById("sfToast"); if (!t){ t = document.createElement("div"); t.id = "sfToast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = msg; void t.offsetWidth; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200); }
 function miniBlocked(){ if (miniQty() < burgerQty()) return false; toast(burgerQty() === 0 ? "La bebida mini va con tu burger: 1 por cada burger. Agrega una burger primero." : "Ya tienes una bebida mini por cada burger. Suma otra burger para llevar más."); return true; }
-function miniBlock(){ const it = IDX["drink-mini"], dl = drinkChoices(it, 0, 0), left = burgerQty() - miniQty();
-  const sh = { "Coca-Cola Original":"Coca-Cola", "Coca-Cola Zero":"Coca Zero", "Sprite":"Sprite", "Sprite Zero":"Sprite Zero", "Fanta":"Fanta", "Fanta Zero":"Fanta Zero" };
-  return `<div class="sug dk"><p>Suma tu bebida mini por <b>${fmt(it.price)}</b></p><div class="sug-chips c3">${dl.map((n, i) => `<button type="button" class="sug-chip" data-sugm="${i}">${esc(sh[n] || n)}</button>`).join("")}</div><small class="sug-sub">1 por cada burger · te ${left > 1 ? "quedan " + left : "queda 1"}</small></div>`; }
+function miniBlock(){ const it = IDX["drink-mini"], dl = drinkChoices(it, 0, 0);
+  const rows = [["Coca-Cola Original", "Coca-Cola Mini", "coca.jpg"], ["Sprite", "Sprite Mini", "sprite.jpg"], ["Fanta", "Fanta Mini", "fanta.jpg"]].map(([n, lab, img]) => ({ i: dl.indexOf(n), lab, img })).filter(r => r.i >= 0);
+  if (!rows.length) return "";
+  return `<div class="sug dk"><p class="sug-t">Agrega tu bebida favorita</p><div class="sug-list">${rows.map(r => `<div class="sug-row"><img class="sug-img" src="${r.img}" alt="" loading="lazy"><div class="sug-copy"><b class="sug-name">${esc(r.lab)}</b><span class="sug-price">+${fmt(it.price)}</span></div><button type="button" class="sug-add" data-sugm="${r.i}" aria-label="Agregar ${esc(r.lab)}">+</button></div>`).join("")}</div></div>`; }
 
 /* Slider de novedades */
 (function(){
@@ -2153,7 +2326,7 @@ const wide = window.matchMedia("(min-width:900px)");
 
 const inCart = id => Object.keys(cart).some(k => k.split("|")[0] === id);
 const pick = (ids, max) => ids.filter(id => IDX[id] && isProductAvailable(id) && !IDX[id].options && !IDX[id].pick && !IDX[id].combo && !inCart(id)).slice(0, max);
-const sugRow = (id, badge="") => `<div class="sug-row"><div class="sug-copy"><div class="sug-topline"><span class="sug-name">${esc(IDX[id].name)}</span><b class="sug-price">+${fmt(IDX[id].price)}</b></div>${badge ? `<small class="sug-badge">${esc(badge)}</small>` : ""}</div><button type="button" class="sug-add" data-sug="${esc(id)}" aria-label="Agregar ${esc(IDX[id].name)}">+</button></div>`;
+const sugRow = (id, badge="") => `<div class="sug-row">${exImg(id, "sug-img")}<div class="sug-copy"><div class="sug-topline"><span class="sug-name">${esc(IDX[id].name)}</span><b class="sug-price">+${fmt(IDX[id].price)}</b></div>${badge ? `<small class="sug-badge">${esc(badge)}</small>` : ""}</div><button type="button" class="sug-add" data-sug="${esc(id)}" aria-label="Agregar ${esc(IDX[id].name)}">+</button></div>`;
 
 let drinkOpen = null;
 const DRINK_GROUPS = [
@@ -2247,7 +2420,7 @@ function renderCart(){
         <span aria-label="Cantidad">${l.qty}</span>
         <button type="button" data-inc="${esc(l.k)}" aria-label="Agregar uno de ${esc(l.it.name)}">+</button>
       </div>
-    </div>`; }).join("") + panelSuggest(ls) + `<div class="clr"><button type="button" class="clr-b" data-clr="ask">Vaciar pedido</button></div>` : `<p class="empty">Aún no agregas productos.</p>`;
+    </div>`; }).join("") + panelSuggest(ls) : `<p class="empty">Aún no agregas productos.</p>`;
   $("#total").textContent = fmt(sum);
   syncTipo();
   $("#send").disabled = count === 0;
@@ -2285,8 +2458,12 @@ function flyToCart(id){
   const done = () => { flying = false; el.remove(); pop(cartbtn); pop(cbadge); };
   an.onfinish = done; an.oncancel = done;
 }
+function peekCart(){
+  clearTimeout(peekCart.t);
+  peekCart.t = setTimeout(() => { try { const d = document.getElementById("drawer"); if (d && !d.classList.contains("on") && Object.keys(cart).length) toggle(true, false); } catch(_){} }, reduced ? 250 : 780);
+}
 function feedback(id){
-  flyToCart(id);
+  flyToCart(id); peekCart();
   const card = document.querySelector('.item[data-id="' + id + '"]'); if (!card) return;
   const stp = card.querySelector(".stp");
   if (!stp.hidden) pop(stp);
@@ -2551,7 +2728,7 @@ function groupHTML(it, g){
     const search = g.all ? `<label class="sh-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-sh-q placeholder="Buscar otro extra" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar otro extra"></label>` : "";
     return `<div class="sh-g sh-list" data-sh-list role="group" aria-label="${esc(g.label)}">${extraRows(it, g, extraIds(g, ""), true)}</div>${search}`;
   }
-  const open = !!shCtx.allG[gi], ids = open ? g.ids.concat(g.all.filter(x => g.ids.indexOf(x) < 0)) : g.ids, full = !!(g.max && grpSel(g) >= g.max);
+  const open = true, ids = open ? g.ids.concat(g.all.filter(x => g.ids.indexOf(x) < 0)) : g.ids, full = !!(g.max && grpSel(g) >= g.max);
   const items = ids.map(id => {
     const q = shCtx.ex[id] || 0, th = thumbOf(id), nm = esc(IDX[id].name);
     const sn = esc(IDX[id].name.replace(/^Salsa /, ""));
@@ -2562,10 +2739,10 @@ function groupHTML(it, g){
 const stagesOf = (it, o) => [it.pickInSheet ? "pick" : "", needsCustomize(it, o) ? "customize" : "", ...screensOf(it)].filter(Boolean);
 const hintOf = (it, kind) => {
   if (kind !== "sauces") return "";
-  const g = it.sauces, gi = groupsOf(it).indexOf(g), sel = grpSel(g), open = !!shCtx.allG[gi];
+  const g = it.sauces, gi = groupsOf(it).indexOf(g), sel = grpSel(g), open = true;
   if (shCtx.limit === gi) return `<span class="lim">Máximo ${g.max} salsas</span>`;
-  const link = g.all ? ` · <button type="button" class="lnk" data-sh-all="${gi}">${open ? "Ver menos" : "Ver las " + g.all.length}</button>` : "";
-  return (sel ? sel + (sel === 1 ? " salsa" : " salsas") : "Elige las que quieras") + link;
+  const link = false ? ` · <button type="button" class="lnk" data-sh-all="${gi}">${open ? "Ver menos" : "Ver las " + g.all.length}</button>` : "";
+  return link;
 };
 const ctaOf = (it, o, stage) => {
   const st = stagesOf(it, o), last = stage === st[st.length - 1], kind = stage === "sauces" ? "sauces" : "extras";
@@ -2610,7 +2787,7 @@ function sdDraw(){
 }
 function sdGo(d){ SD.i = (SD.i + d + SD.ids.length) % SD.ids.length; sdDraw(); }
 function sdOpen(id){
-  const it = IDX[shCtx.id], g = it.sauces, gi = groupsOf(it).indexOf(g), open = !!shCtx.allG[gi];
+  const it = IDX[shCtx.id], g = it.sauces, gi = groupsOf(it).indexOf(g), open = true;
   SD.ids = open ? g.ids.concat(g.all.filter(x => g.ids.indexOf(x) < 0)) : g.ids.slice(); SD.i = Math.max(0, SD.ids.indexOf(id)); sdDraw();
 }
 document.addEventListener("click", e => {
@@ -3063,8 +3240,7 @@ $("#send").addEventListener("click", () => {
   const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PAYMODE === "mp" && !PRUEBA.key){
     const em = $("#cemail").value.trim();
-    if (!/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)){ err.textContent = "Escribe tu correo."; $("#cemail").focus(); return; }
-    cliente.email = em;
+    if (/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)) cliente.email = em;
     crearOrdenMp({ metodo: "mp", tipo: delivery ? "delivery" : "retiro", fee, cliente, lineas: lineasPay });
     return;
   }
@@ -3076,145 +3252,225 @@ $("#send").addEventListener("click", () => {
   return;
 });
 
-/* ---------- Pedido online: se guarda, se avisa por WhatsApp y el cliente sigue su estado ---------- */
-const TK_KEY = "sf_pedido", TK_MSG = "Confirmaremos tu pedido y te enviaremos los datos de transferencia. Una vez recibido el pago, comenzaremos a preparar tu orden.";
+/* ---------- Pantalla de pago, comprobante y seguimiento (como MAFIA) ---------- */
+let PAYMODE = "wa", MPCFG = { enabled: false }, MPS = { last: "", ord: null, mp: null, brick: null, busy: false };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+fetch("/api/mp-pagar", { cache: "no-store" }).then(r => r.json()).then(c => { MPCFG = c || { enabled: false }; }).catch(() => {});
+const setPayMode = m => { PAYMODE = m === "mp" ? "mp" : "wa"; };
+const loadMpSdk = () => window.MercadoPago ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sdk.mercadopago.com/js/v2"; s.onload = ok; s.onerror = () => no(new Error("sdk")); document.head.appendChild(s); });
+
+const TK_KEY = "sf_pedido";
 const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) || "null"); return o && o.n && o.tk && Date.now() - o.t < 36 * 3600e3 ? o : null; } catch(_){ return null; } };
 const tkSet = o => { try { o ? localStorage.setItem(TK_KEY, JSON.stringify(o)) : localStorage.removeItem(TK_KEY); } catch(_){} };
-const TK_ST = {
-  esperando_pago: ["Esperando el pago", "Estamos confirmando tu pago con tarjeta.", 0],
-  por_aprobar: ["Esperando tu pago", "Envía el pedido por WhatsApp. " + TK_MSG, 1],
-  enviando:    ["Esperando tu pago", "Estamos confirmando tu pago.", 1],
-  error_toteat:["Esperando tu pago", "Estamos confirmando tu pago.", 1],
-  en_cocina:   ["En preparación", "Pago recibido. Estamos preparando tu pedido.", 2],
-  listo:       ["__listo__", "", 3],
-  entregado:   ["Entregado", "Gracias por pedir en Street Flags.", 3],
-  rechazado:   ["Pedido no confirmado", "No pudimos confirmar el pago. Escríbenos por WhatsApp.", 0]
-};
-let tkTimer = 0, tkWa = "";
-function tkView(o, d){
-  let box = $("#tkBox");
-  if (!box){ box = document.createElement("div"); box.id = "tkBox"; box.className = "tk"; box.hidden = true; document.body.appendChild(box); }
-  const st = TK_ST[d.estado] || TK_ST.por_aprobar;
-  const t = st[0] === "__listo__" ? (d.tipo === "delivery" ? "En camino" : "Listo para retirar") : st[0];
-  const m = st[0] === "__listo__" ? (d.tipo === "delivery" ? "Tu pedido va en camino." : "Tu pedido está listo. Pasa a retirarlo.") : st[1];
-  const steps = ["Pago", "Preparación", d.tipo === "delivery" ? "En camino" : "Listo"];
-  box.innerHTML = '<div class="tk-c"><button type="button" class="tk-x" data-tkx aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-    '<p class="tk-n">Pedido ' + esc(d.numero) + '</p><h2>' + esc(t) + '</h2><p class="tk-m">' + esc(m) + '</p>' +
-    '<div class="tk-bars">' + steps.map((x, i) => '<i class="' + (st[2] > i ? "on" : "") + '"></i>').join("") + '</div><div class="tk-l">' + steps.map(x => '<span>' + x + '</span>').join("") + '</div>' +
-    '<p class="tk-t">Total ' + fmt(d.total) + '</p>' +
-    (d.estado === "por_aprobar" || d.estado === "enviando" || d.estado === "error_toteat" ? '<a class="tk-b" id="tkWa" href="' + esc(tkWa || "#") + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : "") +
-    ((d.estado === "entregado" || d.estado === "rechazado") ? '<button type="button" class="tk-b g" data-tkdone>Hacer otro pedido</button>' : '<button type="button" class="tk-b g" data-tkx>Volver a la carta</button>') + '</div>';
-  box.hidden = false; document.body.classList.add("tk-open");
+const PAID = new Set(["en_cocina", "listo", "entregado"]), STAGES = ["Pagado", "Preparando", "Listo", "Entregado"], STAGE_OF = { en_cocina: 1, listo: 2, entregado: 3 };
+let tkTimer = 0, TKD = null;
+
+function payShow(id){
+  document.querySelectorAll("#payS .pv").forEach(s => s.classList.toggle("on", s.id === id));
+  $("#payS").hidden = false; document.body.classList.add("tk-open"); const p = $("#" + id); if (p) p.scrollTop = 0;
+}
+function payClose(){ $("#payS").hidden = true; document.body.classList.remove("tk-open"); tkChip(TKD); try { MPS.brick && MPS.brick.unmount(); } catch(_){} MPS.brick = null; }
+function stageText(d){
+  const del = d.tipo === "delivery", s = d.estado;
+  if (s === "rechazado") return ["Pedido no confirmado", "No pudimos confirmar el pago. Escríbenos por WhatsApp."];
+  if (!PAID.has(s)) return d.metodo === "mp" ? ["Esperando la confirmación del pago", "Mercado Pago aún no confirma tu pago. No vuelvas a pagar."] : ["Recibimos tu pedido", "Envíalo por WhatsApp. Te mandaremos los datos de transferencia y, una vez recibido el pago, comenzaremos a preparar tu orden."];
+  if (s === "en_cocina") return ["Estamos preparando tu pedido", "Ya está en cocina."];
+  if (s === "listo") return del ? ["Tu pedido está listo", "Va saliendo a reparto."] : ["Tu pedido está listo", "Ya puedes retirarlo en el local."];
+  return ["Pedido entregado", "¡Buen provecho!"];
+}
+const ETA = { retiro: 25, delivery: 40 };
+function renderTicket(d){
+  TKD = d;
+  const del = d.tipo === "delivery", st = PAID.has(d.estado) ? (STAGE_OF[d.estado] ?? 1) : -1, [h, sub] = stageText(d), eta = (st < 0 || st > 1) ? "" : ETA[d.tipo] || 25;
+  const when = d.t ? new Date(d.t).toLocaleString("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const wait = st < 0, ls = d.lineas || [], sumP = ls.reduce((a, l) => a + l.qty * l.price, 0), o = tkGet();
+  $("#tk").innerHTML = `<div class="tk-body"><div class="tk-ok"><div class="tk-ck${wait ? " wait" : ""}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h3>${esc(h)}</h3><p class="tk-sub">${esc(sub)}</p><span class="tk-code">#${esc(d.numero)}</span>${eta ? `<span class="tk-eta">Listo en unos ${eta} min</span>` : ""}</div>` +
+    (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st || (i === st && st === 3) ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st || (i === st && st === 3) ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
+    (wait && d.metodo !== "mp" && d.estado !== "rechazado" && o && o.wa ? `<a class="tk-wa" href="${esc(o.wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : "") +
+    `<details class="tk-det"${st === 3 ? " open" : ""}><summary>Ver detalle</summary><div class="tk-meta"><div><span>Fecha</span><b>${esc(when)}</b></div><div><span>Entrega</span><b>${del ? "Delivery" : "Retiro en local"}</b></div>${del && d.direccion ? `<div><span>Dirección</span><b>${esc(d.direccion)}</b></div>` : ""}</div>` +
+    `<div class="tk-items">${ls.map(l => `<div class="tk-it"><span class="q">${l.qty}×</span><div><b>${esc(l.name)}</b></div><span class="p">${fmt(l.qty * l.price)}</span></div>`).join("")}</div>` +
+    `<div class="tk-tot"><div><span>Productos</span><span>${fmt(sumP)}</span></div>${del && d.fee ? `<div><span>Delivery</span><span>${fmt(d.fee)}</span></div>` : ""}<div class="grand"><span>${wait ? "Total a pagar" : "Total pagado"}</span><span>${fmt(d.total)}</span></div></div></details></div>`;
+  $("#tkHelp").innerHTML = `<a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola Street Flags, necesito ayuda con mi pedido #" + d.numero + ".")}" target="_blank" rel="noopener">¿Necesitas ayuda con este pedido?</a>`;
+}
+function tkChip(d){
+  let c = $("#tkChip");
+  if (!c){ c = document.createElement("button"); c.id = "tkChip"; c.type = "button"; c.className = "tk-chip"; c.addEventListener("click", () => { const o = tkGet(); if (o) tkPoll(o, true); }); document.body.appendChild(c); }
+  const fin = !d || d.estado === "entregado" || d.estado === "rechazado" || !tkGet();
+  c.hidden = fin || !$("#payS").hidden; if (d) c.textContent = "Mi pedido " + d.numero;
 }
 async function tkPoll(o, show){
   clearTimeout(tkTimer);
   try {
     const r = await fetch("/api/orden?n=" + encodeURIComponent(o.n) + "&tk=" + encodeURIComponent(o.tk), { cache: "no-store" });
-    if (r.status === 404){ tkSet(null); const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); return; }
+    if (r.status === 404){ tkSet(null); TKD = null; tkChip(null); return; }
     const d = await r.json();
-    if (d.ok){ const bx = $("#tkBox"); if (show || (bx && !bx.hidden)) tkView(o, d); tkChip(d); if (["por_aprobar","enviando","error_toteat","en_cocina","listo"].includes(d.estado)) tkTimer = setTimeout(() => tkPoll(o), 8000); }
+    if (d.ok){
+      renderTicket(d);
+      if (show) payShow("pvTicket");
+      tkChip(d);
+      if (!["entregado", "rechazado"].includes(d.estado)) tkTimer = setTimeout(() => tkPoll(o), 8000);
+    }
   } catch(_){ tkTimer = setTimeout(() => tkPoll(o), 12000); }
 }
-function tkChip(d){
-  let c = $("#tkChip");
-  if (!c){ c = document.createElement("button"); c.id = "tkChip"; c.type = "button"; c.className = "tk-chip"; c.addEventListener("click", () => { const o = tkGet(); if (o) tkPoll(o, true); }); document.body.appendChild(c); }
-  const fin = d && (d.estado === "entregado" || d.estado === "rechazado");
-  const bx = $("#tkBox"); c.hidden = !d || fin || (bx && !bx.hidden); if (d) c.textContent = "Mi pedido " + d.numero;
-}
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-tkx]")){ const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); const c = $("#tkChip"); if (c && tkGet()) c.hidden = false; return; }
-  if (e.target.closest("[data-tkdone]")){ tkSet(null); clearTimeout(tkTimer); const b = $("#tkBox"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); const c = $("#tkChip"); if (c) c.hidden = true; }
+  if (e.target.closest("[data-tkdone]")){ const d = TKD; payClose(); if (d && (d.estado === "entregado" || d.estado === "rechazado")) { tkSet(null); TKD = null; tkChip(null); } }
 });
+(async () => {
+  const o = tkGet(), q = new URLSearchParams(location.search), ret = q.get("mp");
+  if (ret){ try { history.replaceState(null, "", location.pathname); } catch(_){} }
+  if (!o) return;
+  if (ret && ret !== "failure"){
+    payShow("pvProc"); const t0 = Date.now(); let paid = false;
+    for (let i = 0; i < 12 && !paid; i++){
+      try { const r = await fetch("/api/mp-billetera?n=" + encodeURIComponent(o.n) + "&tk=" + encodeURIComponent(o.tk), { cache: "no-store" }); const j = await r.json(); paid = !!j.paid; } catch(_){}
+      if (!paid) await sleep(2000);
+    }
+    const wt = Math.max(0, 2200 - (Date.now() - t0)); if (wt) await sleep(wt);
+    orderDone();
+    if (paid){ payShow("pvOk"); await sleep(2200); }
+    return tkPoll(o, true);
+  }
+  tkPoll(o, ret === "failure");
+})();
+
+function orderDone(){ cart = {}; save(); renderCart(); try { toggle(false, false); } catch(_){} CK.rcDone = false; showCheckoutStep(1, false); }
+
+function payOpen(){
+  const { sum } = totals(), fee = tipo() === "delivery" ? feeNow() : 0;
+  $("#psSum").innerHTML = `<div class="row"><span>Pedido</span><span>${fmt(sum)}</span></div>` + (tipo() === "delivery" ? `<div class="row"><span>Delivery</span><span>${fee ? fmt(fee) : "Se confirma por WhatsApp"}</span></div>` : "") + `<div class="row tot"><span>Total</span><span>${fmt(sum + fee)}</span></div>`;
+  $("#psProg").innerHTML = Array.from({ length: tipo() === "delivery" ? 3 : 2 }, () => '<i class="on"></i>').join("");
+  const on = !!MPCFG.enabled && !PRUEBA.key;
+  $("#psTiles").hidden = !on; $("#psWa").hidden = !PRUEBA.key; $("#cardBody").hidden = true; $("#psErr").textContent = on || PRUEBA.key ? "" : "El pago online no está disponible por ahora.";
+  $("#psWallet").classList.remove("on"); $("#psCard").classList.remove("on");
+  payShow("pvForm");
+  track("payment_screen", { order_total: sum + fee });
+}
+function payErr(){ setTimeout(() => { const m = $("#err").textContent; if (m){ $("#psErr").textContent = m; $("#err").textContent = ""; } }, 700); }
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-psx]")){ payClose(); return; }
+  if (e.target.closest("#psWa")){ setPayMode("wa"); $("#send").click(); payErr(); return; }
+  if (e.target.closest("#psWallet")){ MPS.wallet = true; setPayMode("mp"); $("#psWallet").classList.add("on"); $("#psCard").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); return; }
+  if (e.target.closest("#psCard")){ MPS.wallet = false; setPayMode("mp"); $("#psCard").classList.add("on"); $("#psWallet").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); }
+});
+
+/* Transferencia por WhatsApp: se guarda el pedido y se abre WhatsApp con el número */
 async function crearOrden(body, txt){
-  const send = $("#send"), err = $("#err"); send.disabled = true; err.textContent = "";
+  const send = $("#send"); send.disabled = true; $("#err").textContent = "";
   try {
     const r = await fetch("/api/orden", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok){ err.textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
-    const o = { n: j.numero, tk: j.tk, t: Date.now() };
-    tkSet(o);
-    tkWa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("*Pedido " + j.numero + "*\n" + txt);
+    if (!r.ok || !j.ok){ $("#psErr").textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
+    const wa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("*Pedido " + j.numero + "*\n" + txt);
+    const o = { n: j.numero, tk: j.tk, t: Date.now(), wa }; tkSet(o);
     track("order_created", { order_total: j.total, fulfillment: body.tipo });
-    tkView(o, { numero: j.numero, estado: "por_aprobar", tipo: body.tipo, total: j.total });
-    window.open(tkWa, "_blank", "noopener");
-    tkPoll(o);
-  } catch(_){ err.textContent = "Sin conexión. Revisa tu internet e inténtalo de nuevo."; }
+    orderDone(); await tkPoll(o, true);
+    window.open(wa, "_blank", "noopener");
+  } catch(_){ $("#psErr").textContent = "Sin conexión. Revisa tu internet e inténtalo de nuevo."; }
   finally { send.disabled = false; }
 }
-(() => { const o = tkGet(); if (o) tkPoll(o); })();
 
-/* ---------- Pago con tarjeta (Mercado Pago, Checkout API) ---------- */
-let PAYMODE = "wa", MPCFG = { enabled: false }, MPS = { last: "", ord: null, mp: null, brick: null, busy: false };
-fetch("/api/mp-pagar", { cache: "no-store" }).then(r => r.json()).then(c => { MPCFG = c || { enabled: false }; if (MPCFG.enabled) $("#pm").hidden = false; }).catch(() => {});
-function setPayMode(m){
-  PAYMODE = m === "mp" ? "mp" : "wa";
-  document.querySelectorAll("[data-pm]").forEach(b => b.classList.toggle("on", b.dataset.pm === PAYMODE));
-  $("#cemail").hidden = PAYMODE !== "mp";
-  $("#sendT").textContent = PAYMODE === "mp" ? "Pagar con tarjeta" : "Continuar en WhatsApp";
-  const ic = $("#send svg"); if (ic) ic.style.display = PAYMODE === "mp" ? "none" : "";
-  $("#waHint").hidden = PAYMODE === "mp";
-}
-document.addEventListener("click", e => { const b = e.target.closest("[data-pm]"); if (b) setPayMode(b.dataset.pm); });
-const loadMpSdk = () => window.MercadoPago ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sdk.mercadopago.com/js/v2"; s.onload = ok; s.onerror = () => no(new Error("sdk")); document.head.appendChild(s); });
-function mpSheet(){
-  let b = $("#mpSheet");
-  if (!b){ b = document.createElement("div"); b.id = "mpSheet"; b.className = "tk"; b.hidden = true;
-    b.innerHTML = '<div class="tk-c mp-c"><button type="button" class="tk-x" data-mpx aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="tk-n" id="mpN"></p><h2>Pagar con tarjeta</h2><p class="tk-t" id="mpTot"></p><p class="mp-err" id="mpErr" role="alert"></p><div id="mpBrick"></div><p class="tk-m" id="mpProc" hidden>Procesando tu pago…</p></div>';
-    document.body.appendChild(b); }
-  return b;
-}
-function mpClose(){ const b = $("#mpSheet"); if (b) b.hidden = true; document.body.classList.remove("tk-open"); try { MPS.brick && MPS.brick.unmount(); } catch(_){} MPS.brick = null; }
-document.addEventListener("click", e => { if (e.target.closest("[data-mpx]") && !MPS.busy) mpClose(); });
+/* Tarjeta (Mercado Pago, Checkout API) */
 async function crearOrdenMp(body){
-  const send = $("#send"), err = $("#err"); send.disabled = true; err.textContent = "";
+  const send = $("#send"); send.disabled = true; $("#err").textContent = "";
   try {
     const key = JSON.stringify(body);
     if (!MPS.ord || MPS.last !== key){
       const r = await fetch("/api/orden", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok){ err.textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
+      if (!r.ok || !j.ok){ $("#psErr").textContent = j.error || "No pudimos registrar tu pedido. Inténtalo de nuevo."; return; }
       MPS.ord = j; MPS.last = key; MPS.tipo = body.tipo;
     }
+    if (MPS.wallet){
+      track("wallet_redirect", { order_total: MPS.ord.total });
+      const r2 = await fetch("/api/mp-billetera", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ numero: MPS.ord.numero, tk: MPS.ord.tk }) });
+      const j2 = await r2.json().catch(() => ({}));
+      if (!j2.ok || !j2.init_point){ $("#psErr").textContent = j2.error || "No pudimos abrir Mercado Pago. Inténtalo de nuevo."; $("#psWallet").classList.remove("on"); return; }
+      tkSet({ n: MPS.ord.numero, tk: MPS.ord.tk, t: Date.now() });
+      window.location.href = j2.init_point; return;
+    }
     track("card_pay_open", { order_total: MPS.ord.total });
-    const b = mpSheet(); $("#mpN").textContent = "Pedido " + MPS.ord.numero; $("#mpTot").textContent = "Total " + fmt(MPS.ord.total); $("#mpErr").textContent = ""; $("#mpProc").hidden = true; $("#mpBrick").hidden = false;
-    b.hidden = false; document.body.classList.add("tk-open");
-    $("#mpBrick").innerHTML = '<p class="tk-m">Cargando medios de pago…</p>';
+    $("#psTiles").hidden = true; $("#cardBody").hidden = false; $("#psErr").textContent = "";
+    $("#mpBrick").innerHTML = '<p class="pv-load">Cargando medios de pago…</p>';
     await loadMpSdk();
     MPS.mp = MPS.mp || new MercadoPago(MPCFG.public_key, { locale: "es-CL" });
     try { MPS.brick && MPS.brick.unmount(); } catch(_){}
     MPS.brick = await MPS.mp.bricks().create("payment", "mpBrick", {
-      initialization: { amount: MPS.ord.total, payer: { email: body.cliente.email } },
+      initialization: { amount: MPS.ord.total, payer: body.cliente.email ? { email: body.cliente.email } : undefined },
       customization: { paymentMethods: { creditCard: "all", debitCard: "all", maxInstallments: 1 }, visual: { style: { theme: "default" } } },
       callbacks: {
-        onReady: () => { const l = $("#mpBrick .tk-m"); if (l) l.remove(); },
+        onReady: () => { const l = $("#mpBrick .pv-load"); if (l) l.remove(); },
         onSubmit: ({ selectedPaymentMethod, formData }) => mpSubmit(selectedPaymentMethod, formData),
-        onError: e => { console.error("Brick", e); $("#mpErr").textContent = "No pudimos cargar el formulario de pago."; }
+        onError: e => { console.error("Brick", e); $("#psErr").textContent = "No pudimos cargar el formulario de pago."; }
       }
     });
-  } catch(e){ console.error(e); err.textContent = "No pudimos cargar el pago con tarjeta. Revisa tu conexión o elige transferencia."; mpClose(); }
+  } catch(e){ console.error(e); $("#psErr").textContent = "No pudimos cargar el pago con tarjeta. Revisa tu conexión e inténtalo de nuevo."; $("#psTiles").hidden = false; $("#cardBody").hidden = true; }
   finally { send.disabled = false; }
 }
 function mpSubmit(selected, fd){
   return new Promise(async (resolve, reject) => {
     if (MPS.busy) return reject();
-    MPS.busy = true; $("#mpErr").textContent = ""; $("#mpBrick").hidden = true; $("#mpProc").hidden = false;
-    const fail = msg => { MPS.busy = false; $("#mpBrick").hidden = false; $("#mpProc").hidden = true; $("#mpErr").textContent = msg; reject(); };
+    MPS.busy = true; $("#psErr").textContent = ""; payShow("pvProc"); const t0 = Date.now();
+    const fail = msg => { MPS.busy = false; payShow("pvForm"); $("#psErr").textContent = msg; reject(); };
     try {
       const r = await fetch("/api/mp-pagar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ numero: MPS.ord.numero, tk: MPS.ord.tk, attempt: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2, 10)),
         payment: { token: fd.token, payment_method_id: fd.payment_method_id, payment_method_type: selected || fd.payment_method_type, payer: fd.payer } }) });
       const j = await r.json().catch(() => ({}));
       if (j.ok){
-        resolve(); MPS.busy = false;
+        resolve();
         const o = { n: MPS.ord.numero, tk: MPS.ord.tk, t: Date.now() }; tkSet(o); track("card_pay_ok", { order_total: MPS.ord.total });
-        const tot = MPS.ord.total, tipo = MPS.tipo; MPS.ord = null; MPS.last = ""; mpClose();
-        tkView(o, { numero: o.n, estado: j.paid ? "en_cocina" : "esperando_pago", tipo, total: tot }); tkPoll(o);
-        return;
+        MPS.ord = null; MPS.last = ""; orderDone();
+        const wt = Math.max(0, 2200 - (Date.now() - t0)); if (wt) await sleep(wt);
+        if (j.paid){ payShow("pvOk"); await sleep(2200); }
+        MPS.busy = false; await tkPoll(o, true); return;
       }
       track("card_pay_fail", { reason: j.error || "http_" + r.status });
       return fail(j.error || "No pudimos procesar el pago. Inténtalo de nuevo.");
     } catch(e){ console.error(e); return fail("No pudimos conectar. Revisa tu conexión e inténtalo de nuevo."); }
   });
 }
+
+/* ---------- Checkout por pasos (nombre, dirección, pago), como MAFIA ---------- */
+const CK = { sub: "who", rc: null };
+const PH0 = "+56 9 ";
+const ckBars = () => { const n = tipo() === "delivery" ? 3 : 2, at = CK.sub === "who" ? 0 : 1; $("#prog").innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join(""); };
+function ckShow(sub){
+  CK.sub = sub; const rc = sub === "who" && CK.rc;
+  $("#sWho").hidden = sub !== "who" || !!rc; $("#sWhere").hidden = sub !== "where"; $("#rcCard").hidden = !rc; $("#stepNext").hidden = !!rc;
+  $("#err").textContent = ""; ckBars(); drawer.scrollTop = 0;
+  if (sub === "where" && typeof renderZone === "function") renderZone();
+}
+function ckInit(){
+  const ph = $("#cphone"); if (!ph.value.trim()) ph.value = PH0;
+  let p = null; try { p = JSON.parse(localStorage.getItem(PROFILE)); } catch(_){}
+  const dg = p && String(p.phone || "").replace(/\D/g, "");
+  CK.rc = (p && p.name && dg && dg.length >= 8 && !CK.rcDone) ? p : null;
+  if (CK.rc) $("#rcCard").innerHTML = `<p class="rc-h">Hola de nuevo, <b>${esc(String(p.name).split(" ")[0])}</b></p><p class="rc-s">${esc(p.name)} · ${esc(p.phone)}${p.addr && tipo() === "delivery" ? "<br>" + esc(p.addr) : ""}</p><button type="button" class="next" data-rcuse>Usar mis datos</button><button type="button" class="lnk-b" data-rcchg>Cambiar</button>`;
+  ckShow("who");
+}
+{ const orig = showCheckoutStep; showCheckoutStep = function(n, a){ orig(n, a); if (n === 2) ckInit(); }; }
+const valWho = () => {
+  if (!$("#cname").value.trim()) return ["Escribe tu nombre.", "#cname"];
+  const d = $("#cphone").value.replace(/\D/g, ""); if (d.length < 8 || d.length > 12 || d === "569") return ["Escribe tu teléfono para coordinar el pedido.", "#cphone"];
+  if (miniQty() > burgerQty()) return ["La bebida mini es 1 por cada burger. Quita " + (miniQty() - burgerQty()) + " bebida(s) mini o suma otra burger.", ""];
+  return null;
+};
+const valWhere = () => {
+  const a = $("#caddr").value.trim();
+  if (a.length < 5) return ["Escribe tu dirección para el delivery.", "#caddr"];
+  if (DEL.st === "out") return ["Esa dirección está fuera de cobertura. Elige retiro en local.", ""];
+  if (DEL.st !== "ok" && DEL.st !== "unconf") return [DEL.st === "pin" ? "Marca tu casa en el mapa para calcular el delivery." : (useGoogle() ? "Elige tu dirección de la lista de sugerencias." : "Toca Buscar para calcular tu delivery."), "#caddr"];
+  return null;
+};
+const ckFail = r => { $("#err").textContent = r[0]; if (r[1]) $(r[1]).focus(); };
+$("#stepNext").addEventListener("click", () => {
+  if (CK.sub === "who"){ const r = valWho(); if (r) return ckFail(r); saveProfile(); if (tipo() === "delivery") return ckShow("where"); return payOpen(); }
+  const r = valWhere(); if (r) return ckFail(r); saveProfile(); payOpen();
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-rcuse]")){ const r = valWho(); if (r){ CK.rc = null; ckShow("who"); return ckFail(r); } if (tipo() === "delivery"){ const p = CK.rc || {}; if (p.addr && !$("#caddr").value.trim()) $("#caddr").value = p.addr; const w = valWhere(); CK.rc = null; if (w){ ckShow("where"); return; } } return payOpen(); }
+  if (e.target.closest("[data-rcchg]")){ CK.rcDone = true; CK.rc = null; ckShow("who"); $("#cname").focus(); return; }
+}, true);
+$("#backCheckout").addEventListener("click", e => { if (checkoutStep === 2 && CK.sub === "where"){ e.stopImmediatePropagation(); ckShow("who"); } }, true);
 
 
 /* ---------- Opciones de diseño (solo en la versión de prueba) ---------- */
