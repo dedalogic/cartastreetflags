@@ -1335,6 +1335,11 @@ body:has(.drawer.on) .verbar{display:none !important}
 .line-thumb,.sh-thumb{background:#F3EEE5 !important}
 .sh-opt .ex-img{width:46px;height:46px;flex:none;object-fit:contain;border-radius:12px;background:#fff;border:1px solid #EFE9E0;padding:3px;box-sizing:border-box}
 .drawer .sug-row .sug-img{background:#fff;border:1px solid #EFE9E0}
+.pm-tiles.busy{pointer-events:none}
+.pm-tiles.busy #psCard{opacity:.35}
+.pm-tiles.busy #psWallet{position:relative;border-color:#009EE3;box-shadow:0 0 0 3px rgba(0,158,227,.18)}
+.pm-tiles.busy #psWallet img{opacity:0}
+.pm-tiles.busy #psWallet::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #d7ecf8;border-top-color:#009EE3;animation:spin .8s linear infinite}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -3352,8 +3357,8 @@ function payErr(){ setTimeout(() => { const m = $("#err").textContent; if (m){ $
 document.addEventListener("click", e => {
   if (e.target.closest("[data-psx]")){ payClose(); return; }
   if (e.target.closest("#psWa")){ setPayMode("wa"); $("#send").click(); payErr(); return; }
-  if (e.target.closest("#psWallet")){ MPS.wallet = true; setPayMode("mp"); $("#psWallet").classList.add("on"); $("#psCard").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); return; }
-  if (e.target.closest("#psCard")){ MPS.wallet = false; setPayMode("mp"); $("#psCard").classList.add("on"); $("#psWallet").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); }
+  if (e.target.closest("#psWallet")){ if (MPS.opening) return; MPS.opening = true; $("#psTiles").classList.add("busy"); MPS.wallet = true; setPayMode("mp"); $("#psWallet").classList.add("on"); $("#psCard").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); return; }
+  if (e.target.closest("#psCard")){ if (MPS.opening) return; MPS.wallet = false; setPayMode("mp"); $("#psCard").classList.add("on"); $("#psWallet").classList.remove("on"); $("#psErr").textContent = ""; $("#send").click(); payErr(); }
 });
 
 /* Transferencia por WhatsApp: se guarda el pedido y se abre WhatsApp con el número */
@@ -3389,7 +3394,7 @@ async function crearOrdenMp(body){
       const j2 = await r2.json().catch(() => ({}));
       if (!j2.ok || !j2.init_point){ $("#psErr").textContent = j2.error || "No pudimos abrir Mercado Pago. Inténtalo de nuevo."; $("#psWallet").classList.remove("on"); return; }
       tkSet({ n: MPS.ord.numero, tk: MPS.ord.tk, t: Date.now() });
-      window.location.href = j2.init_point; return;
+      MPS.redirecting = true; window.location.href = j2.init_point; return;
     }
     track("card_pay_open", { order_total: MPS.ord.total });
     $("#psTiles").hidden = true; $("#cardBody").hidden = false; $("#psErr").textContent = "";
@@ -3407,8 +3412,10 @@ async function crearOrdenMp(body){
       }
     });
   } catch(e){ console.error(e); $("#psErr").textContent = "No pudimos cargar el pago con tarjeta. Revisa tu conexión e inténtalo de nuevo."; $("#psTiles").hidden = false; $("#cardBody").hidden = true; }
-  finally { send.disabled = false; }
+  finally { send.disabled = false; if (!MPS.redirecting){ MPS.opening = false; $("#psTiles").classList.remove("busy"); $("#psWallet").classList.remove("on"); } }
 }
+/* al volver con "atrás" desde Mercado Pago el navegador restaura la pantalla tal cual: se deja lista otra vez */
+window.addEventListener("pageshow", e => { MPS.opening = false; MPS.redirecting = false; const t = $("#psTiles"); if (t){ t.classList.remove("busy"); $("#psWallet").classList.remove("on"); } const b = $("#send"); if (b) b.disabled = false; });
 function mpSubmit(selected, fd){
   return new Promise(async (resolve, reject) => {
     if (MPS.busy) return reject();
@@ -3675,7 +3682,9 @@ window.addEventListener("load", function(){
       '<ul class="adm-ol">' + (o.lineas || []).map(l => '<li><span>' + l.qty + 'x ' + E(l.name) + '</span><span>' + money(l.qty * l.price) + '</span></li>').join("") + (o.fee ? '<li><span>Delivery</span><span>' + money(o.fee) + '</span></li>' : "") + '<li><b>Total</b><b>' + money(o.total) + '</b></li></ul>' +
       (o.tipo === "delivery" ? '<div class="adm-oc">' + E(c.direccion) + (c.detalle ? ", " + E(c.detalle) : "") + '</div>' : "") + (c.nota ? '<div class="adm-oc">Nota: ' + E(c.nota) + '</div>' : "") +
       (o.error ? '<div class="adm-oe">' + E(o.error) + '</div>' : "") +
-      (abierto ? '<div class="adm-oa"><button type="button" class="ok" data-oa="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>' + (busy ? "Enviando…" : o.estado === "error_toteat" ? "Reintentar envío" : "Aprobar pago") + '</button><button type="button" class="no" data-orj="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>Rechazar</button></div>' : "") +
+      (o.verificar ? '<div class="adm-oe" style="background:#FFF4D6;border-color:#E8C766;color:#7A5A00">Toteat no confirmó a tiempo. Revisa que el pedido esté en Toteat.</div><div class="adm-oa"><button type="button" class="ok" data-oyet="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>Está en Toteat</button><button type="button" class="no" data-oa="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>No llegó, reenviar</button></div>' : "") +
+      (abierto && o.estado === "error_toteat" && o.pagoMp ? '<div class="adm-oa"><button type="button" class="ok" data-oyet="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>Ya está en Toteat</button><button type="button" class="no" data-oa="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>' + (busy ? "Enviando…" : "No llegó, reenviar") + '</button></div>' : "") +
+      (abierto && !(o.estado === "error_toteat" && o.pagoMp) ? '<div class="adm-oa"><button type="button" class="ok" data-oa="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>' + (busy ? "Enviando…" : o.estado === "error_toteat" ? "Reintentar envío" : "Aprobar pago") + '</button><button type="button" class="no" data-orj="' + E(o.numero) + '"' + (busy ? " disabled" : "") + '>Rechazar</button></div>' : "") +
       (o.estado === "en_cocina" ? '<div class="adm-oa"><button type="button" data-olis="' + E(o.numero) + '">Marcar listo</button></div>' : "") +
       (o.estado === "listo" ? '<div class="adm-oa"><button type="button" data-oent="' + E(o.numero) + '">Marcar entregado</button></div>' : "") + '</div>';
   };
@@ -3772,7 +3781,8 @@ window.addEventListener("load", function(){
     const t = e.target;
     if (t.closest("[data-psw]")) { setPromo({ on: !promoSt.on }); return; }
     const pa = t.closest("[data-oa]");
-    if (pa) { if (confirm("¿Confirmas que el pago del pedido " + pa.dataset.oa + " llegó? Se enviará a cocina.")) pedOp("aprobar", pa.dataset.oa); return; }
+    const py = t.closest("[data-oyet]"); if (py) { pedOp("entoteat", py.dataset.oyet); return; }
+    if (pa) { const ped = peds.find(x => x.numero === pa.dataset.oa) || {}; const msg = (ped.verificar || ped.estado === "error_toteat") ? "Revisa primero en Toteat que el pedido " + pa.dataset.oa + " NO esté. Si ya está, se duplicará.\n\n¿Reenviarlo igual?" : "¿Confirmas que el pago del pedido " + pa.dataset.oa + " llegó? Se enviará a cocina."; if (confirm(msg)) pedOp("aprobar", pa.dataset.oa); return; }
     const prj = t.closest("[data-orj]");
     if (prj) { const m = prompt("Motivo (opcional):", "") ; if (m !== null) pedOp("rechazar", prj.dataset.orj, { motivo: m }); return; }
     const pl = t.closest("[data-olis]"); if (pl) { pedOp("listo", pl.dataset.olis); return; }
