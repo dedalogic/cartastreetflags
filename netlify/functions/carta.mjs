@@ -13,8 +13,8 @@ const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f
 const money = n => "$" + Number(n).toLocaleString("es-CL");
 
 const PROMO0 = { on: false, pct: 20, label: "Black Friday", agr: true, beb: false };
-const vacio = () => ({ off: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
-const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), t: s.t });
+const vacio = () => ({ off: [], offL: [], offD: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
+const publico = s => ({ disabledProducts: s.off, disabledLocal: s.offL || [], disabledDelivery: s.offD || [], disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), t: s.t });
 
 export async function handle(req, store, env) {
   if (req.method === "GET") {
@@ -62,10 +62,16 @@ export async function handle(req, store, env) {
   let text = "", from = null, to = null;
 
   if (b.op === "off" || b.op === "offMany") {
-    const set = new Set(s.off);
-    ids.forEach(i => (b.off ? set.add(i) : set.delete(i)));
-    s.off = [...set];
-    text = (b.off ? "Apagó " : "Encendió ") + label;
+    const c = b.carta === "local" || b.carta === "delivery" ? b.carta : "ambas";
+    const B = new Set(s.off), L = new Set(s.offL || []), D = new Set(s.offD || []);
+    ids.forEach(i => {
+      if (B.has(i)) { B.delete(i); L.add(i); D.add(i); }
+      if (c !== "delivery") b.off ? L.add(i) : L.delete(i);
+      if (c !== "local") b.off ? D.add(i) : D.delete(i);
+      if (L.has(i) && D.has(i)) { L.delete(i); D.delete(i); B.add(i); }
+    });
+    s.off = [...B]; s.offL = [...L]; s.offD = [...D];
+    text = (b.off ? "Apagó " : "Encendió ") + label + " · " + (c === "local" ? "Local" : c === "delivery" ? "Delivery" : "Local y Delivery");
   } else if (b.op === "offOpt") {
     if (opt === null) return J(400, { ok: false, error: "Falta la opción." });
     const id = ids[0], set = new Set((s.offOpt[id] || []).map(String));

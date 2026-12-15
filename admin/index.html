@@ -111,6 +111,9 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;colo
   .rk{grid-template-columns:22px 46px 1fr 50px}.rk .pr2{display:none}table{display:block;overflow-x:auto}
 }
 @media print{.side,.top,.tabs,.btn{display:none!important}.app{display:block}.view{overflow:visible}}
+.pbar{position:sticky;bottom:14px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#232323;color:#fff;border-radius:16px;padding:12px 14px;font:600 14px Inter;box-shadow:0 2px 10px rgba(0,0,0,.18)}.pbar>div{display:flex;gap:8px}.pbar .btn{min-height:36px;box-shadow:none}
+@media(max-width:700px){.pbar{flex-direction:column;align-items:stretch;text-align:center}.pbar>div{justify-content:center}}
+body:has(.pbar) .toast{bottom:92px}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -118,11 +121,12 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;colo
  <div class="logo"><img src="/logo.png" alt="Street Flags"></div>
  <button class="nv" data-r="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
  <button class="nv" data-r="pedidos"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Pedidos<span class="bd" id="bdp" hidden></span></button>
- <button class="nv" data-r="carta" data-a="1"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Carta online</button>
+ <button class="nv" data-r="carta" data-a="1"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Carta</button>
  <button class="nv" data-r="resumen" data-a="1"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M9 20v-7M14 20V9M19 20v-5"/></svg>Resumen</button>
  <button class="nv" data-r="clientes" data-a="1"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.5 3.5 0 010 7"/></svg>Clientes</button>
  <button class="nv" data-r="pago" data-a="1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Pago online</button>
  <button class="nv" data-r="sin" data-a="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Compras sin terminar</button>
+ <button class="nv" data-r="log" data-a="1"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>Historial</button>
  <hr><a class="nv ext" href="/delivery?prueba" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 16h14"/></svg>Ver carta online</a>
 </nav>
 <div class="main"><div class="top"><h1 id="tt"></h1><div class="tr"><button class="ib" id="bell" aria-label="Sonido de pedidos nuevos"></button><a class="vc" href="/carta" target="_blank" rel="noopener">Ver carta</a><button class="ib" id="out" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button></div></div><div class="view" id="v"></div></div>
@@ -172,22 +176,22 @@ $("#bell").onclick=()=>{S.sound=!S.sound;if(S.sound)beep(1);bellIc()};bellIc();
 function badge(){const n=nuevos().length,b=$("#bdp");b.hidden=!n;b.textContent=n;document.title=(n?"("+n+") ":"")+"Street Flags · Admin"}
 async function tick(){try{loadSvc();const before=nuevos().length;await loadPed();badge();const r=cur();if(r==="pedidos"&&!drag)drawBoard();if(r==="inicio")drawInicio();if(nuevos().length>before&&S.sound)beep(1)}catch(_){}}
 /* ---- rutas ---- */
-const TITLES={inicio:"Inicio",pedidos:"Pedidos",carta:"Carta online",resumen:"Resumen",clientes:"Clientes",pago:"Pago online",sin:"Compras sin terminar"};
+const TITLES={inicio:"Inicio",pedidos:"Pedidos",carta:"Carta",resumen:"Resumen",clientes:"Clientes",pago:"Pago online",sin:"Compras sin terminar",log:"Historial"};
 const cur=()=>{const r=(location.hash||"#inicio").slice(1);return TITLES[r]?r:"inicio"};
 window.addEventListener("hashchange",route);
 async function route(){let r=cur();if(S.rol!=="admin"&&!["inicio","pedidos"].includes(r)){r="pedidos";location.hash="#pedidos"}
- $("#tt").textContent=TITLES[r];$$(".nv[data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r===r));badge();
+ if(r!=="carta")S.pend={};$("#tt").textContent=TITLES[r];$$(".nv[data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r===r));badge();
  const v=$("#v");v.innerHTML='<p class="none">Cargando…</p>';
- try{await loadMenu();({inicio:drawInicio,pedidos:drawBoard,carta:vCarta,resumen:vResumen,clientes:vClientes,pago:vPago,sin:vSin})[r]()}catch(e){v.innerHTML='<p class="none">No se pudo cargar. '+esc(e.message)+'</p>'}}
+ try{await loadMenu();({inicio:drawInicio,pedidos:drawBoard,carta:vCarta,resumen:vResumen,clientes:vClientes,pago:vPago,sin:vSin,log:vLog})[r]()}catch(e){v.innerHTML='<p class="none">No se pudo cargar. '+esc(e.message)+'</p>'}}
 $$(".nv[data-r]").forEach(b=>b.onclick=()=>{location.hash="#"+b.dataset.r;beep(0)});
 /* ---- inicio ---- */
 async function drawInicio(){if(cur()!=="inicio")return;await loadCarta();
  let inf=[];if(S.rol==="admin"){try{inf=await loadInf()}catch(_){}}
  const hoy=new Date();hoy.setHours(0,0,0,0);const venta=inf.filter(o=>o.pagado&&o.t>=hoy.getTime()).reduce((a,o)=>a+o.total,0);
  const sin=inf.filter(o=>o.estado==="esperando_pago"&&Date.now()-o.t>10*60000&&Date.now()-o.t<7*864e5).length;
- const off=(S.carta&&S.carta.disabledProducts||[]).length,n=nuevos().length;
+ const off=new Set([...(S.carta&&S.carta.disabledProducts||[]),...(S.carta&&S.carta.disabledLocal||[]),...(S.carta&&S.carta.disabledDelivery||[])]).size,n=nuevos().length;
  const T=[["pedidos","Pedidos",n?n+(n===1?" pedido por aceptar":" pedidos por aceptar"):"Sin pedidos por aceptar","crunchy-one"],
-  ["carta","Carta online",off?off+(off===1?" agotado":" agotados"):"Todo disponible","combo-picky",1],["resumen","Resumen",S.rol==="admin"?"Ventas de hoy: "+fmt(venta):"","cheddar-melt",1],
+  ["carta","Carta",off?off+(off===1?" agotado":" agotados"):"Todo disponible","combo-picky",1],["resumen","Resumen",S.rol==="admin"?"Ventas de hoy: "+fmt(venta):"","cheddar-melt",1],
   ["pago","Pago online",S.carta&&S.carta.pagoOff?"Apagado":"Encendido","coca",1],["sin","Compras sin terminar",sin?sin+" sin pagar en 7 días":"Sin pendientes","chicken-pop",1],["clientes","Clientes","Segmentos y reportes","honey-mustang",1]];
  $("#v").innerHTML='<div class="tiles">'+T.filter(t=>!t[4]||S.rol==="admin").map(t=>`<button class="tile" data-go="${t[0]}" style="background-image:url(/${t[3]}.jpg)"><b>${t[1]}</b><span>${esc(t[2])}</span></button>`).join("")+(S.rol==="admin"?'':'')+'</div>';
  $$("[data-go]").forEach(b=>b.onclick=()=>{location.hash="#"+b.dataset.go;beep(0)})}
@@ -253,10 +257,14 @@ async function perfil(tel,back){let inf;try{inf=await loadInf(true)}catch(e){toa
  $$("#mb .pf-tb button").forEach(b=>b.onclick=()=>{$$("#mb .pf-tb button").forEach(x=>x.classList.toggle("on",x===b));$("#pb").innerHTML=body(b.dataset.t)})}
 $("#md").onclick=e=>{if(e.target.id==="md")$("#md").classList.remove("on")};
 /* ---- carta online ---- */
-async function vCarta(){await loadCarta();const off=new Set(S.carta&&S.carta.disabledProducts||[]);const cat=S.menu.find(c=>c.id===S.cat)||S.menu[0];
- $("#v").innerHTML='<div class="pg"><div class="tabs">'+S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")+'</div>'+cat.items.map(i=>{const a=!off.has(i.id);return `<div class="pr"><img src="/${i.img}" alt="" onerror="this.style.visibility='hidden'"><div class="n"><b>${esc(i.name)}</b><small>${fmt(i.price)}</small></div><span class="st ${a?"":"x"}">${a?"Disponible":"Agotado"}</span><button class="sw ${a?"on":""}" data-id="${i.id}" aria-label="Cambiar disponibilidad de ${esc(i.name)}"></button></div>`}).join("")+'</div>';
+async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",extra=cv==="local"?C.disabledLocal:C.disabledDelivery,off=new Set([...(C.disabledProducts||[]),...(extra||[])]);const cat=S.menu.find(c=>c.id===S.cat)||S.menu[0];
+ $("#v").innerHTML='<div class="pg"><div class="tabs">'+[["local","Local"],["delivery","Delivery"]].map(x=>`<button class="${cv===x[0]?"on":""}" data-cv="${x[0]}">${x[1]}</button>`).join("")+'</div><div class="tabs">'+S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")+'</div>'+cat.items.map(i=>{const a=!off.has(i.id);return `<div class="pr"><img src="/${i.img}" alt="" onerror="this.style.visibility='hidden'"><div class="n"><b>${esc(i.name)}</b><small>${fmt(i.price)}</small></div><span class="st ${a?"":"x"}">${a?"Disponible":"Agotado"}</span><button class="sw ${a?"on":""}" data-id="${i.id}" aria-label="Cambiar disponibilidad de ${esc(i.name)}"></button></div>`}).join("")+'</div>';
+ $$("[data-cv]").forEach(b=>b.onclick=()=>{S.cv=b.dataset.cv;S.pend={};vCarta()});
  $$("[data-c]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;vCarta()});
- $$(".sw[data-id]").forEach(b=>b.onclick=async()=>{const id=b.dataset.id,apagar=b.classList.contains("on");b.disabled=true;try{const j=await api("/api/carta",{op:"off",id,off:apagar,label:S.mi[id].name});S.carta=j.state;toast((apagar?"Apagado: ":"Encendido: ")+S.mi[id].name)}catch(e){toast(e.message)}vCarta()})}
+ $$(".sw[data-id]").forEach(b=>b.onclick=async()=>{const id=b.dataset.id,apagar=b.classList.contains("on");b.disabled=true;try{const j=await api("/api/carta",{op:"off",id,off:apagar,carta:cv,label:S.mi[id].name});S.carta=j.state;S.pend=S.pend||{};S.pend[id]=apagar;toast((apagar?"Apagado: ":"Encendido: ")+S.mi[id].name)}catch(e){toast(e.message)}vCarta()});
+ const ids=Object.keys(S.pend||{});
+ if(ids.length){$("#v .pg").insertAdjacentHTML("beforeend",`<div class="pbar"><span>¿Deseas aplicar estos cambios a la otra carta?</span><div><button class="btn" data-ap="1">Sí</button><button class="btn o" data-ap="0">No</button></div></div>`);
+  $$("[data-ap]").forEach(x=>x.onclick=async()=>{const P=S.pend||{};S.pend={};if(x.dataset.ap==="1"){const otra=cv==="local"?"delivery":"local";try{for(const v of [true,false]){const L=Object.keys(P).filter(i=>P[i]===v);if(!L.length)continue;const j=await api("/api/carta",{op:"offMany",ids:L,off:v,carta:otra,label:L.length===1?S.mi[L[0]].name:L.length+" productos"});S.carta=j.state}toast("Aplicado también a "+(otra==="local"?"Local":"Delivery"))}catch(e){toast(e.message)}}vCarta()})}}
 /* ---- pago ---- */
 async function vPago(){await loadCarta();const inf=await loadInf(true);const on=!(S.carta&&S.carta.pagoOff);
  const L=inf.filter(o=>o.metodo==="mp").slice(0,10);
@@ -268,6 +276,8 @@ async function vSin(){const inf=await loadInf(true);const L=inf.filter(o=>o.esta
  const f=S.sinR||7;const R=L.filter(o=>Date.now()-o.t<f*864e5);
  $("#v").innerHTML=`<div class="pg"><div class="tabs">${[[1,"Hoy"],[7,"7 días"],[30,"30 días"]].map(x=>`<button class="${f===x[0]?"on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div><div class="card">${R.length?`<table><tr><th>Cliente</th><th>Teléfono</th><th>Pedido</th><th>Cuándo</th><th class="r">Monto</th><th></th></tr>${R.map(o=>`<tr><td><b>${esc(o.cliente.nombre)}</b></td><td>${esc(phone(o.cliente.telefono))}</td><td>${esc(o.lineas.map(l=>l.name).join(", ").slice(0,60))}</td><td>${dd(o.t)}</td><td class="r"><b>${fmt(o.total)}</b></td><td class="r"><a class="btn o s" style="display:inline-flex;align-items:center" href="https://wa.me/${esc(o.cliente.telefono)}" target="_blank" rel="noopener">Contactar</a></td></tr>`).join("")}</table>`:'<p class="none">No hay compras sin terminar.</p>'}</div></div>`;
  $$("[data-f]").forEach(b=>b.onclick=()=>{S.sinR=+b.dataset.f;vSin()})}
+async function vLog(){const j=await api("/api/carta",{op:"log"}),L=j.log||[];
+ $("#v").innerHTML=`<div class="pg"><div class="card">${L.length?L.map(e=>`<div class="row" style="align-items:flex-start"><div><b>${esc(e.who)}</b> <span class="mut">${esc(e.text)}</span>${e.to!=null?`<div class="mut" style="font-size:13px;margin-top:3px">${esc(e.from||"—")} → ${esc(e.to)}</div>`:""}</div><span class="mut" style="white-space:nowrap;font-size:13px">${dd(e.t)}</span></div>`).join(""):'<p class="none">Aún no hay cambios.</p>'}</div></div>`}
 /* ---- periodos ---- */
 const D0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 function rango(p){const t0=D0(Date.now()),DAY=864e5;let a,b;

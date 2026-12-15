@@ -143,6 +143,7 @@ export async function handle(req, store, env, deps = {}) {
     if (r.error) return J(409, { ok: false, error: r.error, servicio: servicio(est, ahora()) });
     est.pausa = r.pausa; est.t = ahora();
     if (deps.guardarEstado) await deps.guardarEstado(est);
+    if (deps.logCarta) await deps.logCarta({ t: ahora(), who, text: b.on ? "Pausó los pedidos" : "Reanudó los pedidos" });
     return J(200, { ok: true, servicio: r.servicio });
   }
   if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
@@ -180,7 +181,7 @@ export async function handle(req, store, env, deps = {}) {
 
 export default async (req) => {
   const cartaStore = getStore({ name: "carta", consistency: "strong" });
-  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null, guardarEstado: async e => { await cartaStore.setJSON("estado", e); } });
+  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null, guardarEstado: async e => { await cartaStore.setJSON("estado", e); }, logCarta: async e => { const lg = (await cartaStore.get("log", { type: "json" })) || []; lg.unshift(e); await cartaStore.setJSON("log", lg.slice(0, 500)); } });
 };
 export const config = { path: ["/api/orden", "/api/ordenes"] };
 export { ESTADOS };

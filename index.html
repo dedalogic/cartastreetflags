@@ -2216,13 +2216,15 @@ function svcRender(){
   if (!b){ b = document.createElement("div"); b.id = "svcBar"; b.className = "svcbar"; b.setAttribute("role", "status"); document.body.insertBefore(b, document.body.firstChild); }
   b.textContent = m; b.hidden = false;
 }
+let LASTD = null;
 function applyEstado(d){
   if (!d || typeof d !== "object") return;
+  LASTD = d;
   SERVICIO = d.servicio ? { ...d.servicio, _t: Date.now() } : null; svcRender();
   PROMO = normPromo(d.promo);
   ESTADO = { prices: d.prices || {}, descs: d.descs || {}, t: d.t || 0, promo: PROMO, disabledProducts: d.disabledProducts || [], disabledOptions: d.disabledOptions || {} };
   try { localStorage.setItem("sf_carta_estado", JSON.stringify({ prices: ESTADO.prices, descs: ESTADO.descs, t: ESTADO.t, promo: PROMO })); } catch (e) {}
-  const dp = new Set(ESTADO.disabledProducts);
+  const dp = new Set([...ESTADO.disabledProducts, ...((document.documentElement.dataset.modo === "online" ? d.disabledDelivery : d.disabledLocal) || [])]);
   ((MENU.find(c => c.id === "salsas") || { items: [] }).items).forEach(i => { if (dp.has(i.id)) dp.add(sauceId(i.name)); });
   setAvailabilityState({ disabledProducts: [...dp], disabledOptions: ESTADO.disabledOptions });
   applyPrices(ESTADO.prices);
@@ -2388,7 +2390,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   function showHome(){ root.classList.add("home-open"); home.classList.remove("out"); home.querySelectorAll(".pick").forEach(c => c.classList.remove("pick")); setInert(true); home.scrollTop = 0; }
   function enter(mode, btn, push){
     if (CONFIG.soloLocal && mode !== "local" && !params.has("prueba")){ if (btn !== null && root.classList.contains("home-open")){ toast("El delivery estará disponible muy pronto"); return; } mode = "local"; }
-    root.dataset.modo = mode;
+    root.dataset.modo = mode; if (LASTD) { try { applyEstado(LASTD); } catch (e) {} }
     const lbl = document.getElementById("modoLbl"); if (lbl) lbl.textContent = mode === "local" ? "LOCAL" : "ONLINE";
     const done = () => { root.classList.remove("home-open"); home.classList.remove("out"); setInert(false); window.scrollTo(0, 0); if (mode === "local" && !/^\/admin\/?$/.test(location.pathname)) setTimeout(showPop, 500); else closePop(); };
     if (btn !== null && !reduce && root.classList.contains("home-open")) { home.classList.add("out"); setTimeout(done, 350); } else done();
