@@ -689,24 +689,28 @@ html.home-open,html.home-open body{overflow:hidden}
 .home{display:none;position:fixed;inset:0;z-index:200;background:#232323;overflow:hidden;transition:opacity .4s ease,transform .4s ease}
 html.home-open .home{display:block}
 .home.out{opacity:0;transform:scale(1.03);pointer-events:none}
-.hm-art{position:absolute}
-.hm-img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hm-half{position:absolute;inset:0;border:0;background:none;cursor:pointer;padding:0;transition:filter .2s}
-.hm-half:hover{filter:brightness(1.05)}.hm-half:active{filter:brightness(.94)}
-.hm-half:focus-visible{outline:3px solid #fff;outline-offset:-6px}
-/* móvil (vertical): 941x1672 */
-.hm-m{top:0;left:50%;transform:translateX(-50%);width:max(100vw,calc(100vh * .5628));aspect-ratio:941/1672}
-.hm-m .loc{clip-path:polygon(0 0,100% 0,100% 45.0%,0 55.1%)}
-.hm-m .onl{clip-path:polygon(0 55.1%,100% 45.0%,100% 100%,0 100%)}
-/* escritorio (horizontal): 16:9, diagonal medida del PNG */
-.hm-d{display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9}
-.hm-d .loc{clip-path:polygon(0 0,55.6% 0,45.6% 100%,0 100%)}
-.hm-d .onl{clip-path:polygon(55.6% 0,100% 0,100% 100%,45.6% 100%)}
-@media (min-aspect-ratio:11/10){
-  .home:not(.nopc) .hm-m{display:none}
-  .home:not(.nopc) .hm-d{display:block}
-  .home.nopc .hm-m{width:calc(100vh * .5628)}
+.home{background:#FFF8EE}
+.hm{position:absolute;inset:0;display:block}
+.hm-logo{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:230px;height:auto}
+.hm-t{position:absolute;top:150px;left:0;right:0;margin:0;text-align:center;font:400 62px/.95 "Comicy",var(--display);letter-spacing:.01em;color:#08B0DE;z-index:2}
+.hm-t b{display:block;font-weight:400;color:#FF56A7}
+.hm-t .inv{display:inline-block;transform:rotate(180deg) translateY(-.06em);margin-right:.04em}
+.hm-t .ac{position:relative;display:inline-block}
+.hm-t .ac i{position:absolute;left:50%;top:-.78em;font-style:normal;transform:translateX(-30%) rotate(18deg);font-size:.95em}
+.hm-btns{position:absolute;top:380px;left:18px;right:18px;display:flex;gap:12px;z-index:2}
+.hm-btn{flex:1;height:54px;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;font:700 16px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(35,35,35,.25);transition:transform .15s,box-shadow .15s}
+.hm-btn:active{transform:scale(.97)}
+.hm-btn.loc{background:#08B0DE}.hm-btn.onl{background:#FF56A7}
+.hm-btn:focus-visible{outline:3px solid #232323;outline-offset:3px}
+.hm-burger{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:94%;max-width:560px;height:auto;filter:drop-shadow(0 14px 18px rgba(35,35,35,.22));pointer-events:none}
+@media(min-width:880px){
+  .hm-logo{top:44px;width:300px}
+  .hm-t{top:140px;font-size:min(104px,8vw)}
+  .hm-t b{display:inline;margin-left:.25em}
+  .hm-btns{top:290px;left:50%;right:auto;transform:translateX(-50%);width:420px}
+  .hm-burger{bottom:-1%;width:min(38vw,520px)}
 }
+@media(min-width:880px) and (max-height:700px){.hm-burger{display:none}}
 @media (prefers-reduced-motion:reduce){.home *,.home{transition:none!important}}
 .bpop{position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:20px;background:rgba(35,35,35,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:popbg .3s ease both}
 .bpop[hidden]{display:none}
@@ -996,9 +1000,42 @@ html[data-tema="claro"] #sides .item .add,html[data-tema="claro"] #sides .item .
 }
 #ensaladas .media img{transform:scale(1.03)!important}
 #bebidas .media img{transform:scale(1.45)!important}
+/* ---- v40: opciones de combo (2 pasos, foto + contador) ---- */
+.bq-q{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bq-q b{font:700 19px Inter,system-ui,sans-serif;color:var(--pink)}
+.bq-q span{font-size:14px;color:var(--muted)}
+.bq-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.bq-g.c3{grid-template-columns:repeat(3,1fr)}
+.bq-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.bq-im{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:16px;overflow:hidden;background:#6fcbfa;cursor:pointer}
+.bq-im img{display:block;width:100%;height:100%;object-fit:cover}
+.bq-im:disabled{cursor:default;opacity:.55}
+.bq-t.on .bq-im{box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
+.bq-t.on .bq-im img{padding:0}
+.bq-n{font:600 13px/1.25 Inter,system-ui,sans-serif;color:var(--text)}
+.bq-t.on .bq-n{color:var(--pink)}
+.bq-c{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:20px;background:rgba(35,35,35,.88);color:#fff;font:700 14px Inter,system-ui,sans-serif}
+.bq-c button{width:24px;height:24px;border:0;border-radius:50%;background:#555;color:#fff;font:700 15px/1 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}
+.bq-c button:disabled{opacity:.4;cursor:default}
+.bq-foot{margin-top:auto;min-height:54px;border-radius:16px;font-size:16px;font-weight:700}
+.bq-foot:disabled{background:#E6DCCB;border:0;color:#A79C89}
+.bq-g.is-missing .bq-im{box-shadow:0 0 0 2px var(--pink)}
+/* ---- v40: perfil con pestañas ---- */
+#pvProfile{background:#FFF8EE}
+#pvProfile .pv-head{background:transparent}
+#pvProfile .pv-x{border:1px solid #E4D9C6;border-radius:14px;width:46px;height:46px}
+.pf-tabs{display:flex;gap:10px;margin:0 0 16px}
+.pf-tabs button{flex:1;height:46px;border:1px solid #E4D9C6;border-radius:14px;background:#fff;color:#232323;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+.pf-tabs button.on{background:#FF56A7;border-color:#FF56A7;color:#fff}
+.pf-list{background:#fff;border:1px solid #E4D9C6;border-radius:18px}
+.pf-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #EEE4D3;min-height:72px}
+.pf-r:last-child{border-bottom:0}
+.pf-r>div{flex:1;min-width:0}
+.pf-r small{display:block;margin-bottom:3px;color:#857A68;font-size:13px}
+.pf-r b{font:600 17px Inter,system-ui,sans-serif;color:#232323;word-break:break-word}
+.pf-pen{flex:none;width:40px;height:40px;border:0;background:none;color:#857A68;display:grid;place-items:center;padding:0;cursor:pointer}
+.pf-in{width:100%;border:0;border-bottom:2px solid #FF56A7;background:none;padding:2px 0 4px;font:600 17px Inter,system-ui,sans-serif;color:#232323;outline:none}
 /* ---- v36: solo local ---- */
-html:not([data-modo="local"]) .home{display:none!important}
-.home{display:none!important}
 /* ---- v38: panel admin ---- */
 .adm{position:fixed;inset:0;z-index:400;background:#FAF7F2;color:#232323;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit}
 .adm[hidden],.adm-login[hidden],.adm-fab[hidden]{display:none}
@@ -1431,15 +1468,14 @@ html[data-modo="local"] #profBtn,html[data-modo="local"] #verBar,html[data-modo=
 
 
 <section id="home" class="home" role="dialog" aria-modal="true" aria-label="Elige cómo quieres pedir">
-  <div class="hm-art hm-m">
-    <img class="hm-img" id="hmImg" alt="">
-    <button type="button" class="hm-half loc" data-modo="local" aria-label="Carta local"></button>
-    <button type="button" class="hm-half onl" data-modo="online" aria-label="Carta online, delivery o retiro"></button>
-  </div>
-  <div class="hm-art hm-d">
-    <img class="hm-img" id="hmImgD" alt="">
-    <button type="button" class="hm-half loc" data-modo="local" aria-label="Carta local"></button>
-    <button type="button" class="hm-half onl" data-modo="online" aria-label="Carta online, delivery o retiro"></button>
+  <div class="hm">
+    <img class="hm-logo" src="logo.png" alt="Street Flags" width="1200" height="241">
+    <h2 class="hm-t" aria-label="¿Dónde comes hoy?"><span aria-hidden="true"><span class="inv">?</span>D<span class="ac">O<i>,</i></span>NDE</span> <b aria-hidden="true">COMES HOY?</b></h2>
+    <div class="hm-btns">
+      <button type="button" class="hm-btn loc" data-modo="local" aria-label="Carta local">LOCAL</button>
+      <button type="button" class="hm-btn onl" data-modo="online" aria-label="Carta online, delivery o retiro">DELIVERY</button>
+    </div>
+    <img class="hm-burger" src="home-burger.png" alt="Smoky Crunch" width="672" height="569">
   </div>
 </section>
 <div id="pop" class="bpop" hidden role="dialog" aria-modal="true" aria-label="Novedad: bebida mini">
@@ -2297,9 +2333,6 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const inertQ = [".top", "#slider", ".nav", "#menu", "#foot"];
   const setInert = v => inertQ.forEach(q => { const e = document.querySelector(q); if (e) { if (v) e.setAttribute("inert", ""); else e.removeAttribute("inert"); } });
-  { const m = document.getElementById("hmImg"), um = assetPath("home-bg.jpg"); if (um) { m.src = um; m.onerror = () => m.remove(); } else m.remove();
-    const d = document.getElementById("hmImgD"), ud = assetPath("home-bg-pc.jpg");
-    if (ud) { d.src = ud; d.onerror = () => { home.classList.add("nopc"); }; } else home.classList.add("nopc"); }
   const pop = document.getElementById("pop"), popImg = document.getElementById("popImg"), popUrl = assetPath("popup-bebida.png");
   let popReady = false, popWant = false;
   const openPop = () => { pop.hidden = false; document.body.style.overflow = "hidden"; };
@@ -2327,7 +2360,8 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   const pm = /^\/delivery\/?$/.test(location.pathname) ? "online" : /^\/(carta|admin)\/?$/.test(location.pathname) ? "local" : null;
   if (pm === "online" && CONFIG.soloLocal && !params.has("prueba")) { try { history.replaceState(null, "", "/carta" + location.hash); } catch (e) {} }
   const m = params.get("modo") || pm;
-  if (m === "local" || m === "online") enter(m, null, false);
+  if (params.has("home")) { root.dataset.modo = "local"; showHome(); }
+  else if (m === "local" || m === "online") enter(m, null, false);
   else if (params.has("prueba")) enter("online", null, false);
   else if (CONFIG.soloLocal) enter("local", null, false);
   else { root.dataset.modo = "online"; showHome(); }
@@ -2683,8 +2717,15 @@ document.addEventListener("click", e => {
     return;
   }
   if (t.dataset.shBundleGroup !== undefined && shCtx){ const gi = +t.dataset.shBundleGroup, vi = +t.dataset.shBundleValue; shCtx.bundle[gi] = vi; shCtx.invalid = ""; const itx = IDX[shCtx.id], last = !itx.bundleChoices || gi >= itx.bundleChoices.length - 1; if (!last) shCtx.step = gi + 1; drawSheet(); const f = last ? $('[data-sh-bundle-group="' + gi + '"][data-sh-bundle-value="' + vi + '"]') : $('[data-sh-bundle-group="' + (gi + 1) + '"]'); if (f) f.focus(); return; }
+  if (shCtx && (t.dataset.bqAdd !== undefined || t.dataset.bqSub !== undefined || t.hasAttribute("data-bq-next"))){
+    const st = bundleSteps(IDX[shCtx.id])[shCtx.step || 0];
+    if (t.dataset.bqAdd !== undefined){ const sl = st.slots.find(x => shCtx.bundle[x] < 0); if (sl !== undefined){ shCtx.bundle[sl] = +t.dataset.bqAdd; shCtx.invalid = ""; } }
+    else if (t.dataset.bqSub !== undefined){ for (let k = st.slots.length - 1; k >= 0; k--) if (shCtx.bundle[st.slots[k]] === +t.dataset.bqSub){ shCtx.bundle[st.slots[k]] = -1; break; } }
+    else if (st.slots.every(x => shCtx.bundle[x] >= 0)) shCtx.step = Math.min((shCtx.step || 0) + 1, bundleSteps(IDX[shCtx.id]).length - 1);
+    drawSheet(); return;
+  }
   if (t.hasAttribute("data-sh-prev") && shCtx){ shCtx.step = Math.max(0, (shCtx.step || 0) - 1); drawSheet(); const f = $('[data-sh-bundle-group="' + shCtx.step + '"]'); if (f) f.focus(); return; }
-  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : missing; sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return; }
+  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return; }
   if (t.hasAttribute("data-opt") && card){
     const it = IDX[card.dataset.id], s = S(it.id);
     s.o = +t.dataset.opt; pressOnly(t); syncCard(card);
@@ -2936,15 +2977,19 @@ function drawSheet(){
   }
   let bundle = "";
   if (it.bundleChoices && it.bundleChoices.length){
-    const totalSteps = it.bundleChoices.length, gi = Math.max(0, Math.min(shCtx.step || 0, totalSteps - 1)), g = it.bundleChoices[gi];
+    const steps = bundleSteps(it), totalSteps = steps.length, gi = Math.max(0, Math.min(shCtx.step || 0, totalSteps - 1)), st = steps[gi], lastStep = gi === totalSteps - 1;
     const PH = n => /^Picky Meat/.test(n) ? "picky-meat.jpg" : /^Picky Chicken/.test(n) ? "picky-chicken.jpg" : /Coca/.test(n) ? "coca.jpg" : /Sprite/.test(n) ? "sprite.jpg" : /Fanta/.test(n) ? "fanta.jpg" : "";
-    const bars = `<span class="sh-dots" role="img" aria-label="Paso ${gi + 1} de ${totalSteps}">${it.bundleChoices.map((_, k) => `<i class="${k <= gi ? "on" : ""}"></i>`).join("")}</span>`;
+    const got = st.slots.filter(sl => shCtx.bundle[sl] >= 0).length, full = got === st.slots.length;
+    const bars = `<span class="sh-dots" role="img" aria-label="Paso ${gi + 1} de ${totalSteps}">${steps.map((_, k) => `<i class="${k <= gi ? "on" : ""}"></i>`).join("")}</span>`;
     const bk = gi > 0 ? `<button type="button" class="sh-back" data-sh-prev aria-label="Volver"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : `<span class="sh-back is-off" aria-hidden="true"></span>`;
-    bundle = `<div class="sh-screen still"><div class="sh-progress">${bk}${bars}</div><div class="sh-qb"><p class="sh-q">${esc(g.label)}</p></div><div class="sh-tiles bt${g.list.length > 4 ? " c3" : ""}${shCtx.invalid === "bundle" ? " is-missing" : ""}" role="radiogroup" aria-label="${esc(g.label)}">${g.list.map((name, vi) => { const ph = PH(name); return `<button type="button" class="sh-tile" role="radio" aria-checked="${shCtx.bundle[gi] === vi}" data-sh-bundle-group="${gi}" data-sh-bundle-value="${vi}">${ph ? `<img class="sh-thumb" src="${esc(assetPath(ph))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<b>${esc(name)}</b></button>`; }).join("")}</div></div>`;
+    const tiles = st.list.map((name, vi) => { const c = st.slots.filter(sl => shCtx.bundle[sl] === vi).length, ph = PH(name); return `<div class="bq-t${c ? " on" : ""}"><button type="button" class="bq-im" data-bq-add="${vi}" aria-label="Agregar ${esc(name)}"${full && !c ? " disabled" : ""}>${ph ? `<img src="${esc(assetPath(ph))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}</button>${c ? `<div class="bq-c"><button type="button" data-bq-sub="${vi}" aria-label="Quitar ${esc(name)}">−</button><b>${c}</b><button type="button" data-bq-add="${vi}" aria-label="Agregar ${esc(name)}"${full ? " disabled" : ""}>+</button></div>` : ""}<span class="bq-n">${esc(name)}</span></div>`; }).join("");
+    const foot = lastStep ? `<button type="button" class="add sh-add bq-foot" data-sh-add${full ? "" : " disabled"}>+ Agregar · ${fmt(sheetTotal())}</button>` : `<button type="button" class="add bq-foot" data-bq-next${full ? "" : " disabled"}>Continuar</button>`;
+    bundle = `<div class="sh-screen still tall"><div class="sh-progress">${bk}${bars}</div><div class="bq-q"><b>${esc(st.label)}</b><span>${got} de ${st.slots.length}</span></div><div class="bq-g${st.list.length > 4 ? " c3" : ""}${shCtx.invalid === "bundle" ? " is-missing" : ""}">${tiles}</div>${foot}</div>`;
   }
-  const showAdd = !it.bundleChoices || !it.bundleChoices.length || ((shCtx.step || 0) === it.bundleChoices.length - 1);
+  const showAdd = !it.bundleChoices || !it.bundleChoices.length;
   $("#sheet").innerHTML = head(lab) + `${it.bundleChoices && it.bundleChoices.length ? bundle : `${radios}${drink}${ex}`}${showAdd ? `<button type="button" class="add sh-add" data-sh-add>+ Agregar · ${fmt(sheetTotal())}</button>` : ""}`;
 }
+const bundleSteps = it => { const out = []; (it.bundleChoices || []).forEach((g, i) => { const key = (g.label || "").replace(/\s*\d+\s*$/, "").trim(), sig = g.list.join("|"), last = out[out.length - 1]; if (last && last.key === key && last.sig === sig) last.slots.push(i); else out.push({ key, sig, label: key.replace(/^Elige tu /i, "Elige tus ").replace(/\bbebida\b/i, "bebidas"), slots: [i], list: g.list }); }); return out; };
 function openSheet(id){
   if (id === "drink-mini" && miniBlocked()) return;
   const it = IDX[id], s = S(id);
@@ -3387,27 +3432,48 @@ function tkChip(d){
   const dot = $("#pdot"); if (dot) dot.hidden = fin;
   const old = $("#tkChip"); if (old) old.hidden = true;
 }
+let pfTab = "datos", pfEdit = "";
+const PF_ROWS = [["name", "Nombre"], ["phone", "Teléfono"], ["addr", "Dirección"]];
+const pfGet = () => { try { return JSON.parse(localStorage.getItem(PROFILE) || "{}") || {}; } catch(_){ return {}; } };
 function renderProfile(){
   const box = $("#pfBody"); if (!box) return;
-  let me = {}; try { me = JSON.parse(localStorage.getItem(PROFILE) || "{}") || {}; } catch(_){}
+  const me = pfGet(), first = (me.name || "").trim().split(/\s+/)[0], ttl = $("#pvProfileT"); if (ttl) ttl.textContent = first ? "Hola, " + first : "Mi perfil";
   const d = TKD, o = tkGet(), activo = !!(o && d && d.estado !== "entregado" && d.estado !== "rechazado");
-  let ord;
-  if (activo){
-    const st = isPaid(d) ? (STAGE_OF[d.estado] ?? 1) : -1, [h] = stageText(d);
-    ord = `<div class="pf-ord"><div class="pf-top"><b>Pedido #${esc(d.numero)}</b><span class="pf-st">${esc(h)}</span></div>` +
-      (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
-      `<button type="button" class="pf-btn" data-pfver>Ver pedido</button></div>`;
-  } else ord = `<p class="pf-none">No tienes pedidos en curso.</p>`;
-  const fila = (k, v) => `<div class="pf-row"><span>${k}</span><b>${v ? esc(v) : "—"}</b></div>`;
-  const hay = me.name || me.phone || me.addr;
-  box.innerHTML = `<h3 class="pf-h">Mi pedido</h3>${ord}<h3 class="pf-h">Mis datos</h3>` +
-    (hay ? fila("Nombre", me.name) + fila("Teléfono", me.phone) + fila("Dirección", me.addr) + `<button type="button" class="pf-del" data-pfdel>Borrar mis datos</button>` : `<p class="pf-none">Se guardan en este teléfono cuando haces tu primer pedido.</p>`);
+  const tabs = `<div class="pf-tabs" role="tablist"><button type="button" role="tab" aria-selected="${pfTab === "datos"}" class="${pfTab === "datos" ? "on" : ""}" data-pftab="datos">Mis datos</button><button type="button" role="tab" aria-selected="${pfTab === "pedidos"}" class="${pfTab === "pedidos" ? "on" : ""}" data-pftab="pedidos">Mis pedidos</button></div>`;
+  let body;
+  if (pfTab === "pedidos"){
+    if (activo){
+      const st = isPaid(d) ? (STAGE_OF[d.estado] ?? 1) : -1, [h] = stageText(d);
+      body = `<div class="pf-ord"><div class="pf-top"><b>Pedido #${esc(d.numero)}</b><span class="pf-st">${esc(h)}</span></div>` +
+        (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
+        `<button type="button" class="pf-btn" data-pfver>Ver pedido</button></div>`;
+    } else body = `<p class="pf-none">Aún no tienes pedidos pagados en este dispositivo.</p>`;
+  } else {
+    const pen = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h5L19 10l-5-5L4 15z"/></svg>`;
+    const rows = PF_ROWS.map(([k, l]) => pfEdit === k
+      ? `<div class="pf-r"><div><small>${l}</small><input class="pf-in" id="pfIn" data-pfin="${k}" type="${k === "phone" ? "tel" : "text"}" value="${esc(me[k] || (k === "phone" ? "+56 9 " : ""))}" autocomplete="off" enterkeyhint="done"></div></div>`
+      : `<div class="pf-r"><div><small>${l}</small><b>${me[k] ? esc(me[k]) : "—"}</b></div><button type="button" class="pf-pen" data-pfedit="${k}" aria-label="Editar ${l.toLowerCase()}">${pen}</button></div>`).join("");
+    body = `<div class="pf-list">${rows}</div>` + ((me.name || me.phone || me.addr) ? `<button type="button" class="pf-del" data-pfdel>Borrar mis datos</button>` : "");
+  }
+  box.innerHTML = tabs + body;
+  if (pfEdit){ const i = $("#pfIn"); if (i){ i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch(_){} } }
 }
-$("#profBtn").addEventListener("click", () => { renderProfile(); payShow("pvProfile"); const o = tkGet(); if (o) tkPoll(o, false).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
+function pfSave(){
+  const i = $("#pfIn"); if (!i || !pfEdit) return;
+  const me = pfGet(), k = pfEdit; let v = i.value.trim(); if (k === "phone" && /^\+56\s*9?\s*$/.test(v)) v = "";
+  if (k === "addr" && v !== me.addr){ delete me.lat; delete me.lng; }
+  me[k] = v; try { localStorage.setItem(PROFILE, JSON.stringify(me)); } catch(_){}
+  pfEdit = ""; renderProfile();
+}
+$("#profBtn").addEventListener("click", () => { pfEdit = ""; pfTab = tkGet() ? "pedidos" : "datos"; renderProfile(); payShow("pvProfile"); const o = tkGet(); if (o) tkPoll(o, false).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
 document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-pftab]"); if (tb){ pfTab = tb.dataset.pftab; pfEdit = ""; renderProfile(); return; }
+  const ed = e.target.closest("[data-pfedit]"); if (ed){ pfEdit = ed.dataset.pfedit; renderProfile(); return; }
   if (e.target.closest("[data-pfver]")){ const o = tkGet(); if (o) tkPoll(o, true); }
-  if (e.target.closest("[data-pfdel]")){ try { localStorage.removeItem(PROFILE); } catch(_){} renderProfile(); }
+  if (e.target.closest("[data-pfdel]")){ try { localStorage.removeItem(PROFILE); } catch(_){} pfEdit = ""; renderProfile(); }
 });
+document.addEventListener("keydown", e => { if (!e.target.matches || !e.target.matches("#pfIn")) return; if (e.key === "Enter"){ e.preventDefault(); pfSave(); } else if (e.key === "Escape"){ e.stopPropagation(); pfEdit = ""; renderProfile(); } });
+document.addEventListener("focusout", e => { if (e.target.matches && e.target.matches("#pfIn")) setTimeout(pfSave, 0); });
 async function tkPoll(o, show){
   clearTimeout(tkTimer);
   try {
