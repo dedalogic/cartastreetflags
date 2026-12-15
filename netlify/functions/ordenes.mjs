@@ -40,6 +40,7 @@ export function validarPedido(b, estado) {
     if (!Number.isInteger(price) || !preciosValidos(id, estado).has(price)) return { error: "El precio cambió. Actualiza la carta e inténtalo de nuevo." };
     lineas.push({ id, name: clean(l.name, 260), qty, price, pick: clean(l.pick, 60), pickKind: l.pickKind === "side" ? "side" : (l.pickKind === "sauce" ? "sauce" : "") });
   }
+  if (lineas.every(l => l.id.startsWith("e-"))) return { error: "Los extras acompañan tu burger. Agrega algo de la carta para continuar." };
   const delivery = b.tipo === "delivery";
   let fee = 0;
   if (delivery) { fee = Number(b.fee) || 0; if (fee !== 0 && !FEES.includes(fee)) return { error: "Delivery no válido." }; }
@@ -93,7 +94,8 @@ export async function handle(req, store, env, deps = {}) {
     }
     if (req.method !== "POST") return J(405, { ok: false, error: "Método no permitido." });
     let b; try { b = await req.json(); } catch (_) { return J(400, { ok: false, error: "Datos inválidos." }); }
-    const v = validarPedido(b || {}, await leerEstado());
+    const est = await leerEstado();
+    const v = validarPedido(b || {}, est);
     if (v.error) return J(400, { ok: false, error: v.error });
     const idx = (await store.get("idx", { type: "json" })) || [];
     const tel = v.ok.cliente.telefono, now = Date.now();
@@ -102,6 +104,7 @@ export async function handle(req, store, env, deps = {}) {
     if (pend >= 4) return J(429, { ok: false, error: "Ya tienes pedidos esperando confirmación. Escríbenos por WhatsApp." });
     const mp = b.metodo === "mp";
     if (mp && v.ok.cliente.email && !/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(v.ok.cliente.email)) return J(400, { ok: false, error: "Escribe un correo válido." });
+    if (mp && est && est.pagoOff === true) return J(403, { ok: false, error: "El pago con tarjeta no está disponible por ahora." });
     if (mp && !(env.SF_MP_ENABLED === "true" && env.MERCADOPAGO_ACCESS_TOKEN)) return J(403, { ok: false, error: "El pago con tarjeta no está disponible por ahora." });
     const numero = await nuevoNumero(store), tk = randomBytes(12).toString("hex");
     const o = { numero, tk, t: now, estado: mp ? "esperando_pago" : "por_aprobar", metodo: mp ? "mp" : "transferencia", ...v.ok, hist: [{ t: now, who: "cliente", text: "Pedido creado" }] };
@@ -120,6 +123,16 @@ export async function handle(req, store, env, deps = {}) {
   if (!rol) { await sleep(700); return J(401, { ok: false, error: "Clave incorrecta." }); }
   const who = clean(b.who, 30) || (rol === "admin" ? "Admin" : "Caja");
   if (b.op === "login") return J(200, { ok: true, rol });
+  if (b.op === "informe") {   // historial liviano para Resumen, Clientes y Sin terminar (todos los pedidos guardados)
+    const idx = (await store.get("idx", { type: "json" })) || [], out = [];
+    for (const n of idx) {
+      const o = await store.get("o/" + n, { type: "json" });
+      if (!o || o.reservado) continue;
+      out.push({ numero: o.numero, t: o.t, estado: o.estado, metodo: o.metodo, tipo: o.tipo, fee: o.fee || 0, total: o.total, pagado: !!o.pagoMp || ["en_cocina", "listo", "entregado"].includes(o.estado),
+        cliente: { nombre: (o.cliente || {}).nombre || "", telefono: (o.cliente || {}).telefono || "" }, lineas: (o.lineas || []).map(l => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })) });
+    }
+    return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out });
+  }
   if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
 
   const n = clean(b.n, 8), o = /^\d{4,8}$/.test(n) ? await store.get("o/" + n, { type: "json" }) : null;

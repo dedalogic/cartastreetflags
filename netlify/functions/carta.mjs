@@ -13,7 +13,7 @@ const money = n => "$" + Number(n).toLocaleString("es-CL");
 
 const PROMO0 = { on: false, pct: 20, label: "Black Friday", agr: true, beb: false };
 const vacio = () => ({ off: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
-const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, t: s.t });
+const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, t: s.t });
 
 export async function handle(req, store, env) {
   if (req.method === "GET") {
@@ -30,6 +30,15 @@ export async function handle(req, store, env) {
 
   const s = (await store.get("estado", { type: "json" })) || vacio();
   s.off = Array.isArray(s.off) ? s.off : []; s.offOpt = s.offOpt || {}; s.prices = s.prices || {}; s.descs = s.descs || {};
+  if (b.op === "pago") {   // interruptor del pago online (Mercado Pago)
+    if (typeof b.on !== "boolean") return J(400, { ok: false, error: "Valor inválido." });
+    s.pagoOff = !b.on; s.t = Date.now();
+    await store.setJSON("estado", s);
+    const lg = (await store.get("log", { type: "json" })) || [];
+    lg.unshift({ t: s.t, who: clean(b.who, 30) || "Sin nombre", text: (b.on ? "Encendió" : "Apagó") + " el pago online" });
+    await store.setJSON("log", lg.slice(0, 500));
+    return J(200, { ok: true, state: publico(s) });
+  }
   if (b.op === "promo") {   // descuento general: encender/apagar, porcentaje (1 a 50) y nombre
     const pct = Number(b.pct);
     if (typeof b.on !== "boolean" || !Number.isInteger(pct) || pct < 1 || pct > 50) return J(400, { ok: false, error: "Descuento inválido (de 1 a 50 %)." });

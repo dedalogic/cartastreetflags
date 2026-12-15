@@ -2,7 +2,7 @@
 // POST /api/mp-billetera { numero, tk } -> { ok, init_point }
 // GET  /api/mp-billetera?n=&tk=        -> consulta los pagos del pedido en Mercado Pago y concilia (al volver del pago)
 import { openPedidos, clean } from "./_pedidos.mjs";
-import { mpOn, mpFetch, amountString, conciliarPagoData } from "./_mp.mjs";
+import { envPago, mpOn, mpFetch, amountString, conciliarPagoData } from "./_mp.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const origen = (req, env) => String(env.SF_PUBLIC_URL || new URL(req.url).origin).replace(/\/+$/, "");
@@ -45,5 +45,5 @@ export async function handle(req, store, env, deps = {}){
   if (!r.ok || !r.data || !r.data.init_point){ console.error("MP preferencia", r.status, JSON.stringify(r.data || {}).slice(0, 500)); return J(502, { ok: false, error: "No pudimos abrir Mercado Pago. Inténtalo de nuevo." }); }
   return J(200, { ok: true, init_point: r.data.init_point });
 }
-export default async (req) => handle(req, openPedidos(), process.env);
+export default async (req) => handle(req, openPedidos(), await envPago(process.env, req.method === "POST"));
 export const config = { path: "/api/mp-billetera" };

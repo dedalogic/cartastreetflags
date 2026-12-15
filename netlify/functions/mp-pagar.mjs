@@ -2,7 +2,7 @@
 // GET  /api/mp-pagar  -> { enabled, public_key }  (para que la carta sepa si mostrar el pago con tarjeta)
 import { createHash, randomUUID } from "node:crypto";
 import { openPedidos, clean } from "./_pedidos.mjs";
-import { mpOn, mpFetch, amountString, getMpOrder, conciliar, declineMessage } from "./_mp.mjs";
+import { envPago, mpOn, mpFetch, amountString, getMpOrder, conciliar, declineMessage } from "./_mp.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
@@ -41,5 +41,5 @@ export async function handle(req, store, env, deps = {}){
   if (rec.outcome === "mismatch") return J(409, { ok: false, error: "El monto del pago no coincide. Escríbenos por WhatsApp con tu número de pedido." });
   return J(200, { ok: true, paid: false, pending: true, numero: o.numero });   // el cliente sigue el estado; el webhook lo confirma
 }
-export default async (req) => handle(req, openPedidos(), process.env);
+export default async (req) => handle(req, openPedidos(), await envPago(process.env));
 export const config = { path: "/api/mp-pagar" };

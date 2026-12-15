@@ -77,3 +77,10 @@ const DECLINES = {
   cc_rejected_high_risk: "No pudimos aprobar este pago. Prueba con otro medio de pago."
 };
 export const declineMessage = d => DECLINES[d] || "No pudimos procesar el pago. Revisa tus datos o prueba con otra tarjeta.";
+
+// Interruptor del pago online (panel admin): si está apagado, Mercado Pago no se ofrece ni acepta pagos nuevos.
+import { getStore as _gs } from "@netlify/blobs";
+export async function envPago(env = process.env, soloNuevos = true) {
+  try { const e = await _gs({ name: "carta", consistency: "strong" }).get("estado", { type: "json" }); if (e && e.pagoOff === true && soloNuevos) return { ...env, SF_MP_ENABLED: "false" }; } catch (_) {}
+  return env;
+}

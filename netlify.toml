@@ -35,13 +35,15 @@
   to = "/index.html"
   status = 200
 
-# Panel de administración (cajeras): apagar productos y cambiar precios
+# Panel de administración: pedidos, carta, resumen, clientes y pago online (carpeta admin/)
 [[redirects]]
   from = "/admin"
-  to = "/index.html"
+  to = "/admin/index.html"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/admin/"
-  to = "/index.html"
+  to = "/admin/index.html"
   status = 200
+  force = true
