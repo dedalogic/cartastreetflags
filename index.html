@@ -3143,7 +3143,7 @@ function zoneAt(lat, lng){
   const id = g.zonas[k]; return ZONAS.find(z => z.id === id) || null;
 }
 var DEL = { st:"idle", zone:null, lat:null, lon:null, label:"", opts:[] };
-var FEE_FIJO = 1;   // PRUEBA: delivery a $1. Volver a 3500 al terminar las pruebas
+var FEE_FIJO = 3500;   // delivery fijo
 function feeNow(){ return tipo() === "retiro" ? 0 : FEE_FIJO; }
 const MAPA = { css:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", js:"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", centro:[-20.2307, -70.1357] };
 
