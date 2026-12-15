@@ -1,6 +1,6 @@
 // Horario de pedidos online (hora de Chile): abre 12:00, cierra 23:45 todos los días.
-// Pausa manual: máximo 30 minutos por día, solo dentro del horario. El tiempo corre mientras está pausado.
-export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 45, PAUSA_MS = 30 * 60000;
+// Pausa manual: máximo 25 minutos por día, solo dentro del horario. El tiempo corre mientras está pausado.
+export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 45, PAUSA_MS = 25 * 60000;
 
 export function chile(now = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -29,7 +29,7 @@ export function cambiarPausa(est, on, now = Date.now()) {
   if (on) {
     if (!s.enHorario) return { error: "Los pedidos ya están cerrados por horario." };
     if (s.pausado) return { ok: true, pausa: p, servicio: s };
-    if (s.pausaAgotada) return { error: "Ya usaste los 30 minutos de pausa de hoy." };
+    if (s.pausaAgotada) return { error: "Ya usaste los 25 minutos de pausa de hoy." };
     p.desde = now;
   } else if (p.desde) { p.usado = Math.min(PAUSA_MS, p.usado + Math.max(0, now - p.desde)); p.desde = null; }
   const e2 = { ...(est || {}), pausa: p };
