@@ -690,27 +690,28 @@ html.home-open,html.home-open body{overflow:hidden}
 html.home-open .home{display:block}
 .home.out{opacity:0;transform:scale(1.03);pointer-events:none}
 .home{background:#FFF8EE}
-.hm{position:absolute;inset:0;display:block}
-.hm-logo{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:230px;height:auto}
-.hm-t{position:absolute;top:150px;left:0;right:0;margin:0;text-align:center;font:400 62px/.95 "Comicy",var(--display);letter-spacing:.01em;color:#08B0DE;z-index:2}
+.hm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(34px,5vh) 18px 0;box-sizing:border-box}
+.hm-logo{width:min(230px,58vw);height:auto;flex:none}
+.hm-t{flex:none;margin:clamp(24px,5vh,50px) 0 0;text-align:center;font:400 min(62px,15.6vw)/.95 "Comicy",var(--display);letter-spacing:.01em;color:#08B0DE;padding-top:.3em}
 .hm-t b{display:block;font-weight:400;color:#FF56A7}
 .hm-t .inv{display:inline-block;transform:rotate(180deg) translateY(-.06em);margin-right:.04em}
 .hm-t .ac{position:relative;display:inline-block}
 .hm-t .ac i{position:absolute;left:50%;top:-.78em;font-style:normal;transform:translateX(-30%) rotate(18deg);font-size:.95em}
-.hm-btns{position:absolute;top:380px;left:18px;right:18px;display:flex;gap:12px;z-index:2}
-.hm-btn{flex:1;height:54px;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;font:700 16px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(35,35,35,.25);transition:transform .15s,box-shadow .15s}
+.hm-btns{flex:none;display:flex;gap:12px;width:100%;max-width:420px;margin-top:clamp(18px,3.4vh,32px)}
+.hm-btn{flex:1;height:54px;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;font:700 16px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .15s}
 .hm-btn:active{transform:scale(.97)}
 .hm-btn.loc{background:#08B0DE}.hm-btn.onl{background:#FF56A7}
 .hm-btn:focus-visible{outline:3px solid #232323;outline-offset:3px}
-.hm-burger{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:94%;max-width:560px;height:auto;filter:drop-shadow(0 14px 18px rgba(35,35,35,.22));pointer-events:none}
+.hm-art{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:16px 0 3vh;box-sizing:border-box}
+.hm-burger{max-width:min(92%,560px);max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.14));pointer-events:none}
 @media(min-width:880px){
-  .hm-logo{top:44px;width:300px}
-  .hm-t{top:140px;font-size:min(104px,8vw)}
+  .hm-logo{width:300px}
+  .hm-t{font-size:min(104px,8vw)}
   .hm-t b{display:inline;margin-left:.25em}
-  .hm-btns{top:290px;left:50%;right:auto;transform:translateX(-50%);width:420px}
-  .hm-burger{bottom:-1%;width:min(38vw,520px)}
+  .hm-btns{width:420px}
+  .hm-burger{max-width:min(38vw,520px)}
 }
-@media(min-width:880px) and (max-height:700px){.hm-burger{display:none}}
+@media(min-width:880px) and (max-height:700px){.hm-art{display:none}}
 @media (prefers-reduced-motion:reduce){.home *,.home{transition:none!important}}
 .bpop{position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:20px;background:rgba(35,35,35,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:popbg .3s ease both}
 .bpop[hidden]{display:none}
@@ -1343,7 +1344,6 @@ body:has(.drawer.on) .verbar{display:none !important}
 .drawer .x,.drawer .x:focus,.drawer .x:focus-visible,.drawer .x:active{outline:0 !important;border:0 !important;box-shadow:none !important;background:none !important}
 .drawer .seg label:nth-child(1)>span{border-color:#FF56A7 !important;background:#fff !important;color:#232323}
 .drawer .seg label:nth-child(2)>span{border-color:#3FBFF2 !important;background:#fff !important;color:#232323}
-.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(1) input:checked+span b{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important}
 .drawer .seg label:nth-child(2) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span b{background:#3FBFF2 !important;border-color:#3FBFF2 !important;color:#10303f !important}
 .sh-tile.multi.st .tl-q .qm,.sh-tile.multi.st .tl-q .qp:not(.st-add){width:36px !important;height:36px !important;border-radius:50% !important;background:#232323 !important;color:#fff !important;font:700 22px/1 Inter,system-ui,sans-serif !important;display:grid !important;place-items:center;padding:0 !important;-webkit-text-fill-color:#fff}
 .sh-tile.multi.st .tl-q .qn{color:#232323 !important;font:800 16px Inter,system-ui,sans-serif;min-width:22px}
@@ -1359,12 +1359,6 @@ body:has(.drawer.on) .verbar{display:none !important}
 .sd-q .qp,.sd-q .qm{background:#fff !important;color:#E6007E !important;border:1.5px solid #FF56A7 !important}
 .drawer .line-thumb{background:#F3EEE5 !important;object-fit:contain !important;padding:4px;box-sizing:border-box;border:0 !important;border-radius:12px}
 .drawer .line-thumb[src*="burger"],.drawer .line-thumb[src*="crunchy"]{padding:0}
-.drawer .seg label:nth-child(1)>span{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important;opacity:.5}
-.drawer .seg label:nth-child(2)>span{background:#08B0DE !important;border-color:#08B0DE !important;color:#fff !important;opacity:.5}
-.drawer .seg label>span b,.drawer .seg label>span{color:#fff !important}
-.drawer .seg input:checked+span,.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span{opacity:1 !important;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-.drawer .seg label:nth-child(1) input:checked+span,.drawer .seg label:nth-child(1) input:checked+span b{background:#FF56A7 !important;border-color:#FF56A7 !important;color:#fff !important}
-.drawer .seg label:nth-child(2) input:checked+span,.drawer .seg label:nth-child(2) input:checked+span b{background:#08B0DE !important;border-color:#08B0DE !important;color:#fff !important}
 /* sin foto: nunca un cuadro negro */
 .ph{background:#F3EEE5 !important;border:1px solid #EAE3D6 !important}
 .line-thumb-ph{display:none !important}
@@ -1448,10 +1442,33 @@ html[data-tema="claro"] .profbtn{color:#FFF8EE}
 .drawer .checkout-step.in .df{display:flex;flex-direction:column}
 .drawer .checkout-step.in .df>*{flex:none}
 .drawer .checkout-step.in .df>button:last-child,.drawer .checkout-step.in .df>.next{margin-top:auto;height:auto;min-height:56px}
-.svcbar{position:sticky;top:0;z-index:90;padding:11px 16px;background:#FF56A7;color:#fff;text-align:center;font:700 14px/1.3 Inter,system-ui,sans-serif}
+.svcbar{position:relative;z-index:1;padding:11px 16px;background:#FF56A7;color:#fff;text-align:center;font:700 14px/1.3 Inter,system-ui,sans-serif}
 .svcbar[hidden]{display:none}
 html:not([data-modo="online"]) .svcbar{display:none}
 html[data-modo="local"] #profBtn,html[data-modo="local"] #verBar,html[data-modo="local"] .verbar,html[data-modo="local"] .tk-chip,html[data-modo="local"] #pdot{display:none!important}
+/* delivery / retiro: sin elegir = blanco con borde gris; elegido = relleno de color */
+.drawer .seg label:nth-child(n)>span{background:#fff !important;border:2px solid #DDD5C8 !important;color:#232323 !important;opacity:1 !important;box-shadow:none !important}
+.drawer .seg label:nth-child(n)>span b{color:#232323 !important}
+.drawer .seg label>span,.drawer .seg label>span b{background:#fff !important;border:2px solid #DDD5C8 !important;color:#232323 !important;opacity:1 !important;box-shadow:none !important}
+.drawer .seg label>span b{border:0 !important;background:none !important}
+.drawer .seg label:nth-child(1) input:checked+span{background:#FF56A7 !important;border-color:#FF56A7 !important;box-shadow:0 1px 4px rgba(0,0,0,.14) !important}
+.drawer .seg label:nth-child(2) input:checked+span{background:#08B0DE !important;border-color:#08B0DE !important;box-shadow:0 1px 4px rgba(0,0,0,.14) !important}
+.drawer .seg label:nth-child(n) input:checked+span b{color:#fff !important;background:none !important}
+.drawer .seg input:checked+span b::before{content:"\2713\00a0\00a0";font-weight:900}
+.drawer .next,.pv-done,.pf-btn{box-shadow:0 1px 4px rgba(0,0,0,.14) !important}
+.drawer .seg label:active>span{transform:none}
+.pf-sub{margin:4px 0 8px;font:500 13px Inter,system-ui,sans-serif;color:#6B6661}
+#pfBody .pf-ord+.pf-ord{margin-top:10px}
+button.pf-ord{display:block;width:100%;text-align:left;font:inherit;color:#232323;cursor:pointer}
+.pf-ord .pf-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pf-ord .pf-top b{font:800 17px Inter,system-ui,sans-serif}
+.pf-ord .pf-st{white-space:nowrap;font:700 12px Inter,system-ui,sans-serif}
+.pf-ord .pf-sub{display:block;margin:5px 0 0}
+.pf-ord .pf-st{padding:4px 10px;border-radius:99px;background:#EDE5D3;color:#5b5348}
+.pf-ord .pf-st.e-coc{background:#FFE3A0;color:#6a4a00}
+.pf-ord .pf-st.e-lis{background:#BDEBC8;color:#14532d}
+.pf-ord .pf-st.e-ent{background:#232323;color:#fff}
+.pf-ord .pf-st.e-rec{background:#F8C9C9;color:#7a1f1f}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -1478,7 +1495,7 @@ html[data-modo="local"] #profBtn,html[data-modo="local"] #verBar,html[data-modo=
       <button type="button" class="hm-btn loc" data-modo="local" aria-label="Carta local">LOCAL</button>
       <button type="button" class="hm-btn onl" data-modo="online" aria-label="Carta online, delivery o retiro">DELIVERY</button>
     </div>
-    <img class="hm-burger" src="home-burger.png" alt="Smoky Crunch" width="672" height="569">
+    <div class="hm-art"><img class="hm-burger" src="home-burger.png" alt="Smoky Crunch" width="672" height="569"></div>
   </div>
 </section>
 <div id="pop" class="bpop" hidden role="dialog" aria-modal="true" aria-label="Novedad: bebida mini">
@@ -2942,7 +2959,7 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-sh-sdet]"); if (o && shCtx){ e.stopPropagation(); sdOpen(o.dataset.shSdet); return; }
   if (e.target.closest("[data-sdx]")){ const b = $("#sdet"); if (b) b.hidden = true; return; }
   const gbtn = e.target.closest("[data-sdgo]"); if (gbtn){ sdGo(+gbtn.dataset.sdgo); return; }
-  if (e.target.closest("[data-sdref]")) setTimeout(() => { const b = $("#sdet"); if (b && !b.hidden) sdDraw(); }, 0);
+  if (e.target.closest("[data-sdref]")){ const first = e.target.closest(".tk-b[aria-disabled=\"false\"]"); setTimeout(() => { const b = $("#sdet"); if (b && !b.hidden){ if (first) b.hidden = true; else sdDraw(); } }, 0); }
 }, true);
 function refreshStep(){
   const it = IDX[shCtx.id], o = it.options ? S(it.id).o : 0, sh = $("#sheet");
@@ -3415,7 +3432,12 @@ const loadMpSdk = () => window.MercadoPago ? Promise.resolve() : new Promise((ok
 
 const TK_KEY = "sf_pedido";
 const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) || "null"); return o && o.n && o.tk && Date.now() - o.t < 36 * 3600e3 ? o : null; } catch(_){ return null; } };
-const tkSet = o => { try { o ? localStorage.setItem(TK_KEY, JSON.stringify(o)) : localStorage.removeItem(TK_KEY); } catch(_){} };
+const HK = "sf_pedidos_h";
+const histGet = () => { try { const a = JSON.parse(localStorage.getItem(HK) || "[]"); return Array.isArray(a) ? a : []; } catch(_){ return []; } };
+const histSave = a => { try { localStorage.setItem(HK, JSON.stringify(a.slice(0, 20))); } catch(_){} };
+function histAdd(o){ const a = histGet().filter(x => x.n !== o.n); a.unshift({ n: o.n, tk: o.tk, t: o.t || Date.now() }); histSave(a); }
+function histUpd(n, d){ const a = histGet(), x = a.find(y => y.n === n); if (!x) return; x.d = { estado: d.estado, pagado: d.pagado, tipo: d.tipo, metodo: d.metodo, total: d.total, t: d.t }; histSave(a); }
+const tkSet = o => { try { if (o){ localStorage.setItem(TK_KEY, JSON.stringify(o)); histAdd(o); } else localStorage.removeItem(TK_KEY); } catch(_){} };
 const PAID = new Set(["en_cocina", "listo", "entregado"]), isPaid = d => !!(d && (d.pagado || PAID.has(d.estado))), STAGES = ["Pagado", "Preparando", "Listo", "Entregado"], STAGE_OF = { en_cocina: 1, listo: 2, entregado: 3 };
 let tkTimer = 0, TKD = null;
 
@@ -3462,12 +3484,12 @@ function renderProfile(){
   const tabs = `<div class="pf-tabs" role="tablist"><button type="button" role="tab" aria-selected="${pfTab === "datos"}" class="${pfTab === "datos" ? "on" : ""}" data-pftab="datos">Mis datos</button><button type="button" role="tab" aria-selected="${pfTab === "pedidos"}" class="${pfTab === "pedidos" ? "on" : ""}" data-pftab="pedidos">Mis pedidos</button></div>`;
   let body;
   if (pfTab === "pedidos"){
-    if (activo){
-      const st = isPaid(d) ? (STAGE_OF[d.estado] ?? 1) : -1, [h] = stageText(d);
-      body = `<div class="pf-ord"><div class="pf-top"><b>Pedido #${esc(d.numero)}</b><span class="pf-st">${esc(h)}</span></div>` +
-        (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
-        `<button type="button" class="pf-btn" data-pfver>Ver pedido</button></div>`;
-    } else body = `<p class="pf-none">Aún no tienes pedidos pagados en este dispositivo.</p>`;
+    const H = histGet().filter(x => x.d);
+    if (H.length){
+      const SH = { en_cocina: "Preparando", listo: "Listo", entregado: "Entregado", rechazado: "No confirmado" };
+      body = H.map(x => { const y = x.d, st = isPaid(y) ? (STAGE_OF[y.estado] ?? 1) : -1, lab = SH[y.estado] || (st < 0 ? "En espera" : "Pagado"), w = new Date(y.t || x.t).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        return `<button type="button" class="pf-ord" data-pfver="${esc(x.n)}"><span class="pf-top"><b>#${esc(x.n)}</b><span class="pf-st e-${y.estado === "en_cocina" ? "coc" : y.estado === "listo" ? "lis" : y.estado === "entregado" ? "ent" : y.estado === "rechazado" ? "rec" : "esp"}">${lab}</span></span><span class="pf-sub">${esc(w)} · ${y.tipo === "delivery" ? "Delivery" : "Retiro"} · ${fmt(y.total || 0)}</span></button>`; }).join("");
+    } else body = `<p class="pf-none">Aún no tienes pedidos en este dispositivo.</p>`;
   } else {
     const pen = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h5L19 10l-5-5L4 15z"/></svg>`;
     const rows = PF_ROWS.map(([k, l]) => pfEdit === k
@@ -3485,11 +3507,11 @@ function pfSave(){
   me[k] = v; try { localStorage.setItem(PROFILE, JSON.stringify(me)); } catch(_){}
   pfEdit = ""; renderProfile();
 }
-$("#profBtn").addEventListener("click", () => { pfEdit = ""; pfTab = tkGet() ? "pedidos" : "datos"; renderProfile(); payShow("pvProfile"); const o = tkGet(); if (o) tkPoll(o, false).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
+$("#profBtn").addEventListener("click", () => { pfEdit = ""; pfTab = histGet().length ? "pedidos" : "datos"; renderProfile(); payShow("pvProfile"); const hs = histGet().slice(0, 8); Promise.all(hs.map(x => fetch("/api/orden?n=" + encodeURIComponent(x.n) + "&tk=" + encodeURIComponent(x.tk), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.ok) histUpd(x.n, d); }).catch(() => {}))).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-pftab]"); if (tb){ pfTab = tb.dataset.pftab; pfEdit = ""; renderProfile(); return; }
   const ed = e.target.closest("[data-pfedit]"); if (ed){ pfEdit = ed.dataset.pfedit; renderProfile(); return; }
-  if (e.target.closest("[data-pfver]")){ const o = tkGet(); if (o) tkPoll(o, true); }
+  const pv = e.target.closest("[data-pfver]"); if (pv){ const x = histGet().find(y => y.n === pv.dataset.pfver); if (x) tkPoll({ n: x.n, tk: x.tk, t: x.t }, true); }
   if (e.target.closest("[data-pfdel]")){ try { localStorage.removeItem(PROFILE); } catch(_){} pfEdit = ""; renderProfile(); }
 });
 document.addEventListener("keydown", e => { if (!e.target.matches || !e.target.matches("#pfIn")) return; if (e.key === "Enter"){ e.preventDefault(); pfSave(); } else if (e.key === "Escape"){ e.stopPropagation(); pfEdit = ""; renderProfile(); } });
@@ -3501,7 +3523,7 @@ async function tkPoll(o, show){
     if (r.status === 404){ tkSet(null); TKD = null; tkChip(null); return; }
     const d = await r.json();
     if (d.ok){
-      renderTicket(d);
+      renderTicket(d); histUpd(o.n, d);
       if (show) payShow("pvTicket");
       tkChip(d);
       if (!["entregado", "rechazado"].includes(d.estado)) tkTimer = setTimeout(() => tkPoll(o), 8000);
@@ -3527,6 +3549,7 @@ async function volverMp(o, ret){
   if (paid){ payShow("pvOk"); await sleep(2200); }
   return tkPoll(o, true);
 }
+{ const o0 = tkGet(); if (o0 && !histGet().some(x => x.n === o0.n)) histAdd(o0); }
 (async () => {
   const q = new URLSearchParams(location.search), ret = q.get("mp");
   if (ret && q.get("n") && q.get("tk")) tkSet({ n: q.get("n"), tk: q.get("tk"), t: Date.now() });
