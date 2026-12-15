@@ -137,6 +137,10 @@ export async function handle(req, store, env, deps = {}) {
     }
     return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out });
   }
+  if (b.op === "cuentas") {   // registro de clientes con Google (solo admin)
+    if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
+    return J(200, { ok: true, cuentas: deps.cuentas ? await deps.cuentas() : [] });
+  }
   if (b.op === "pausa") {   // pausa de pedidos: máx 30 min por día (admin y caja)
     if (typeof b.on !== "boolean") return J(400, { ok: false, error: "Valor inválido." });
     const est = (await leerEstado()) || {}, r = cambiarPausa(est, b.on, ahora());
@@ -181,7 +185,8 @@ export async function handle(req, store, env, deps = {}) {
 
 export default async (req) => {
   const cartaStore = getStore({ name: "carta", consistency: "strong" });
-  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null, guardarEstado: async e => { await cartaStore.setJSON("estado", e); }, logCarta: async e => { const lg = (await cartaStore.get("log", { type: "json" })) || []; lg.unshift(e); await cartaStore.setJSON("log", lg.slice(0, 500)); } });
+  const cuentasStore = getStore({ name: "cuentas", consistency: "strong" });
+  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { cuentas: async () => { const out = []; const { blobs } = await cuentasStore.list({ prefix: "c/" }); for (const x of blobs) { const a = await cuentasStore.get(x.key, { type: "json" }); if (a) out.push({ email: a.email || "", nombre: a.name || "", creado: a.creado || 0, pedidos: (a.pedidos || []).map(p => p.n) }); } return out; }, estado: async () => (await cartaStore.get("estado", { type: "json" })) || null, guardarEstado: async e => { await cartaStore.setJSON("estado", e); }, logCarta: async e => { const lg = (await cartaStore.get("log", { type: "json" })) || []; lg.unshift(e); await cartaStore.setJSON("log", lg.slice(0, 500)); } });
 };
 export const config = { path: ["/api/orden", "/api/ordenes"] };
 export { ESTADOS };

@@ -37,6 +37,7 @@ export async function handle(req, cuentas, pedidos, env, deps = {}) {
     const g = await (deps.verificar || verificarGoogle)(String(b.credential || ""), id);
     if (!g) return J(401, { ok: false, error: "No se pudo iniciar sesión con Google." });
     sub = g.sub; acc = (await cuentas.get("c/" + sub, { type: "json" })) || { pedidos: [] };
+    if (!acc.creado) acc.creado = now;
     acc.email = g.email; acc.name = g.name;
   } else if (b.op === "me" || b.op === "vincular") {
     const s = leer(b.token, key, now); if (!s) return J(401, { ok: false, error: "Sesión vencida." });
