@@ -1469,6 +1469,12 @@ button.pf-ord{display:block;width:100%;text-align:left;font:inherit;color:#23232
 .pf-ord .pf-st.e-lis{background:#BDEBC8;color:#14532d}
 .pf-ord .pf-st.e-ent{background:#232323;color:#fff}
 .pf-ord .pf-st.e-rec{background:#F8C9C9;color:#7a1f1f}
+.tk-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 6px}
+.tk-hd b{font:800 20px Inter,system-ui,sans-serif;color:#232323}
+.tk-hd .pf-st{white-space:nowrap;font:700 12px Inter,system-ui,sans-serif;padding:5px 11px;border-radius:99px;background:#EDE5D3;color:#5b5348}
+.tk-hd .pf-st.e-coc{background:#FFE3A0;color:#6a4a00}.tk-hd .pf-st.e-lis{background:#BDEBC8;color:#14532d}.tk-hd .pf-st.e-ent{background:#232323;color:#fff}.tk-hd .pf-st.e-rec{background:#F8C9C9;color:#7a1f1f}
+.tk-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;font:500 14px Inter,system-ui,sans-serif;color:#6B6661}
+.tk-line a{color:#232323;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -3448,12 +3454,12 @@ function payShow(id){
 function payClose(){ $("#payS").hidden = true; document.body.classList.remove("tk-open"); tkChip(TKD); try { MPS.brick && MPS.brick.unmount(); } catch(_){} MPS.brick = null; }
 function stageText(d){
   const del = d.tipo === "delivery", s = d.estado;
-  if (s === "rechazado") return ["Pedido no confirmado", "No pudimos confirmar el pago. Escríbenos por WhatsApp."];
-  if (d.pagado && !PAID.has(s) && s !== "rechazado") return ["Pago recibido", "Estamos confirmando tu pedido con el local. No necesitas hacer nada más."];
-  if (!PAID.has(s)) return d.metodo === "mp" ? ["Esperando la confirmación del pago", "Mercado Pago aún no confirma tu pago. No vuelvas a pagar."] : ["Recibimos tu pedido", "Envíalo por WhatsApp. Te mandaremos los datos de transferencia y, una vez recibido el pago, comenzaremos a preparar tu orden."];
-  if (s === "en_cocina") return ["Estamos preparando tu pedido", "Ya está en cocina."];
-  if (s === "listo") return del ? ["Tu pedido está listo", "Va saliendo a reparto."] : ["Tu pedido está listo", "Ya puedes retirarlo en el local."];
-  return ["Pedido entregado", "¡Buen provecho!"];
+  if (s === "rechazado") return ["Pedido no confirmado", "Escríbenos por WhatsApp."];
+  if (d.pagado && !PAID.has(s)) return ["Pago recibido", "Confirmando con el local."];
+  if (!PAID.has(s)) return d.metodo === "mp" ? ["Esperando el pago", "No vuelvas a pagar."] : ["Pedido recibido", "Envíalo por WhatsApp para coordinar el pago."];
+  if (s === "en_cocina") return ["En preparación", ""];
+  if (s === "listo") return ["Listo", del ? "Saliendo a reparto." : "Ya puedes retirarlo."];
+  return ["Entregado", ""];
 }
 const ETA = { retiro: 25, delivery: 40 };
 function renderTicket(d){
@@ -3461,13 +3467,13 @@ function renderTicket(d){
   const del = d.tipo === "delivery", st = isPaid(d) ? (STAGE_OF[d.estado] ?? 1) : -1, [h, sub] = stageText(d), eta = (st < 0 || st > 1 || !PAID.has(d.estado)) ? "" : ETA[d.tipo] || 25;
   const when = d.t ? new Date(d.t).toLocaleString("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
   const wait = st < 0, ls = d.lineas || [], sumP = ls.reduce((a, l) => a + l.qty * l.price, 0), o = tkGet();
-  $("#tk").innerHTML = `<div class="tk-body"><div class="tk-ok"><div class="tk-ck${wait ? " wait" : ""}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h3>${esc(h)}</h3><p class="tk-sub">${esc(sub)}</p><span class="tk-code">#${esc(d.numero)}</span>${eta ? `<span class="tk-eta">Listo en unos ${eta} min</span>` : ""}</div>` +
+  $("#tk").innerHTML = `<div class="tk-body"><div class="tk-hd"><b>Pedido #${esc(d.numero)}</b><span class="pf-st e-${d.estado === "en_cocina" ? "coc" : d.estado === "listo" ? "lis" : d.estado === "entregado" ? "ent" : d.estado === "rechazado" ? "rec" : "esp"}">${esc(wait ? (d.estado === "rechazado" ? "No confirmado" : "En espera") : h)}</span></div><div class="tk-line"><span>${esc([sub, eta ? "Listo en ~" + eta + " min" : ""].filter(Boolean).join(" · "))}</span><a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola Street Flags, necesito ayuda con mi pedido #" + d.numero + ".")}" target="_blank" rel="noopener">Ayuda</a></div>` +
     (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st || (i === st && st === 3) ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st || (i === st && st === 3) ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
     (wait && d.metodo !== "mp" && d.estado !== "rechazado" && o && o.wa ? `<a class="tk-wa" href="${esc(o.wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : "") +
     `<details class="tk-det"${st === 3 ? " open" : ""}><summary>Ver detalle</summary><div class="tk-meta"><div><span>Fecha</span><b>${esc(when)}</b></div><div><span>Entrega</span><b>${del ? "Delivery" : "Retiro en local"}</b></div>${del && d.direccion ? `<div><span>Dirección</span><b>${esc(d.direccion)}</b></div>` : ""}</div>` +
     `<div class="tk-items">${ls.map(l => `<div class="tk-it"><span class="q">${l.qty}×</span><div><b>${esc(l.name)}</b></div><span class="p">${fmt(l.qty * l.price)}</span></div>`).join("")}</div>` +
     `<div class="tk-tot"><div><span>Productos</span><span>${fmt(sumP)}</span></div>${del && d.fee ? `<div><span>Delivery</span><span>${fmt(d.fee)}</span></div>` : ""}<div class="grand"><span>${wait ? "Total a pagar" : "Total pagado"}</span><span>${fmt(d.total)}</span></div></div></details></div>`;
-  $("#tkHelp").innerHTML = `<a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola Street Flags, necesito ayuda con mi pedido #" + d.numero + ".")}" target="_blank" rel="noopener">¿Necesitas ayuda con este pedido?</a>`;
+  $("#tkHelp").innerHTML = "";
 }
 function tkChip(d){
   const fin = !d || d.estado === "entregado" || d.estado === "rechazado" || !tkGet();
