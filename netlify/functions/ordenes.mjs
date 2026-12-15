@@ -7,6 +7,7 @@
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { PRECIOS, FEES } from "./_precios.mjs";
+import { servicio, cambiarPausa, mensajeCierre } from "./_horario.mjs";
 import { crearPedidoToteat } from "./_toteat.mjs";
 import { enviarACocina } from "./_pedidos.mjs";
 
@@ -83,6 +84,7 @@ async function listar(store) {
 
 export async function handle(req, store, env, deps = {}) {
   const url = new URL(req.url), enviar = deps.enviar || crearPedidoToteat, leerEstado = deps.estado || (async () => null);
+  const ahora = () => (deps.ahora ? deps.ahora() : Date.now());
   const staff = /\/ordenes\/?$/.test(url.pathname);
 
   if (!staff) {
@@ -95,6 +97,8 @@ export async function handle(req, store, env, deps = {}) {
     if (req.method !== "POST") return J(405, { ok: false, error: "Método no permitido." });
     let b; try { b = await req.json(); } catch (_) { return J(400, { ok: false, error: "Datos inválidos." }); }
     const est = await leerEstado();
+    const sv = servicio(est, ahora());
+    if (!sv.abierto) return J(409, { ok: false, cerrado: true, error: mensajeCierre(sv), servicio: sv });
     const v = validarPedido(b || {}, est);
     if (v.error) return J(400, { ok: false, error: v.error });
     const idx = (await store.get("idx", { type: "json" })) || [];
@@ -133,6 +137,14 @@ export async function handle(req, store, env, deps = {}) {
     }
     return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out });
   }
+  if (b.op === "pausa") {   // pausa de pedidos: máx 30 min por día (admin y caja)
+    if (typeof b.on !== "boolean") return J(400, { ok: false, error: "Valor inválido." });
+    const est = (await leerEstado()) || {}, r = cambiarPausa(est, b.on, ahora());
+    if (r.error) return J(409, { ok: false, error: r.error, servicio: servicio(est, ahora()) });
+    est.pausa = r.pausa; est.t = ahora();
+    if (deps.guardarEstado) await deps.guardarEstado(est);
+    return J(200, { ok: true, servicio: r.servicio });
+  }
   if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
 
   const n = clean(b.n, 8), o = /^\d{4,8}$/.test(n) ? await store.get("o/" + n, { type: "json" }) : null;
@@ -168,7 +180,7 @@ export async function handle(req, store, env, deps = {}) {
 
 export default async (req) => {
   const cartaStore = getStore({ name: "carta", consistency: "strong" });
-  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null });
+  return handle(req, getStore({ name: "pedidos", consistency: "strong" }), process.env, { estado: async () => (await cartaStore.get("estado", { type: "json" })) || null, guardarEstado: async e => { await cartaStore.setJSON("estado", e); } });
 };
 export const config = { path: ["/api/orden", "/api/ordenes"] };
 export { ESTADOS };

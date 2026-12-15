@@ -43,6 +43,8 @@ h3{margin:0 0 12px;font:800 15px Inter}
 .tile{height:240px;border-radius:14px;color:#fff;background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(35,35,35,.22);display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;border:0;text-align:left;width:100%}
 .tile:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}.tile>*{position:relative}.tile b{font:400 32px Comicy;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.4)}.tile span{font-size:15px;opacity:.95}
 /* pedidos */
+.bwrap{display:flex;flex-direction:column;height:100%}.bwrap .board{flex:1;min-height:0;height:auto}
+.svc{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}.svc i{width:12px;height:12px;border-radius:50%;flex:none}.svc>div{flex:1;min-width:0}.svc b{display:block;font-size:15px}.svc span{color:var(--mut);font-size:13px}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px 20px;height:100%}
 .col{background:#F2EEE8;border-radius:18px;display:flex;flex-direction:column;min-height:0;transition:box-shadow .15s,background .15s}.col.over{background:#fff;box-shadow:inset 0 0 0 2px var(--cc)}
 .ch{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between}.ch b{font:800 16px Inter;display:flex;align-items:center;gap:9px}.ch b:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--cc)}
@@ -140,12 +142,23 @@ async function api(url,body){const r=await fetch(url,{method:"POST",headers:{"co
 const ord=b=>api("/api/ordenes",b);
 async function loadMenu(){if(S.menu)return S.menu;S.menu=await (await fetch("/admin/menu.json")).json();S.mi={};S.menu.forEach(c=>c.items.forEach(i=>{S.mi[i.id]={...i,cat:c.id,catName:c.name}}));return S.menu}
 async function loadCarta(){try{S.carta=await (await fetch("/api/carta",{cache:"no-store"})).json()}catch(_){}}
+async function loadSvc(){try{const d=await (await fetch("/api/carta?t="+Date.now(),{cache:"no-store"})).json();if(d&&d.servicio){S.svc=d.servicio;S.svcT=Date.now()}}catch(_){}}
+const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(ms/60)).padStart(2,"0")+":"+String(ms%60).padStart(2,"0")};
+function drawSvc(){const e=$("#svc");if(!e)return;const v=S.svc;if(!v){e.innerHTML="";return}
+ let dot="#9B968E",t,btn="";
+ if(v.pausado){const r=v.pausaResta-(Date.now()-(S.svcT||Date.now()));if(r<=0){loadSvc().then(drawSvc);return}dot="#F08A24";t=`<b>Pedidos en pausa</b><span>Vuelve solo en ${mmss(r)}</span>`;btn='<button class="btn s" data-svc="0">Reanudar</button>'}
+ else if(v.abierto){dot="#14A05A";t=`<b>Recibiendo pedidos</b><span>Cierra a las ${v.cierra} · pausa disponible ${Math.floor(v.pausaResta/6e4)} min</span>`;btn=v.pausaAgotada?'<button class="btn s o" disabled>Pausa agotada hoy</button>':'<button class="btn s o" data-svc="1">Pausar</button>'}
+ else{t=`<b>Pedidos cerrados</b><span>${v.hoyAbre?"Abren hoy":"Abren mañana"} a las ${v.abre}</span>`}
+ e.innerHTML=`<i style="background:${dot}"></i><div>${t}</div>${btn}`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-svc]");if(!b)return;b.disabled=true;
+ try{const j=await ord({op:"pausa",on:b.dataset.svc==="1"});S.svc=j.servicio;S.svcT=Date.now();toast(b.dataset.svc==="1"?"Pedidos en pausa":"Pedidos reanudados")}catch(er){toast(er.message);await loadSvc()}drawSvc()});
+setInterval(drawSvc,1000);
 async function loadPed(){const j=await ord({op:"list"});S.ped=j.pedidos||[];S.rol=j.rol;return S.ped}
 async function loadInf(force){if(S.inf&&!force&&Date.now()-S.inf.t<60000)return S.inf.d;const j=await ord({op:"informe"});S.inf={t:Date.now(),d:j.pedidos||[]};return S.inf.d}
 /* ---- sesión ---- */
 async function enter(pin,who){S.pin=pin;S.who=who;try{await loadPed()}catch(e){$("#lerr").textContent=e.message;return false}
  localStorage.setItem("sf_adm_pin",pin);localStorage.setItem("sf_adm_who",who);$("#login").hidden=true;$("#app").hidden=false;
- $$("[data-a]").forEach(b=>b.hidden=S.rol!=="admin");beep(0);route();setInterval(tick,8000);setInterval(alarm,5000);return true}
+ $$("[data-a]").forEach(b=>b.hidden=S.rol!=="admin");beep(0);loadSvc();route();setInterval(tick,8000);setInterval(alarm,5000);return true}
 function logout(){localStorage.removeItem("sf_adm_pin");location.reload()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lerr").textContent="";await enter($("#lpin").value,$("#lwho").value.trim()||"Admin")};
 $("#out").onclick=logout;
@@ -157,7 +170,7 @@ function alarm(){if(S.sound&&nuevos().length)beep(1)}
 function bellIc(){$("#bell").classList.toggle("off",!S.sound);$("#bell").innerHTML=S.sound?'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4M4 4l16 16"/></svg>'}
 $("#bell").onclick=()=>{S.sound=!S.sound;if(S.sound)beep(1);bellIc()};bellIc();
 function badge(){const n=nuevos().length,b=$("#bdp");b.hidden=!n;b.textContent=n;document.title=(n?"("+n+") ":"")+"Street Flags · Admin"}
-async function tick(){try{const before=nuevos().length;await loadPed();badge();const r=cur();if(r==="pedidos"&&!drag)drawBoard();if(r==="inicio")drawInicio();if(nuevos().length>before&&S.sound)beep(1)}catch(_){}}
+async function tick(){try{loadSvc();const before=nuevos().length;await loadPed();badge();const r=cur();if(r==="pedidos"&&!drag)drawBoard();if(r==="inicio")drawInicio();if(nuevos().length>before&&S.sound)beep(1)}catch(_){}}
 /* ---- rutas ---- */
 const TITLES={inicio:"Inicio",pedidos:"Pedidos",carta:"Carta online",resumen:"Resumen",clientes:"Clientes",pago:"Pago online",sin:"Compras sin terminar"};
 const cur=()=>{const r=(location.hash||"#inicio").slice(1);return TITLES[r]?r:"inicio"};
@@ -190,7 +203,7 @@ function card(o,i){const c=o.cliente||{},items=(o.lineas||[]).map(l=>(l.qty>1?l.
  else if(i===2)b=`<div class="acts"><button class="btn s k" data-a="entregado" data-n="${o.numero}">Entregar</button></div>`;
  return `<div class="oc" draggable="${i<3}" data-n="${o.numero}" data-i="${i}"><div class="h"><span>#${o.numero}</span><span>${tags}</span></div><div class="it">${esc(items)}</div><div class="m"><span>${esc(c.nombre||"")} · ${hh(o.t)}</span><b>${fmt(o.total)}</b></div>${b}</div>`}
 function drawBoard(){if(cur()!=="pedidos")return;const v=$("#v");const keep=v.querySelector(".board")?[...v.querySelectorAll(".cards")].map(x=>x.scrollTop):[];
- v.innerHTML='<div class="board">'+COLS.map((k,i)=>{const L=S.ped.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">Vacío</div>'}</div></div>`}).join("")+'</div>';
+ v.innerHTML='<div class="bwrap"><div class="svc" id="svc"></div><div class="board">'+COLS.map((k,i)=>{const L=S.ped.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">Vacío</div>'}</div></div>`}).join("")+'</div></div>';drawSvc();
  v.querySelectorAll(".cards").forEach((x,i)=>x.scrollTop=keep[i]||0);badge()}
 async function mover(n,op,extra){const o=S.ped.find(x=>x.numero===n);if(!o)return;
  if(op==="rechazar"&&!confirm("¿Rechazar el pedido #"+n+"?"))return;

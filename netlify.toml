@@ -8,12 +8,7 @@
 [functions]
   directory = "netlify/functions"
 
-# Rutas: la raíz manda a la carta local; /delivery queda bloqueado (CONFIG.soloLocal) y vuelve a /carta
-[[redirects]]
-  from = "/"
-  to = "/carta"
-  status = 302
-  force = true
+# Rutas: la raíz es la home (elige Local o Delivery); /delivery queda bloqueado mientras CONFIG.soloLocal sea true
 
 [[redirects]]
   from = "/carta"

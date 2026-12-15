@@ -1448,6 +1448,9 @@ html[data-tema="claro"] .profbtn{color:#FFF8EE}
 .drawer .checkout-step.in .df{display:flex;flex-direction:column}
 .drawer .checkout-step.in .df>*{flex:none}
 .drawer .checkout-step.in .df>button:last-child,.drawer .checkout-step.in .df>.next{margin-top:auto;height:auto;min-height:56px}
+.svcbar{position:sticky;top:0;z-index:90;padding:11px 16px;background:#FF56A7;color:#fff;text-align:center;font:700 14px/1.3 Inter,system-ui,sans-serif}
+.svcbar[hidden]{display:none}
+html:not([data-modo="online"]) .svcbar{display:none}
 html[data-modo="local"] #profBtn,html[data-modo="local"] #verBar,html[data-modo="local"] .verbar,html[data-modo="local"] .tk-chip,html[data-modo="local"] #pdot{display:none!important}
 </style>
 <script src="analytics-config.js"></script>
@@ -2176,8 +2179,23 @@ function isOptionAvailable(id, optionIndex){
 }
 const sauceId = name => "salsa-" + String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function isSauceAvailable(name){ return isProductAvailable(sauceId(name)); }
+let SERVICIO = null;
+const hhChile = ms => new Date(ms).toLocaleTimeString("es-CL", { timeZone: "America/Santiago", hour: "2-digit", minute: "2-digit", hour12: false });
+function svcMsg(sv){
+  if (!sv || sv.abierto) return "";
+  if (sv.pausado) return "Pausa breve de pedidos" + (sv.pausaResta ? " · volvemos a las " + hhChile((sv._t || Date.now()) + sv.pausaResta) : "");
+  return sv.hoyAbre ? "Pedidos cerrados · abrimos a las 12:00" : "Pedidos cerrados por hoy · abrimos mañana a las 12:00";
+}
+function svcRender(){
+  let b = document.getElementById("svcBar");
+  const m = svcMsg(SERVICIO);
+  if (!m){ if (b) b.hidden = true; return; }
+  if (!b){ b = document.createElement("div"); b.id = "svcBar"; b.className = "svcbar"; b.setAttribute("role", "status"); document.body.insertBefore(b, document.body.firstChild); }
+  b.textContent = m; b.hidden = false;
+}
 function applyEstado(d){
   if (!d || typeof d !== "object") return;
+  SERVICIO = d.servicio ? { ...d.servicio, _t: Date.now() } : null; svcRender();
   PROMO = normPromo(d.promo);
   ESTADO = { prices: d.prices || {}, descs: d.descs || {}, t: d.t || 0, promo: PROMO, disabledProducts: d.disabledProducts || [], disabledOptions: d.disabledOptions || {} };
   try { localStorage.setItem("sf_carta_estado", JSON.stringify({ prices: ESTADO.prices, descs: ESTADO.descs, t: ESTADO.t, promo: PROMO })); } catch (e) {}
@@ -2346,16 +2364,16 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   const params = new URLSearchParams(location.search);
   function showHome(){ root.classList.add("home-open"); home.classList.remove("out"); home.querySelectorAll(".pick").forEach(c => c.classList.remove("pick")); setInert(true); home.scrollTop = 0; }
   function enter(mode, btn, push){
-    if (CONFIG.soloLocal && mode !== "local" && !params.has("prueba")) mode = "local";
+    if (CONFIG.soloLocal && mode !== "local" && !params.has("prueba")){ if (btn !== null && root.classList.contains("home-open")){ toast("El delivery estará disponible muy pronto"); return; } mode = "local"; }
     root.dataset.modo = mode;
     const lbl = document.getElementById("modoLbl"); if (lbl) lbl.textContent = mode === "local" ? "LOCAL" : "ONLINE";
     const done = () => { root.classList.remove("home-open"); home.classList.remove("out"); setInert(false); window.scrollTo(0, 0); if (mode === "local" && !/^\/admin\/?$/.test(location.pathname)) setTimeout(showPop, 500); else closePop(); };
-    if (btn !== null && !reduce && home.offsetParent) { home.classList.add("out"); setTimeout(done, 350); } else done();
-    if (push) { try { history.pushState({ sfmode: mode }, ""); } catch (e) {} }
+    if (btn !== null && !reduce && root.classList.contains("home-open")) { home.classList.add("out"); setTimeout(done, 350); } else done();
+    if (push) { try { history.pushState({ sfmode: mode }, "", (mode === "local" ? "/carta" : "/delivery") + (params.has("prueba") ? location.search : "")); } catch (e) {} }
   }
   home.querySelectorAll("[data-modo]").forEach(c => c.addEventListener("click", () => enter(c.dataset.modo, home, true)));
-  document.getElementById("brand").addEventListener("click", () => { if (CONFIG.soloLocal && !params.has("prueba")) { if (root.dataset.modo !== "local") enter("local", null, false); window.scrollTo({ top: 0, behavior: "smooth" }); } else showHome(); });
-  window.addEventListener("popstate", e => { if (e.state && e.state.sfmode) enter(e.state.sfmode, null, false); else if (CONFIG.soloLocal && !params.has("prueba")) enter("local", null, false); else showHome(); });
+  document.getElementById("brand").addEventListener("click", () => { if (CONFIG.soloLocal && !params.has("prueba")) { if (root.dataset.modo !== "local") enter("local", null, false); window.scrollTo({ top: 0, behavior: "smooth" }); } else { showHome(); try { history.pushState(null, "", "/"); } catch (e) {} } });
+  window.addEventListener("popstate", e => { if (e.state && e.state.sfmode) enter(e.state.sfmode, null, false); else if (/^\/?$/.test(location.pathname)) { root.dataset.modo = "local"; showHome(); } else if (CONFIG.soloLocal && !params.has("prueba")) enter("local", null, false); else showHome(); });
   document.addEventListener("click", e => { if (root.dataset.modo === "local" && e.target.closest("[data-add]")) { e.stopPropagation(); e.preventDefault(); } }, true);
   const pm = /^\/delivery\/?$/.test(location.pathname) ? "online" : /^\/(carta|admin)\/?$/.test(location.pathname) ? "local" : null;
   if (pm === "online" && CONFIG.soloLocal && !params.has("prueba")) { try { history.replaceState(null, "", "/carta" + location.hash); } catch (e) {} }
@@ -2363,6 +2381,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   if (params.has("home")) { root.dataset.modo = "local"; showHome(); }
   else if (m === "local" || m === "online") enter(m, null, false);
   else if (params.has("prueba")) enter("online", null, false);
+  else if (/^\/?$/.test(location.pathname)) { root.dataset.modo = "local"; showHome(); }
   else if (CONFIG.soloLocal) enter("local", null, false);
   else { root.dataset.modo = "online"; showHome(); }
 })();
@@ -2770,6 +2789,7 @@ function showCheckoutStep(n, animate=true){
 const onlyExtras = () => { const k = Object.keys(cart); return k.length > 0 && k.every(x => CATOF[x.split("|")[0]] === "extras"); };
 $("#nextCheckout").addEventListener("click", () => {
   if (!totals().count) return;
+  if (SERVICIO && !SERVICIO.abierto){ const er = $("#deliveryErr"); er.textContent = svcMsg(SERVICIO) + "."; return; }
   if (onlyExtras()){ const er = $("#deliveryErr"); er.textContent = "Los extras acompañan a tu burger. Agrega algo de la carta para continuar."; const seg = $("#deliverySelector"); seg.classList.remove("shake"); void seg.offsetWidth; seg.classList.add("shake"); return; }
   if (!tipo()){
     const seg = $("#deliverySelector"), er = $("#deliveryErr");

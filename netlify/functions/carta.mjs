@@ -3,6 +3,7 @@
 // POST /api/carta  -> solo con la clave (ADMIN_PIN, o ADMIN_KEY si no hay ADMIN_PIN en Netlify).
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual } from "node:crypto";
+import { servicio } from "./_horario.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -13,7 +14,7 @@ const money = n => "$" + Number(n).toLocaleString("es-CL");
 
 const PROMO0 = { on: false, pct: 20, label: "Black Friday", agr: true, beb: false };
 const vacio = () => ({ off: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
-const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, t: s.t });
+const publico = s => ({ disabledProducts: s.off, disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), t: s.t });
 
 export async function handle(req, store, env) {
   if (req.method === "GET") {
