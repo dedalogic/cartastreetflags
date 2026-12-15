@@ -1475,6 +1475,9 @@ button.pf-ord{display:block;width:100%;text-align:left;font:inherit;color:#23232
 .tk-hd .pf-st.e-coc{background:#FFE3A0;color:#6a4a00}.tk-hd .pf-st.e-lis{background:#BDEBC8;color:#14532d}.tk-hd .pf-st.e-ent{background:#232323;color:#fff}.tk-hd .pf-st.e-rec{background:#F8C9C9;color:#7a1f1f}
 .tk-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;font:500 14px Inter,system-ui,sans-serif;color:#6B6661}
 .tk-line a{color:#232323;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pf-g{display:flex;justify-content:center;margin:0 0 14px;min-height:44px}
+.pf-mail{margin:-4px 0 12px;font:500 13px Inter,system-ui,sans-serif;color:#6B6661}
+.pf-rec{display:block;margin:14px auto 0;background:none;border:0;font:600 14px Inter,system-ui,sans-serif;color:#232323;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -3443,7 +3446,7 @@ const tkGet = () => { try { const o = JSON.parse(localStorage.getItem(TK_KEY) ||
 const HK = "sf_pedidos_h";
 const histGet = () => { try { const a = JSON.parse(localStorage.getItem(HK) || "[]"); return Array.isArray(a) ? a : []; } catch(_){ return []; } };
 const histSave = a => { try { localStorage.setItem(HK, JSON.stringify(a.slice(0, 20))); } catch(_){} };
-function histAdd(o){ const a = histGet().filter(x => x.n !== o.n); a.unshift({ n: o.n, tk: o.tk, t: o.t || Date.now() }); histSave(a); }
+function histAdd(o){ const a = histGet().filter(x => x.n !== o.n); a.unshift({ n: o.n, tk: o.tk, t: o.t || Date.now() }); histSave(a); const ses = sesGet(); if (ses) cuentaApi({ op: "vincular", token: ses.token, pedidos: [{ n: o.n, tk: o.tk }] }); }
 function histUpd(n, d){ const a = histGet(), x = a.find(y => y.n === n); if (!x) return; x.d = { estado: d.estado, pagado: d.pagado, tipo: d.tipo, metodo: d.metodo, total: d.total, t: d.t }; histSave(a); }
 const tkSet = o => { try { if (o){ localStorage.setItem(TK_KEY, JSON.stringify(o)); histAdd(o); } else localStorage.removeItem(TK_KEY); } catch(_){} };
 const PAID = new Set(["en_cocina", "listo", "entregado"]), isPaid = d => !!(d && (d.pagado || PAID.has(d.estado))), STAGES = ["Pagado", "Preparando", "Listo", "Entregado"], STAGE_OF = { en_cocina: 1, listo: 2, entregado: 3 };
@@ -3485,6 +3488,35 @@ function tkChip(d){
 let pfTab = "datos", pfEdit = "";
 const PF_ROWS = [["name", "Nombre"], ["phone", "Teléfono"], ["addr", "Dirección"]];
 const pfGet = () => { try { return JSON.parse(localStorage.getItem(PROFILE) || "{}") || {}; } catch(_){ return {}; } };
+const G_ID = "581103414357-t7g02g2gfllag0gcgejapp0nikk3qtf7.apps.googleusercontent.com", SES = "sf_sesion";
+const sesGet = () => { try { const x = JSON.parse(localStorage.getItem(SES) || "null"); return x && x.token ? x : null; } catch(_){ return null; } };
+const sesSet = x => { try { x ? localStorage.setItem(SES, JSON.stringify(x)) : localStorage.removeItem(SES); } catch(_){} };
+async function cuentaApi(body){ try { const r = await fetch("/api/cuenta", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({ ok: false })); if (r.status === 401 && body.token) sesSet(null); return j; } catch(_){ return { ok: false }; } }
+function histMerge(list){ const cur = histGet(); (list || []).forEach(p => { const x = cur.find(y => y.n === p.n); x ? Object.assign(x, p) : cur.push(p); }); cur.sort((a, b) => (b.t || 0) - (a.t || 0)); histSave(cur); }
+function cuentaAplicar(j){
+  if (!j || !j.ok) return;
+  histMerge(j.pedidos);
+  const me = pfGet(), ses = sesGet(); if (ses){ ses.nombre = j.nombre || ses.nombre; ses.email = j.email || ses.email; sesSet(ses); }
+  if (!me.name && j.nombre){ me.name = j.nombre; try { localStorage.setItem(PROFILE, JSON.stringify(me)); } catch(_){} }
+}
+let gsiOk = false;
+function gsiCargar(cb){
+  if (window.google && google.accounts && google.accounts.id){ cb(); return; }
+  if (document.getElementById("gsiJs")){ document.getElementById("gsiJs").addEventListener("load", cb); return; }
+  const sc = document.createElement("script"); sc.id = "gsiJs"; sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = cb; document.head.appendChild(sc);
+}
+function gsiBoton(){
+  const el = $("#gBtn"); if (!el || sesGet()) return;
+  gsiCargar(() => {
+    try {
+      if (!gsiOk){ google.accounts.id.initialize({ client_id: G_ID, callback: async r => {
+        const j = await cuentaApi({ op: "login", credential: r.credential, pedidos: histGet().map(x => ({ n: x.n, tk: x.tk })) });
+        if (j.ok){ sesSet({ token: j.token, nombre: j.nombre, email: j.email }); cuentaAplicar(j); pfTab = histGet().length ? "pedidos" : "datos"; renderProfile(); } else toast(j.error || "No se pudo iniciar sesión.");
+      } }); gsiOk = true; }
+      const box = $("#gBtn"); if (box) google.accounts.id.renderButton(box, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", logo_alignment: "left", locale: "es", width: Math.min(340, box.clientWidth || 340) });
+    } catch(_){}
+  });
+}
 function renderProfile(){
   const box = $("#pfBody"); if (!box) return;
   const me = pfGet(), first = (me.name || "").trim().split(/\s+/)[0], ttl = $("#pvProfileT"); if (ttl) ttl.textContent = first ? "Hola, " + first : "Mi perfil";
@@ -3505,7 +3537,9 @@ function renderProfile(){
       : `<div class="pf-r"><div><small>${l}</small><b>${me[k] ? esc(me[k]) : "—"}</b></div><button type="button" class="pf-pen" data-pfedit="${k}" aria-label="Editar ${l.toLowerCase()}">${pen}</button></div>`).join("");
     body = `<div class="pf-list">${rows}</div>` + ((me.name || me.phone || me.addr) ? `<button type="button" class="pf-del" data-pfdel>Borrar mis datos</button>` : "");
   }
-  box.innerHTML = tabs + body;
+  const ses = sesGet();
+  box.innerHTML = (ses ? `<p class="pf-mail">${esc(ses.email || "")}</p>` : `<div id="gBtn" class="pf-g"></div>`) + tabs + body + (ses ? `<button type="button" class="pf-rec" data-pfout>Cerrar sesión</button>` : "");
+  if (!ses) gsiBoton();
   if (pfEdit){ const i = $("#pfIn"); if (i){ i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch(_){} } }
 }
 function pfSave(){
@@ -3515,9 +3549,10 @@ function pfSave(){
   me[k] = v; try { localStorage.setItem(PROFILE, JSON.stringify(me)); } catch(_){}
   pfEdit = ""; renderProfile();
 }
-$("#profBtn").addEventListener("click", () => { pfEdit = ""; pfTab = histGet().length ? "pedidos" : "datos"; renderProfile(); payShow("pvProfile"); const hs = histGet().slice(0, 8); Promise.all(hs.map(x => fetch("/api/orden?n=" + encodeURIComponent(x.n) + "&tk=" + encodeURIComponent(x.tk), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.ok) histUpd(x.n, d); }).catch(() => {}))).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
+$("#profBtn").addEventListener("click", () => { pfEdit = ""; { const ses0 = sesGet(); if (ses0) cuentaApi({ op: "me", token: ses0.token }).then(j => { cuentaAplicar(j); if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); } pfTab = histGet().length ? "pedidos" : "datos"; renderProfile(); payShow("pvProfile"); const hs = histGet().slice(0, 8); Promise.all(hs.map(x => fetch("/api/orden?n=" + encodeURIComponent(x.n) + "&tk=" + encodeURIComponent(x.tk), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.ok) histUpd(x.n, d); }).catch(() => {}))).then(() => { if (!$("#payS").hidden && $("#pvProfile").classList.contains("on")) renderProfile(); }); });
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-pftab]"); if (tb){ pfTab = tb.dataset.pftab; pfEdit = ""; renderProfile(); return; }
+  if (e.target.closest("[data-pfout]")){ sesSet(null); try { google.accounts.id.disableAutoSelect(); } catch(_){} renderProfile(); return; }
   const ed = e.target.closest("[data-pfedit]"); if (ed){ pfEdit = ed.dataset.pfedit; renderProfile(); return; }
   const pv = e.target.closest("[data-pfver]"); if (pv){ const x = histGet().find(y => y.n === pv.dataset.pfver); if (x) tkPoll({ n: x.n, tk: x.tk, t: x.t }, true); }
   if (e.target.closest("[data-pfdel]")){ try { localStorage.removeItem(PROFILE); } catch(_){} pfEdit = ""; renderProfile(); }
