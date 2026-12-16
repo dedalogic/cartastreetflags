@@ -123,6 +123,8 @@ body:has(.pbar) .toast{bottom:92px}
 .btn.k.wa{background:#14A05A;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px}
 .od-ac .btn{min-height:52px;border-radius:14px}
 .od-wa{border-radius:14px}
+.btn.avs{color:#14A05A;border:1.5px solid #14A05A;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.avs svg{width:17px;height:17px}.btn.s.wa{background:#14A05A;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.s.wa svg{width:17px;height:17px}
+.btn.c0{background:#E0A000;color:#1a1200;box-shadow:none}.btn.c1{background:#2F6FDB;color:#fff;box-shadow:none}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -218,9 +220,9 @@ function card(o,i){const c=o.cliente||{},items=(o.lineas||[]).map(l=>(l.qty>1?l.
  const tags=(o.tipo==="delivery"?'<span class="chip">Delivery</span>':'<span class="chip r">Retiro</span>')+(o.estado==="error_toteat"?' <span class="chip e">Error Toteat</span>':"")+(o.verificar?' <span class="chip v">Verificar</span>':"");
  let b="";
  if(i===0){b=o.estado==="enviando"?'<div class="acts"><button class="btn s o" disabled>Enviando…</button></div>':
-   `<div class="acts"><button class="btn s" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn s o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}</div>`+(o.estado==="error_toteat"?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")}
- else if(i===1)b=(o.verificar?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")+`<div class="acts"><button class="btn s" style="background:#14A05A;box-shadow:none" data-a="listo" data-n="${o.numero}">Listo</button></div>`;
- else if(i===2)b=`<div class="acts"><button class="btn s k" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button></div>`;
+   `<div class="acts"><button class="btn s c0" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn s o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}</div>`+(o.estado==="error_toteat"?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")}
+ else if(i===1)b=(o.verificar?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")+(!o.avisado&&c.telefono?`<div class="acts"><button class="btn s o avs" data-a="avisar" data-n="${o.numero}">${IC_WA}Avisar al cliente</button></div>`:"")+`<div class="acts"><button class="btn s c1" data-a="listo" data-n="${o.numero}">Listo</button></div>`;
+ else if(i===2)b=`<div class="acts"><button class="btn s k wa" data-a="entregado" data-n="${o.numero}">${IC_WA}Entregar y avisar</button></div>`;
  return `<div class="oc" draggable="true" data-n="${o.numero}" data-i="${i}"><div class="h"><span>#${o.numero}</span><span>${tags}</span></div><div class="it">${esc(items)}</div><div class="m"><span>${esc(c.nombre||"")} · ${hh(o.t)}</span><b>${fmt(o.total)}</b></div>${b}</div>`}
 function drawBoard(){if(cur()!=="pedidos")return;const v=$("#v");const keep=v.querySelector(".board")?[...v.querySelectorAll(".cards")].map(x=>x.scrollTop):[];
  v.innerHTML='<div class="bwrap"><div class="svc" id="svc"></div><div class="board">'+COLS.map((k,i)=>{const L=S.ped.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">Vacío</div>'}</div></div>`}).join("")+'</div></div>';drawSvc();
@@ -240,7 +242,7 @@ function avisoMsg(o,op){const c=o.cliente||{},n=String(c.nombre||"").trim().spli
  if(op==="aprobar")return(n?"Hola "+n+", ":"Hola, ")+"recibimos tu pedido #"+o.numero+" y lo estamos preparando.";
  if(op==="entregado"){const t=o.tipo==="delivery"?"tu pedido #"+o.numero+" va en camino.":"gracias por retirar tu pedido #"+o.numero+".";   /* segundo mensaje del mismo chat: sin saludo */
   return(n?n+", "+t:t.charAt(0).toUpperCase()+t.slice(1))+" Cuéntanos cómo estuvo: "+rateLink(o)}return""}
-function avisar(o,op){if(!o||!(o.cliente||{}).telefono)return;if(op==="entregado"&&!o.tk)return;if(op!=="aprobar"&&op!=="entregado")return;waOpen(o.cliente.telefono,avisoMsg(o,op))}
+function avisar(o,op){if(!o||!(o.cliente||{}).telefono)return;if(op==="entregado"&&!o.tk)return;if(op!=="aprobar"&&op!=="entregado"&&op!=="avisar")return;waOpen(o.cliente.telefono,avisoMsg(o,op==="avisar"?"aprobar":op))}
 document.addEventListener("click",e=>{const w=e.target.closest("[data-wa]");if(w){waOpen(w.dataset.wa,"");return}const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;{const oo=S.ped.find(x=>x.numero===b.dataset.n);if(oo)avisar(oo,b.dataset.a)}mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
  const c=e.target.closest(".oc");if(c&&!e.target.closest("button"))detalle(c.dataset.n)});
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".oc");if(c){drag=c.dataset.n;c.classList.add("drag")}});
@@ -254,8 +256,8 @@ document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest(
 const IC_WA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7a4 4 0 01-1.8-1.8l.7-.8-1-1.8z"/></svg>';
 const dt=t=>new Date(t).toLocaleString("es-CL",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(",","");
 function acciones(o){const i=COLS.findIndex(k=>k[2](o));
- if(i===0)return o.estado==="enviando"?"":`<button class="btn" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}`;
- if(i===1)return `<button class="btn" style="background:#14A05A;box-shadow:none" data-a="listo" data-n="${o.numero}">Listo</button>`;
+ if(i===0)return o.estado==="enviando"?"":`<button class="btn c0" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}`;
+ if(i===1)return (!o.avisado&&(o.cliente||{}).telefono?`<button class="btn o avs" data-a="avisar" data-n="${o.numero}">${IC_WA}Avisar al cliente</button>`:"")+`<button class="btn c1" data-a="listo" data-n="${o.numero}">Listo</button>`;
  if(i===2)return `<button class="btn k wa" data-a="entregado" data-n="${o.numero}">${IC_WA}Entregar y avisar</button>`;return ""}
 function detalle(n){const o=S.ped.find(x=>x.numero===n);if(!o)return;const c=o.cliente||{};
  const del=o.tipo==="delivery",ap=(o.hist||[]).find(h=>/aprob|cocina/i.test(h.text)),pt=o.pagoMp&&o.pagoMp.t;
