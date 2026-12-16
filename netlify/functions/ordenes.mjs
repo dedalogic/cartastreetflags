@@ -2,7 +2,7 @@
 //   POST /api/orden   (público)  Crea un pedido "por aprobar" (transferencia por WhatsApp). Valida precios en el servidor.
 //   GET  /api/orden?n=0001&tk=…  (público) Estado del pedido para el cliente (no muestra datos personales).
 //   POST /api/ordenes (personal) { pin, op } con clave de admin (ADMIN_PIN / ADMIN_KEY) o de cajera (CAJA_PASSWORD).
-//        op: login | list | aprobar | rechazar | listo | entregado
+//        op: login | list | aprobar | rechazar | listo | entregado | recuperar (admin)
 //   Al aprobar, el pedido se envía a Toteat y se imprime la comanda.
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
@@ -10,6 +10,7 @@ import { PRECIOS, FEES } from "./_precios.mjs";
 import { servicio, cambiarPausa, mensajeCierre } from "./_horario.mjs";
 import { crearPedidoToteat } from "./_toteat.mjs";
 import { enviarACocina } from "./_pedidos.mjs";
+import { mpFetch, conciliarPagoData } from "./_mp.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -69,7 +70,7 @@ async function nuevoNumero(store) {
   throw new Error("No se pudo numerar el pedido.");
 }
 const vista = o => ({ pagado: !!o.pagoMp, numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
-  direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
+  direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", calif: o.calif || null, lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
 const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar, pagoMp: o.pagoMp ? { id: o.pagoMp.id, t: o.pagoMp.t } : null });
 
 async function listar(store) {
@@ -149,6 +150,16 @@ export async function handle(req, store, env, deps = {}) {
     if (deps.guardarEstado) await deps.guardarEstado(est);
     if (deps.logCarta) await deps.logCarta({ t: ahora(), who, text: b.on ? "Pausó los pedidos" : "Reanudó los pedidos" });
     return J(200, { ok: true, servicio: r.servicio });
+  }
+  if (b.op === "recuperar") {   // rescate: consulta Mercado Pago y marca pagado un pedido cuyo aviso no llegó (solo admin)
+    if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
+    const nn = clean(b.n, 8); if (!/^\d{4,8}$/.test(nn)) return J(400, { ok: false, error: "Número de pedido inválido." });
+    try {
+      const d = deps.search ? await deps.search(nn) : (await mpFetch("/v1/payments/search?external_reference=" + nn + "&sort=date_created&criteria=desc", {}, env)).data, list = (d && d.results) || [];
+      if (!list.length) return J(200, { ok: false, message: "No hay pagos en Mercado Pago para este pedido." });
+      for (const pay of list) { const r = await conciliarPagoData(store, { ...pay, external_reference: pay.external_reference || nn }, env, enviar); if (r.outcome === "paid") return J(200, { ok: true, message: "Listo: el pedido quedó pagado y se envió a cocina." }); if (r.outcome === "already") return J(200, { ok: true, message: "Ese pedido ya estaba pagado." }); if (r.outcome === "mismatch") return J(200, { ok: false, message: "El monto cobrado no coincide con el del pedido. Revísalo en Mercado Pago." }); }
+      return J(200, { ok: false, message: "Mercado Pago no lo tiene aprobado y acreditado todavía." });
+    } catch (e) { return J(502, { ok: false, error: "No se pudo consultar Mercado Pago." }); }
   }
   if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
 

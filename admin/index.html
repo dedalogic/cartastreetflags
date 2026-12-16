@@ -157,16 +157,23 @@ function drawSvc(){const e=$("#svc");if(!e)return;const v=S.svc;if(!v){e.innerHT
  if(v.pausado){const r=v.pausaResta-(Date.now()-(S.svcT||Date.now()));if(r<=0){loadSvc().then(drawSvc);return}dot="#F08A24";t=`<b>Pedidos en pausa</b><span>Vuelve solo en ${mmss(r)}</span>`;btn='<button class="btn s" data-svc="0">Reanudar</button>'}
  else if(v.abierto){dot="#14A05A";t=`<b>Recibiendo pedidos</b><span>Cierra a las ${v.cierra} · pausa disponible ${Math.floor(v.pausaResta/6e4)} min</span>`;btn=v.pausaAgotada?'<button class="btn s o" disabled>Pausa agotada hoy</button>':'<button class="btn s o" data-svc="1">Pausar</button>'}
  else{t=`<b>Pedidos cerrados</b><span>${v.hoyAbre?"Abren hoy":"Abren mañana"} a las ${v.abre}</span>`}
+ if(S.rol==="admin"&&S.snow!==undefined)btn+=`<button class="btn s o" data-snow="1">${S.snow?"Nieve: sí":"Nieve: no"}</button>`;
  e.innerHTML=`<i style="background:${dot}"></i><div>${t}</div>${btn}`}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-svc]");if(!b)return;b.disabled=true;
  try{const j=await ord({op:"pausa",on:b.dataset.svc==="1"});S.svc=j.servicio;S.svcT=Date.now();toast(b.dataset.svc==="1"?"Pedidos en pausa":"Pedidos reanudados")}catch(er){toast(er.message);await loadSvc()}drawSvc()});
 setInterval(drawSvc,1000);
+async function loadSnow(){try{S.snow=!!(await (await fetch("/api/nieve",{cache:"no-store"})).json()).snow}catch(_){}drawSvc()}
+document.addEventListener("click",async e=>{
+ const sn=e.target.closest("[data-snow]");if(sn){sn.disabled=true;
+  try{const j=await api("/api/nieve",{on:!S.snow});S.snow=!!j.snow;toast(S.snow?"Nieve encendida":"Nieve apagada")}catch(er){toast(er.message)}drawSvc();return}
+ const rc=e.target.closest("[data-rec]");if(rc){rc.disabled=true;try{const j=await ord({op:"recuperar",n:rc.dataset.rec});toast(j.message||"Listo");if(j.ok){await loadPed();$("#md").classList.remove("on");drawBoard()}}catch(er){toast(er.message)}rc.disabled=false}
+});
 async function loadPed(){const j=await ord({op:"list"});S.ped=j.pedidos||[];S.rol=j.rol;return S.ped}
 async function loadInf(force){if(S.inf&&!force&&Date.now()-S.inf.t<60000)return S.inf.d;const j=await ord({op:"informe"});S.inf={t:Date.now(),d:j.pedidos||[]};return S.inf.d}
 /* ---- sesión ---- */
 async function enter(pin,who){S.pin=pin;S.who=who;try{await loadPed()}catch(e){$("#lerr").textContent=e.message;return false}
  localStorage.setItem("sf_adm_pin",pin);localStorage.setItem("sf_adm_who",who);$("#login").hidden=true;$("#app").hidden=false;
- $$("[data-a]").forEach(b=>b.hidden=S.rol!=="admin");beep(0);loadSvc();route();setInterval(tick,8000);setInterval(alarm,5000);return true}
+ $$("[data-a]").forEach(b=>b.hidden=S.rol!=="admin");beep(0);loadSvc();loadSnow();route();setInterval(tick,8000);setInterval(alarm,5000);return true}
 function logout(){localStorage.removeItem("sf_adm_pin");location.reload()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lerr").textContent="";await enter($("#lpin").value,$("#lwho").value.trim()||"Admin")};
 $("#out").onclick=logout;
@@ -241,8 +248,8 @@ function detalle(n){const o=S.ped.find(x=>x.numero===n);if(!o)return;const c=o.c
  <div class="od-c od-cl"><div class="od-n"><b>${esc(c.nombre)}</b><span>${esc(phone(c.telefono))}</span></div><button class="od-pf" id="vp">Ver perfil</button>${del?`<div class="od-k"><small>DIRECCIÓN</small><b>${esc(c.direccion)}${c.detalle?" · "+esc(c.detalle):""}</b></div>`:""}${c.nota?`<div class="od-k"><small>NOTA</small><b>${esc(c.nota)}</b></div>`:""}</div>
  ${o.error?`<p style="color:#b02a2a;font-weight:600;margin:10px 0 0">${esc(o.error)}</p>`:""}
  <details class="od-m"><summary>Más detalles</summary>${fila("Correo",esc(c.email||""))}${fila("Pagado",pt?dt(pt):(o.pagado?"Sí":"Transferencia"),pt?"Aprobado":"")}${fila("Aceptado",ap?hh(ap.t):"",ap&&pt?Math.max(0,Math.round((ap.t-pt)/6e4))+" min después del pago":"")}${fila("N.º de pedido","#"+o.numero)}${fila("ID Mercado Pago",o.pagoMp?esc(o.pagoMp.id):"")}
- ${(o.hist||[]).length?`<div class="od-hs">${(o.hist||[]).slice().reverse().map(h=>`<div class="od-f"><span>${hh(h.t)} · ${esc(h.who)}</span><div><b style="font-weight:500">${esc(h.text)}</b></div></div>`).join("")}</div>`:""}</details>
- <div class="od-a">${acciones(o)?`<div class="od-ac">${acciones(o)}</div>`:""}<div class="od-ft"><a class="od-wa" href="https://wa.me/${esc(String(c.telefono||"").replace(/\D/g,""))}" target="_blank" rel="noopener">${IC_WA}Contactar cliente</a><button class="od-x" id="mc" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>`;
+ ${o.calif&&o.calif.items?`<div class="od-f"><span>Opinión</span><div>${o.calif.items.map(x=>`<b style="font-weight:500">${"★".repeat(x.stars)} ${esc(String(x.name||"").split(" · ")[0])}</b>${x.comment?`<small>${esc(x.comment)}</small>`:""}`).join("")}</div></div>`:""}${(o.hist||[]).length?`<div class="od-hs">${(o.hist||[]).slice().reverse().map(h=>`<div class="od-f"><span>${hh(h.t)} · ${esc(h.who)}</span><div><b style="font-weight:500">${esc(h.text)}</b></div></div>`).join("")}</div>`:""}</details>
+ <div class="od-a">${o.metodo==="mp"&&!o.pagado&&S.rol==="admin"?`<div class="od-ac"><button class="btn o" data-rec="${o.numero}">Verificar pago</button></div>`:""}${acciones(o)?`<div class="od-ac">${acciones(o)}</div>`:""}<div class="od-ft"><a class="od-wa" href="https://wa.me/${esc(String(c.telefono||"").replace(/\D/g,""))}" target="_blank" rel="noopener">${IC_WA}Contactar cliente</a><button class="od-x" id="mc" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>`;
  $("#md").classList.add("on");$("#mc").onclick=()=>$("#md").classList.remove("on");$("#vp").onclick=()=>perfil(c.telefono,n);
  $$("#mb [data-a]").forEach(b=>b.addEventListener("click",()=>$("#md").classList.remove("on")))}
 async function perfil(tel,back){let inf;try{inf=await loadInf(true)}catch(e){toast("No se pudo cargar");return}
