@@ -71,7 +71,7 @@ async function nuevoNumero(store) {
 }
 const vista = o => ({ pagado: !!o.pagoMp, numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
   direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", calif: o.calif || null, lineas: (o.lineas || []).map(l => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })) });
-const completo = o => ({ ...vista(o), tk: o.tk, fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar, pagoMp: o.pagoMp ? { id: o.pagoMp.id, t: o.pagoMp.t } : null });
+const completo = o => ({ ...vista(o), tk: o.tk, fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar, avisado: !!o.avisado, pagoMp: o.pagoMp ? { id: o.pagoMp.id, t: o.pagoMp.t } : null });
 
 async function listar(store) {
   const idx = (await store.get("idx", { type: "json" })) || [];
@@ -171,6 +171,7 @@ export async function handle(req, store, env, deps = {}) {
     if (o.metodo === "mp" && !o.pagoMp) return J(409, { ok: false, error: "Este pedido espera el pago con tarjeta." });
     if (!["por_aprobar", "error_toteat"].includes(o.estado) && !(o.estado === "en_cocina" && (o.verificar || b.forzar)) && !(o.estado === "enviando" && Date.now() - (o.lock || 0) > 60000)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
     await enviarACocina(store, o, env, who, enviar);
+    if (o.estado === "en_cocina" && !o.avisado){ o.avisado = true; await store.setJSON("o/" + n, o); }   // la cajera ya avisó al aceptar
     return J(o.estado === "en_cocina" ? 200 : 502, { ok: o.estado === "en_cocina", pedido: completo(o) });
   }
   if (b.op === "entoteat") {   // la cajera confirma que el pedido YA está en Toteat (no se vuelve a enviar)
@@ -183,6 +184,11 @@ export async function handle(req, store, env, deps = {}) {
     if (o.pagoMp) return J(409, { ok: false, error: "Este pedido ya fue pagado con Mercado Pago. Se devuelve desde Mercado Pago." });
     if (!["por_aprobar", "error_toteat"].includes(o.estado)) return J(409, { ok: false, error: "Este pedido ya fue procesado.", estado: o.estado });
     o.estado = "rechazado"; log("Rechazó el pedido" + (clean(b.motivo, 80) ? ": " + clean(b.motivo, 80) : "")); await store.setJSON("o/" + n, o);
+    return J(200, { ok: true, pedido: completo(o) });
+  }
+  if (b.op === "avisar") {   // pedidos pagados en línea entran directo a preparación: la cajera avisa al cliente con un botón
+    if (!["en_cocina", "listo", "entregado"].includes(o.estado)) return J(409, { ok: false, error: "El pedido aún no está en preparación.", estado: o.estado });
+    o.avisado = true; log("Avisó al cliente"); await store.setJSON("o/" + n, o);
     return J(200, { ok: true, pedido: completo(o) });
   }
   if (b.op === "listo" || b.op === "entregado") {
