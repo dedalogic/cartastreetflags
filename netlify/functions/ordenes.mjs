@@ -151,6 +151,14 @@ export async function handle(req, store, env, deps = {}) {
     if (deps.logCarta) await deps.logCarta({ t: ahora(), who, text: b.on ? "Pausó los pedidos" : "Reanudó los pedidos" });
     return J(200, { ok: true, servicio: r.servicio });
   }
+  if (b.op === "mpdiag") {   // qué cuenta de Mercado Pago usa el servidor y qué medios de pago tiene disponibles (solo admin)
+    if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
+    try {
+      const me = (await mpFetch("/users/me", {}, env)).data || {}, pm = (await mpFetch("/v1/payment_methods", {}, env)).data;
+      const tipos = {}; (Array.isArray(pm) ? pm : []).filter(m => m.status === "active").forEach(m => { (tipos[m.payment_type_id] = tipos[m.payment_type_id] || []).push(m.name); });
+      return J(200, { ok: true, cuenta: { id: me.id || null, apodo: me.nickname || "", pais: me.site_id || "" }, activado: env.SF_MP_ENABLED === "true", tipos });
+    } catch (e) { return J(502, { ok: false, error: "No se pudo consultar Mercado Pago." }); }
+  }
   if (b.op === "recuperar") {   // rescate: consulta Mercado Pago y marca pagado un pedido cuyo aviso no llegó (solo admin)
     if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
     const nn = clean(b.n, 8); if (!/^\d{4,8}$/.test(nn)) return J(400, { ok: false, error: "Número de pedido inválido." });
