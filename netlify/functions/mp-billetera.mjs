@@ -36,9 +36,9 @@ export async function handle(req, store, env, deps = {}){
     external_reference: o.numero,
     notification_url: base + "/.netlify/functions/mp-webhook?topic=payment",
     back_urls: { success: base + "/carta?mp=success" + q, failure: base + "/carta?mp=failure" + q, pending: base + "/carta?mp=pending" + q },
-    auto_return: "approved", binary_mode: true,
+    auto_return: "approved", binary_mode: false,
     payer: { ...(email ? { email } : {}), name: o.cliente.nombre },
-    payment_methods: { installments: 1, excluded_payment_types: [{ id: "ticket" }, { id: "atm" }, { id: "bank_transfer" }] },
+    payment_methods: { installments: 1, excluded_payment_types: [{ id: "ticket" }, { id: "atm" }] },
     statement_descriptor: "STREET FLAGS"
   };
   const r = await mpFetch("/checkout/preferences", { method: "POST", body: pref }, env);
