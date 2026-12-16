@@ -238,6 +238,11 @@ body.has-sug{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .df input:not([type="radio"]):focus,.df textarea:focus{outline:none;border-color:var(--pink)}
 .sug{padding:16px 0 8px}
 .sug p{font-size:14px;color:var(--text);font-weight:600;margin-bottom:8px}
+.sgc{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;margin:2px 0 0;padding:12px;border:1px solid #e0d6c2;border-radius:16px;background:#fff;color:#232323}
+.sgc-img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.sgc-t b{display:block;font-size:14px;font-weight:700;line-height:1.25}
+.sgc-t small{display:block;margin-top:2px;font-size:12.5px;color:#6B6661}
+.sgc-b{height:36px;padding:0 14px;border-radius:12px;border:1.5px solid #FF56A7;background:#fff;color:#E6007E;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
 .sug-list{display:grid;gap:8px}
 .sug-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .sug-copy{min-width:0;flex:1;display:grid;gap:2px}
@@ -2851,17 +2856,37 @@ function panelSuggest(ls){
     if (!suggestions.length && sauces.length) suggestions.push({ id:sauces[0], badge:"" });
     if (suggestions.length === 1 && suggestions[0].id !== "drink-350" && sauces.length > 1) suggestions.push({ id:sauces[1], badge:"" });
   }
-  if (hasMain && IDX["drink-mini"] && isProductAvailable("drink-mini") && burgerQty() > miniQty()) return miniBlock();
-  if (hasMain && !hasDrink && isProductAvailable("drink-350")){
-    trackOnce("upsell:drinks:" + ls.map(l=>l.it.id).sort().join(","), "upsell_impression", {suggested_product_ids:["drink-350"]});
-    drinkOpen = null; return drinkBlock();
+  if (!hasMain) return "";
+  const ok = id => IDX[id] && isProductAvailable(id) && !inCart(id);
+  const sigC = ls.map(l => l.it.id).sort().join(",");
+  const card = (kind, id, title, sub, btn, attr) => {
+    trackOnce("suggest:" + kind + ":" + id + ":" + sigC, "suggest_shown", { kind, product_id:id });
+    return `<div class="sgc"><img class="sgc-img" src="${assetPath(id + ".jpg")}" alt="" loading="lazy" onerror="this.remove()"><div class="sgc-t"><b>${esc(title)}</b><small>${esc(sub)}</small></div><button type="button" class="sgc-b" ${attr}="${esc(id)}" data-sgk="${kind}">${btn}</button></div>`;
+  };
+  // 1) dos o más Picky sueltas: ofrecer el Combo Picky con el ahorro
+  const pk = ls.filter(l => /^picky-/.test(l.it.id)).flatMap(l => Array(l.qty).fill(l.price)).sort((x, y) => y - x);
+  if (pk.length >= 2 && ok("combo-picky") && !inCart("combo-familiar")){
+    const sv = pk[0] + pk[1] + (IDX["pop-corn-8"] ? IDX["pop-corn-8"].price : 0) + 2 * (IDX["drink-mini"] ? IDX["drink-mini"].price : 0) - IDX["combo-picky"].price;
+    if (sv > 0) return card("combo", "combo-picky", "Combo Picky", "Ahorras " + fmt(sv) + " · " + fmt(IDX["combo-picky"].price), "Ver", "data-sgopen");
   }
-  suggestions = suggestions.filter(x => x.id !== "drink-350").slice(0, 2);
-  if (suggestions.length){
-    const ids = suggestions.map(x => x.id);
-    trackOnce("upsell:" + ids.join(",") + ":" + ls.map(l=>l.it.id).sort().join(","), "upsell_impression", {suggested_product_ids:ids});
+  // 2) bebida
+  if (!hasDrink && miniQty() === 0 && IDX["drink-mini"] && isProductAvailable("drink-mini") && burgerQty() > 0){ trackOnce("suggest:drink:" + sigC, "suggest_shown", { kind:"drink", product_id:"drink-mini" }); return miniBlock(); }
+  if (!hasDrink && miniQty() === 0 && isProductAvailable("drink-350")){ trackOnce("suggest:drink:" + sigC, "suggest_shown", { kind:"drink", product_id:"drink-350" }); drinkOpen = null; return drinkBlock(); }
+  // 3) snack
+  const hasSnack = ls.some(l => ["sides", "papas", "combos"].includes(CATOF[l.it.id]) || /^combo-/.test(l.it.id));
+  if (!hasSnack){
+    if (ok("pop-corn-8")) return card("snack", "pop-corn-8", "Tu pedido necesita Pop Corn", fmt(IDX["pop-corn-8"].price), "Agregar", "data-sgopen");
+    if (ok("empanadas")) return card("snack", "empanadas", "Tu pedido necesita Empanadas", "Desde " + fmt(Math.min(...IDX["empanadas"].options.map(o => o.price))), "Agregar", "data-sgopen");
   }
-  return suggestions.length ? `<div class="sug"><p>Completa tu pedido</p><div class="sug-list">${suggestions.map(x => sugRow(x.id, x.badge)).join("")}</div></div>` : "";
+  // 4) salsa: si hay papas, "para tus papas"; si no, mensaje general
+  if (!hasSauce){
+    const sid = sauces[0];
+    if (sid){
+      const fries = ls.some(l => /^picky-/.test(l.it.id) || /^combo-/.test(l.it.id) || CATOF[l.it.id] === "papas" || /papas/i.test(l.it.desc || ""));
+      return card("sauce", sid, fries ? "Una salsa para tus papas" : "Todo queda mejor con salsa", IDX[sid].name + " · " + fmt(IDX[sid].price), "Agregar", "data-sug");
+    }
+  }
+  return "";
 }
 
 const sugBox = $("#suggest");
@@ -3052,8 +3077,10 @@ document.addEventListener("click", e => {
   if (t.dataset.dkg !== undefined){ drinkOpen = t.dataset.dkg || null; const el = t.closest(".sug.dk"); if (el){ el.outerHTML = drinkBlock(); const n = document.querySelector(".sug.dk"); if (n){ n.classList.add("fi"); const f = n.querySelector("button"); if (f) f.focus({preventScroll:true}); } } return; }
   if (t.dataset.sugm !== undefined){ add("drink-mini", true, 0, +t.dataset.sugm); return; }
   if (t.dataset.sugd !== undefined){ track("upsell_click", {product_id:"drink-350",product_name:"Bebida 350 ml",location:"checkout"}); add("drink-350", true, 0, +t.dataset.sugd); return; }
+  if (t.dataset.sgopen){ const so = IDX[t.dataset.sgopen]; track("suggest_click", { kind:t.dataset.sgk, product_id:t.dataset.sgopen }); if (so){ shFrom = t; return openSheet(so.id); } }
   if (t.dataset.sug){
     const si = IDX[t.dataset.sug];
+    track("suggest_click", { kind:t.dataset.sgk || "", product_id:t.dataset.sug });
     track("upsell_click", {product_id:t.dataset.sug,product_name:si ? si.name : t.dataset.sug,location:t.closest(".sug") ? "checkout" : "menu"});
     if (si && SHEET() && hasSheet(si, si.options ? S(si.id).o : 0)) return openSheet(si.id);
     return add(t.dataset.sug, true);
