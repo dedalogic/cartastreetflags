@@ -191,6 +191,13 @@ export async function handle(req, store, env, deps = {}) {
     o.estado = b.op; log(b.op === "listo" ? "Marcó listo" : "Marcó entregado"); await store.setJSON("o/" + n, o);
     return J(200, { ok: true, pedido: completo(o) });
   }
+  if (b.op === "retroceder") {
+    // Devolver un pedido a una columna anterior (solo entre Preparación, Listos y Entregados: lo de Toteat ya se envió).
+    const a = clean(b.a, 20), orden = { en_cocina: 1, listo: 2, entregado: 3 };
+    if (!orden[o.estado] || !orden[a] || orden[a] >= orden[o.estado]) return J(409, { ok: false, error: "No se puede devolver a esa columna.", estado: o.estado });
+    o.estado = a; log("Devolvió a " + (a === "en_cocina" ? "preparación" : "listos")); await store.setJSON("o/" + n, o);
+    return J(200, { ok: true, pedido: completo(o) });
+  }
   return J(400, { ok: false, error: "Operación desconocida." });
 }
 
