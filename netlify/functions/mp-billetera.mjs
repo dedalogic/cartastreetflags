@@ -21,7 +21,10 @@ export async function handle(req, store, env, deps = {}){
     const f = deps.search || (async () => (await mpFetch("/v1/payments/search?external_reference=" + o.numero + "&sort=date_created&criteria=desc", {}, env)).data);
     const d = await f(o.numero), list = (d && d.results) || [];
     for (const pay of list){ const r = await conciliarPagoData(store, { ...pay, external_reference: pay.external_reference || o.numero }, env, deps.enviar); if (r.outcome === "paid" || r.outcome === "already") return J(200, { ok: true, paid: true }); }
-    return J(200, { ok: true, paid: false });
+    const st = x => String(x.status || "");
+    const pay_state = list.some(x => ["in_process", "pending", "authorized", "in_mediation", "approved"].includes(st(x))) ? "review"
+      : list.length && list.every(x => ["rejected", "cancelled", "refunded", "charged_back"].includes(st(x))) ? "rejected" : "none";
+    return J(200, { ok: true, paid: false, pay_state });
   }
   if (req.method !== "POST") return J(405, { ok: false, error: "Método no permitido." });
   let b; try { b = await req.json(); } catch (_) { return J(400, { ok: false, error: "Datos inválidos." }); }
