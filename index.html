@@ -1779,6 +1779,14 @@ body.panel-open main,body.panel-open footer{margin-right:0!important}
 .tk-det summary::after{content:none!important;display:none!important}
 #checkout1,#checkout2{background:#FBF7F0}
 #checkout1 .df{margin:0 6px 12px;border-radius:20px}
+
+/* aviso del pedido en curso y botones Delivery/Retiro */
+.pdot.prep,.act-banner.prep i{background:#E8AE2F}.pdot.ready,.act-banner.ready i{background:#1FA45A}
+.act-banner{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px 10px;padding:12px 14px;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.08);color:#232323;font:500 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.act-banner i{width:9px;height:9px;border-radius:50%;background:#FF56A7;flex:none}
+.act-banner b{margin-left:auto;font-size:13px;font-weight:600}
+.act-banner[hidden]{display:none}
+.drawer .seg input:checked+span b::before{content:""!important}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -1870,6 +1878,7 @@ body.panel-open main,body.panel-open footer{margin-right:0!important}
   </div>
 
   <div class="checkout-step" id="checkout1">
+    <button class="act-banner" id="actBanner" type="button" hidden><i></i><span id="actTxt"></span><b>Ver</b></button>
     <div class="lines" id="lines"></div>
     <div class="df">
       <div class="seg" id="deliverySelector" role="radiogroup" aria-label="Tipo de pedido">
@@ -3791,9 +3800,12 @@ function renderTicket(d){
 }
 function tkChip(d){
   const fin = !d || d.estado === "entregado" || d.estado === "rechazado" || !tkGet();
-  const dot = $("#pdot"); if (dot) dot.hidden = fin;
+  const cl = !d ? "" : d.estado === "en_cocina" ? " prep" : d.estado === "listo" ? " ready" : "";
+  const dot = $("#pdot"); if (dot){ dot.hidden = fin; dot.className = "pdot" + cl; }
+  const bn = $("#actBanner"); if (bn){ bn.hidden = fin; bn.className = "act-banner" + cl; if (!fin) $("#actTxt").textContent = "Pedido #" + d.numero + " · " + (d.estado === "en_cocina" ? "Preparando" : d.estado === "listo" ? "Listo" : isPaid(d) ? "Pagado" : "En espera"); }
   const old = $("#tkChip"); if (old) old.hidden = true;
 }
+$("#actBanner").addEventListener("click", () => { const o = tkGet(); if (!o) return; try { toggle(false, false); } catch(_){} tkPoll(o, true); });
 let pfTab = "datos", pfEdit = "";
 const PF_ROWS = [["name", "Nombre"], ["phone", "Teléfono"], ["addr", "Dirección"]];
 const pfGet = () => { try { return JSON.parse(localStorage.getItem(PROFILE) || "{}") || {}; } catch(_){ return {}; } };
@@ -3894,13 +3906,21 @@ async function volverMp(o, ret){
     try { const r = await fetch("/api/mp-billetera?n=" + encodeURIComponent(o.n) + "&tk=" + encodeURIComponent(o.tk), { cache: "no-store" }); const j = await r.json(); paid = !!j.paid; } catch(_){}
     if (!paid && i < n - 1) await sleep(back ? 1500 : 2000);
   }
-  if (back && !paid){ MPS.opening = false; MPS.redirecting = false; const t = $("#psTiles"); if (t){ t.classList.remove("busy"); $("#psWallet").classList.remove("on"); } return; }   // no pagó: se queda en la pantalla de pago
+  if (back && !paid){ MPS.opening = false; MPS.redirecting = false; const t = $("#psTiles"); if (t){ t.classList.remove("busy"); $("#psWallet").classList.remove("on"); } return false; }   // no pagó: se queda en la pantalla de pago
   if (back) payShow("pvProc");
   const wt = Math.max(0, 2200 - (Date.now() - t0)); if (wt) await sleep(wt);
   orderDone();
   if (paid){ payShow("pvOk"); await sleep(2200); }
-  return tkPoll(o, true);
+  await tkPoll(o, true); return true;
 }
+let backBusy = false;
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || backBusy) return;
+  let sal = ""; try { sal = sessionStorage.getItem("sf_mp_out") || ""; } catch(_){}
+  const o = tkGet(); if (!o || sal !== o.n) return;
+  backBusy = true;
+  try { if (await volverMp(o, "back")){ try { sessionStorage.removeItem("sf_mp_out"); } catch(_){} } } finally { backBusy = false; }
+});
 { const o0 = tkGet(); if (o0 && !histGet().some(x => x.n === o0.n)) histAdd(o0); }
 (async () => {
   const q = new URLSearchParams(location.search), ret = q.get("mp");
