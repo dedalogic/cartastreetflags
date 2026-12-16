@@ -215,7 +215,7 @@ function card(o,i){const c=o.cliente||{},items=(o.lineas||[]).map(l=>(l.qty>1?l.
  if(i===0){b=o.estado==="enviando"?'<div class="acts"><button class="btn s o" disabled>Enviando…</button></div>':
    `<div class="acts"><button class="btn s" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn s o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}</div>`+(o.estado==="error_toteat"?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")}
  else if(i===1)b=(o.verificar?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")+`<div class="acts"><button class="btn s" style="background:#14A05A;box-shadow:none" data-a="listo" data-n="${o.numero}">Listo</button></div>`;
- else if(i===2)b=`<div class="acts"><button class="btn s k" data-a="entregado" data-n="${o.numero}">Entregar</button></div>`;
+ else if(i===2)b=`<div class="acts"><button class="btn s k" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button></div>`;
  return `<div class="oc" draggable="${i<3}" data-n="${o.numero}" data-i="${i}"><div class="h"><span>#${o.numero}</span><span>${tags}</span></div><div class="it">${esc(items)}</div><div class="m"><span>${esc(c.nombre||"")} · ${hh(o.t)}</span><b>${fmt(o.total)}</b></div>${b}</div>`}
 function drawBoard(){if(cur()!=="pedidos")return;const v=$("#v");const keep=v.querySelector(".board")?[...v.querySelectorAll(".cards")].map(x=>x.scrollTop):[];
  v.innerHTML='<div class="bwrap"><div class="svc" id="svc"></div><div class="board">'+COLS.map((k,i)=>{const L=S.ped.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">Vacío</div>'}</div></div>`}).join("")+'</div></div>';drawSvc();
@@ -224,7 +224,11 @@ async function mover(n,op,extra){const o=S.ped.find(x=>x.numero===n);if(!o)retur
  if(op==="rechazar"&&!confirm("¿Rechazar el pedido #"+n+"?"))return;
  try{const j=await ord({op,n,...extra});if(j.pedido){const k=S.ped.findIndex(x=>x.numero===n);if(k>=0)S.ped[k]=j.pedido}}catch(e){toast(e.message);if(e.j&&e.j.pedido){const k=S.ped.findIndex(x=>x.numero===n);if(k>=0)S.ped[k]=e.j.pedido}}
  await loadPed().catch(()=>{});drawBoard()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
+const waNum=t=>{t=String(t||"").replace(/\D/g,"");return t.length===9&&t[0]==="9"?"56"+t:t};
+function avisoEntrega(o){const c=o.cliente||{},tel=waNum(c.telefono);if(!tel||!o.tk)return;const nom=String(c.nombre||"").trim().split(/\s+/)[0],link="https://streetflags.cl/carta?cal=1&n="+encodeURIComponent(o.numero)+"&tk="+encodeURIComponent(o.tk);
+ const m=(nom?"Hola "+nom+", ":"Hola, ")+(o.tipo==="delivery"?"tu pedido #"+o.numero+" de Street Flags va en camino.":"gracias por retirar tu pedido #"+o.numero+" de Street Flags.")+" Cuéntanos cómo estuvo: "+link;
+ window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(m),"_blank","noopener")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;if(b.dataset.a==="entregado"){const oo=S.ped.find(x=>x.numero===b.dataset.n);if(oo)avisoEntrega(oo)}mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
  const c=e.target.closest(".oc");if(c&&!e.target.closest("button"))detalle(c.dataset.n)});
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".oc");if(c){drag=c.dataset.n;c.classList.add("drag")}});
 document.addEventListener("dragover",e=>{const c=e.target.closest&&e.target.closest(".col");if(c&&drag){e.preventDefault();$$(".col").forEach(x=>x.classList.toggle("over",x===c))}});
@@ -237,7 +241,7 @@ const dt=t=>new Date(t).toLocaleString("es-CL",{day:"numeric",month:"short",hour
 function acciones(o){const i=COLS.findIndex(k=>k[2](o));
  if(i===0)return o.estado==="enviando"?"":`<button class="btn" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}`;
  if(i===1)return `<button class="btn" style="background:#14A05A;box-shadow:none" data-a="listo" data-n="${o.numero}">Listo</button>`;
- if(i===2)return `<button class="btn k" data-a="entregado" data-n="${o.numero}">Entregar</button>`;return ""}
+ if(i===2)return `<button class="btn k" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button>`;return ""}
 function detalle(n){const o=S.ped.find(x=>x.numero===n);if(!o)return;const c=o.cliente||{};
  const del=o.tipo==="delivery",ap=(o.hist||[]).find(h=>/aprob|cocina/i.test(h.text)),pt=o.pagoMp&&o.pagoMp.t;
  const li=l=>{const m=(S.mi&&S.mi[l.id])||{},pr=String(l.name||"").split(" · "),sub=pr.slice(1).join(" · ")||(l.pick?"Elección: "+l.pick:"");

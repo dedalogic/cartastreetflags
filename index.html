@@ -3961,11 +3961,12 @@ document.addEventListener("visibilitychange", async () => {
 });
 { const o0 = tkGet(); if (o0 && !histGet().some(x => x.n === o0.n)) histAdd(o0); }
 (async () => {
-  const q = new URLSearchParams(location.search), ret = q.get("mp");
-  if (ret && q.get("n") && q.get("tk")) tkSet({ n: q.get("n"), tk: q.get("tk"), t: Date.now() });
+  const q = new URLSearchParams(location.search), ret = q.get("mp"), cal = q.get("cal");
+  if ((ret || cal) && q.get("n") && q.get("tk")) tkSet({ n: q.get("n"), tk: q.get("tk"), t: Date.now() });
   const o = tkGet();
-  if (ret){ try { history.replaceState(null, "", location.pathname); } catch(_){} }
+  if (ret || cal){ try { history.replaceState(null, "", location.pathname); } catch(_){} }
   if (!o) return;
+  if (cal && !ret) return tkPoll(o, true);   // enlace del aviso de entrega: abre el pedido para calificarlo
   let sal = ""; try { sal = sessionStorage.getItem("sf_mp_out") || ""; } catch(_){}
   if (ret && ret !== "failure"){ try { sessionStorage.removeItem("sf_mp_out"); } catch(_){} return volverMp(o, ret); }
   if (!ret && sal === o.n){ try { sessionStorage.removeItem("sf_mp_out"); } catch(_){} return volverMp(o, "back"); }   // recargó al volver con "atrás"

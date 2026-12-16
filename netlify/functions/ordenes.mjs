@@ -71,7 +71,7 @@ async function nuevoNumero(store) {
 }
 const vista = o => ({ pagado: !!o.pagoMp, numero: o.numero, estado: o.estado, tipo: o.tipo, total: o.total, t: o.t, metodo: o.metodo, fee: o.fee || 0,
   direccion: o.tipo === "delivery" && o.cliente ? o.cliente.direccion : "", calif: o.calif || null, lineas: (o.lineas || []).map(l => ({ name: l.name, qty: l.qty, price: l.price })) });
-const completo = o => ({ ...vista(o), fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar, pagoMp: o.pagoMp ? { id: o.pagoMp.id, t: o.pagoMp.t } : null });
+const completo = o => ({ ...vista(o), tk: o.tk, fee: o.fee, metodo: o.metodo, cliente: o.cliente, lineas: o.lineas, hist: o.hist, error: o.error || "", toteat: o.toteat || null, verificar: !!o.verificar, pagoMp: o.pagoMp ? { id: o.pagoMp.id, t: o.pagoMp.t } : null });
 
 async function listar(store) {
   const idx = (await store.get("idx", { type: "json" })) || [];
