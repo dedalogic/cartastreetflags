@@ -1790,6 +1790,7 @@ body.panel-open main,body.panel-open footer{margin-right:0!important}
 
 /* calificación del pedido */
 html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20px;background:#fff!important;box-shadow:0 2px 10px rgba(60,40,10,.07)!important;margin:12px 0 16px}
+.rr img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}
 .rt{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .rate h4{margin:0 0 2px;font:500 17px Inter,system-ui,sans-serif;color:#232323}
 .rt{display:grid;gap:6px}.rr{display:flex;align-items:center;gap:8px}.rr b{flex:1;min-width:0;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#232323}
@@ -3801,7 +3802,8 @@ function rateHtml(d, st){
   const done = d.calif && d.calif.items ? d.calif.items : null;
   if (done) return `<div class="rate"><h4>Gracias por tu opinión</h4></div>`;
   const rows = d.lineas.map((l, i) => { const v = RATE.stars[i] || 0, nm = String(l.name || "").split(" · ")[0];
-    return `<div class="rt"><div class="rr"><b>${esc(nm)}</b><div class="stars" role="group" aria-label="Calificación de ${esc(nm)}">${[1,2,3,4,5].map(n => `<button type="button" class="star${n <= v ? " on" : ""}" data-star="${n}" data-i="${i}" aria-label="${n} de 5">★</button>`).join("")}</div></div>${v ? `<input class="rcm" data-ci="${i}" maxlength="300" placeholder="Comentario (opcional)" value="${esc(RATE.comments[i] || "")}">` : ""}</div>`; }).join("");
+    const im = (l.id ? thumbOf(String(l.id).split("|")[0]) : "") || (/^coca/i.test(nm) ? assetPath("coca.jpg") : /^sprite/i.test(nm) ? assetPath("sprite.jpg") : /^fanta/i.test(nm) ? assetPath("fanta.jpg") : "");
+    return `<div class="rt"><div class="rr">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ""}<b>${esc(nm)}</b><div class="stars" role="group" aria-label="Calificación de ${esc(nm)}">${[1,2,3,4,5].map(n => `<button type="button" class="star${n <= v ? " on" : ""}" data-star="${n}" data-i="${i}" aria-label="${n} de 5">★</button>`).join("")}</div></div>${v ? `<input class="rcm" data-ci="${i}" maxlength="300" placeholder="Comentario (opcional)" value="${esc(RATE.comments[i] || "")}">` : ""}</div>`; }).join("");
   const any = Object.values(RATE.stars).some(v => v > 0);
   return `<div class="rate"><h4>¿Cómo estuvo tu pedido?</h4>${rows}<button type="button" class="rsend" id="rateSend"${any && !RATE.busy ? "" : " disabled"}>Enviar opinión</button><p class="rerr" id="rateErr" role="alert"></p></div>`;
 }
