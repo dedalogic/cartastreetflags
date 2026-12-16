@@ -2445,7 +2445,7 @@ let ESTADO = { prices: {}, descs: {}, t: 0 };
 const okNum = v => typeof v === "number" && isFinite(v) && v >= 0;
 /* Descuento general (se enciende desde /admin). Solo categorías de comida: no toca bebidas, salsas ni agregados. Redondea a la decena. */
 const PROMO_CATS = new Set(["combos","hamburguesas","chicken","papas","sides","ensaladas"]);
-const normPromo = p => { p = p || {}; const n = Math.round(Number(p.pct)); return { on: p.on === true, pct: (n >= 1 && n <= 50) ? n : 20, label: (typeof p.label === "string" && p.label.trim()) ? p.label.trim().slice(0, 30) : "Black Friday", agr: p.agr !== false, beb: p.beb === true }; };
+const normPromo = p => { p = p || {}; const n = Math.round(Number(p.pct)); return { on: p.on === true, pct: (n >= 1 && n <= 50) ? n : 20, label: (typeof p.label === "string" && p.label.trim()) ? p.label.trim().slice(0, 30) : "Descuento", agr: p.agr === true, beb: p.beb === true }; };
 let PROMO = normPromo(null);
 const promoCat = cat => PROMO_CATS.has(cat) || (PROMO.agr && (cat === "extras" || cat === "salsas")) || (PROMO.beb && cat === "bebidas");
 const promoPrice = (cat, v) => (PROMO.on && promoCat(cat) && okNum(v)) ? Math.round(v * (100 - PROMO.pct) / 1000) * 10 : v;

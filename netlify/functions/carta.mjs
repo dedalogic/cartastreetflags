@@ -12,7 +12,7 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const money = n => "$" + Number(n).toLocaleString("es-CL");
 
-const PROMO0 = { on: false, pct: 20, label: "Black Friday", agr: true, beb: false };
+const PROMO0 = { on: false, pct: 20, label: "Descuento", agr: false, beb: false };
 const vacio = () => ({ off: [], offL: [], offD: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
 const publico = s => ({ disabledProducts: s.off, disabledLocal: s.offL || [], disabledDelivery: s.offD || [], disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), t: s.t });
 
@@ -44,7 +44,7 @@ export async function handle(req, store, env) {
     const pct = Number(b.pct);
     if (typeof b.on !== "boolean" || !Number.isInteger(pct) || pct < 1 || pct > 50) return J(400, { ok: false, error: "Descuento inválido (de 1 a 50 %)." });
     const label = clean(b.label, 30) || PROMO0.label, prev = s.promo || PROMO0;
-    s.promo = { on: b.on, pct, label, agr: b.agr !== false, beb: b.beb === true };
+    s.promo = { on: b.on, pct, label, agr: b.agr === true, beb: b.beb === true };
     const inc = (s.promo.agr ? "" : ", sin agregados ni salsas") + (s.promo.beb ? ", con bebidas" : "");
     const text = b.on ? "Activó " + label + ": " + pct + "% de descuento" + inc : (prev.on ? "Apagó " + label + " (" + pct + "%)" : "Guardó " + label + " " + pct + "% (apagado)");
     s.t = Date.now();

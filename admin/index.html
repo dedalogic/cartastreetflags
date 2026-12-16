@@ -267,7 +267,7 @@ function pinfo(id,k){const C=S.carta||{},P=C.prices||{},m=S.mi[id];
  if(k===null&&mergedP(id)){const a=pinfo(id,0);const ed=m.options.some((_,x)=>pinfo(id,x).ed);return {cur:a.cur,orig:a.orig,ed}}
  const key=k===null?id:id+"|"+k,orig=k===null?m.price:m.options[k].price;return {key,orig,cur:okN(P[key])?P[key]:orig,ed:okN(P[key])&&P[key]!==orig}}
 const descOf=id=>{const d=(S.carta&&S.carta.descs||{})[id];return typeof d==="string"&&d?d:S.mi[id].desc};
-function promoCard(){const p=(S.carta&&S.carta.promo)||{on:false,pct:20,label:"Black Friday",agr:true,beb:false};
+function promoCard(){const p=(S.carta&&S.carta.promo)||{on:false,pct:20,label:"Descuento",agr:false,beb:false};
  return `<div class="card pm"><div class="pm1"><div><b>Descuento general</b><small>${p.on?esc(p.label)+" · "+p.pct+"% activo":"Apagado"}</small></div><button class="sw ${p.on?"on":""}" data-psw="1" aria-label="Descuento general"></button></div>
  <div class="pm2"><label>Nombre<input id="pml" maxlength="30" value="${esc(p.label)}"></label><label>%<input id="pmp" type="number" min="1" max="50" value="${p.pct}"></label><label class="ck"><input type="checkbox" id="pma" ${p.agr?"checked":""}>Incluir agregados y salsas</label><label class="ck"><input type="checkbox" id="pmb" ${p.beb?"checked":""}>Incluir bebidas</label></div></div>`}
 async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",extra=cv==="local"?C.disabledLocal:C.disabledDelivery,off=new Set([...(C.disabledProducts||[]),...(extra||[])]),oo=C.disabledOptions||{};const cat=S.menu.find(c=>c.id===S.cat)||S.menu[0];S.dopen=S.dopen||{};
@@ -292,9 +292,9 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  const dsave=async(id,text)=>{try{const j=await api("/api/carta",{op:"desc",id,text,from:descOf(id),label:S.mi[id].name});S.carta=j.state;toast(text===null?"Descripción restaurada":"Descripción guardada")}catch(e){toast(e.message)}vCarta()};
  $$("textarea[data-dt]").forEach(t=>t.onchange=()=>{const id=t.dataset.dt,v=t.value.replace(/\s+/g," ").trim();if(!v||v===descOf(id)){vCarta();return}dsave(id,v===S.mi[id].desc?null:v)});
  $$("[data-drs]").forEach(b=>b.onclick=()=>dsave(b.dataset.drs,null));
- const pm=async patch=>{const p=Object.assign({on:false,pct:20,label:"Black Friday",agr:true,beb:false},C.promo||{},patch);try{const j=await api("/api/carta",{op:"promo",on:p.on,pct:p.pct,label:p.label,agr:p.agr,beb:p.beb});S.carta=j.state;toast(p.on?"Descuento activo: "+p.pct+"%":"Descuento guardado")}catch(e){toast(e.message)}vCarta()};
+ const pm=async patch=>{const p=Object.assign({on:false,pct:20,label:"Descuento",agr:false,beb:false},C.promo||{},patch);try{const j=await api("/api/carta",{op:"promo",on:p.on,pct:p.pct,label:p.label,agr:p.agr,beb:p.beb});S.carta=j.state;toast(p.on?"Descuento activo: "+p.pct+"%":"Descuento guardado")}catch(e){toast(e.message)}vCarta()};
  const ps=$("[data-psw]");if(ps)ps.onclick=()=>pm({on:!((C.promo||{}).on)});
- const pl=$("#pml");if(pl)pl.onchange=()=>pm({label:pl.value.trim()||"Black Friday"});
+ const pl=$("#pml");if(pl)pl.onchange=()=>pm({label:pl.value.trim()||"Descuento"});
  const pp=$("#pmp");if(pp)pp.onchange=()=>{const n=Math.round(Number(pp.value));if(n>=1&&n<=50)pm({pct:n});else{toast("De 1 a 50 %");vCarta()}};
  const pa=$("#pma");if(pa)pa.onchange=()=>pm({agr:pa.checked});const pb=$("#pmb");if(pb)pb.onchange=()=>pm({beb:pb.checked});
  const ids=Object.keys(S.pend||{});
