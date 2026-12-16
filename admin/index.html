@@ -225,17 +225,25 @@ async function mover(n,op,extra){const o=S.ped.find(x=>x.numero===n);if(!o)retur
  try{const j=await ord({op,n,...extra});if(j.pedido){const k=S.ped.findIndex(x=>x.numero===n);if(k>=0)S.ped[k]=j.pedido}}catch(e){toast(e.message);if(e.j&&e.j.pedido){const k=S.ped.findIndex(x=>x.numero===n);if(k>=0)S.ped[k]=e.j.pedido}}
  await loadPed().catch(()=>{});drawBoard()}
 const waNum=t=>{t=String(t||"").replace(/\D/g,"");return t.length===9&&t[0]==="9"?"56"+t:t};
-function avisoEntrega(o){const c=o.cliente||{},tel=waNum(c.telefono);if(!tel||!o.tk)return;const nom=String(c.nombre||"").trim().split(/\s+/)[0],link="https://streetflags.cl/carta?cal=1&n="+encodeURIComponent(o.numero)+"&tk="+encodeURIComponent(o.tk);
- const m=(nom?"Hola "+nom+", ":"Hola, ")+(o.tipo==="delivery"?"tu pedido #"+o.numero+" de Street Flags va en camino.":"gracias por retirar tu pedido #"+o.numero+" de Street Flags.")+" Cuéntanos cómo estuvo: "+link;
- window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(m),"_blank","noopener")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;if(b.dataset.a==="entregado"){const oo=S.ped.find(x=>x.numero===b.dataset.n);if(oo)avisoEntrega(oo)}mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
+const WA_MOBILE=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+function waOpen(phone,text){const p=waNum(phone);if(!p)return;
+ if(WA_MOBILE){try{window.open("https://wa.me/"+p+(text?"?text="+encodeURIComponent(text):""),"sf_wa")}catch(e){}return}
+ /* escritorio: abre la app de WhatsApp instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
+ try{const l=document.createElement("a");l.href="whatsapp://send?phone="+p+(text?"&text="+encodeURIComponent(text):"");l.style.display="none";document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){}}
+const rateLink=o=>"https://streetflags.cl/carta?cal=1&n="+encodeURIComponent(o.numero)+"&tk="+encodeURIComponent(o.tk||"");
+function avisoMsg(o,op){const c=o.cliente||{},n=String(c.nombre||"").trim().split(/\s+/)[0];
+ if(op==="aprobar")return(n?"Hola "+n+", ":"Hola, ")+"recibimos tu pedido #"+o.numero+" y lo estamos preparando.";
+ if(op==="entregado"){const t=o.tipo==="delivery"?"tu pedido #"+o.numero+" va en camino.":"gracias por retirar tu pedido #"+o.numero+".";   /* segundo mensaje del mismo chat: sin saludo */
+  return(n?n+", "+t:t.charAt(0).toUpperCase()+t.slice(1))+" Cuéntanos cómo estuvo: "+rateLink(o)}return""}
+function avisar(o,op){if(!o||!(o.cliente||{}).telefono)return;if(op==="entregado"&&!o.tk)return;if(op!=="aprobar"&&op!=="entregado")return;waOpen(o.cliente.telefono,avisoMsg(o,op))}
+document.addEventListener("click",e=>{const w=e.target.closest("[data-wa]");if(w){waOpen(w.dataset.wa,"");return}const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;{const oo=S.ped.find(x=>x.numero===b.dataset.n);if(oo)avisar(oo,b.dataset.a)}mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
  const c=e.target.closest(".oc");if(c&&!e.target.closest("button"))detalle(c.dataset.n)});
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".oc");if(c){drag=c.dataset.n;c.classList.add("drag")}});
 document.addEventListener("dragover",e=>{const c=e.target.closest&&e.target.closest(".col");if(c&&drag){e.preventDefault();$$(".col").forEach(x=>x.classList.toggle("over",x===c))}});
 document.addEventListener("dragend",()=>{drag=null;drawBoard()});
 document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest(".col");if(!c||!drag)return;e.preventDefault();const n=drag,to=+c.dataset.i,o=S.ped.find(x=>x.numero===n);drag=null;if(!o)return;
  const from=COLS.findIndex(k=>k[2](o));if(from===to){drawBoard();return}
- const op=to===1&&from===0?"aprobar":to===2&&from===1?"listo":to===3&&from>=1?"entregado":"";if(!op){toast("No se puede mover ahí");drawBoard();return}mover(n,op)});
+ const op=to===1&&from===0?"aprobar":to===2&&from===1?"listo":to===3&&from>=1?"entregado":"";if(!op){toast("No se puede mover ahí");drawBoard();return}avisar(o,op);mover(n,op)});
 const IC_WA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7a4 4 0 01-1.8-1.8l.7-.8-1-1.8z"/></svg>';
 const dt=t=>new Date(t).toLocaleString("es-CL",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(",","");
 function acciones(o){const i=COLS.findIndex(k=>k[2](o));
@@ -267,7 +275,7 @@ async function perfil(tel,back){let inf;try{inf=await loadInf(true)}catch(e){toa
  $("#mb").innerHTML=`<div class="od"><button class="od-bk" id="bk">Volver al pedido</button><div class="pf-h"><span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(phone(tel))}</small></div><span class="seg" style="--c:${sc}">${C.seg}</span></div>
  <div class="pf4"><div><b>${C.n}</b><small>Pedidos</small></div><div><b>$${k(C.tot)}</b><small>Gastado</small></div><div><b>$${k(tk)}</b><small>Ticket</small></div><div><b>${C.last?(dias<1?"Hoy":"hace "+dias+" d"):"—"}</b><small>Último</small></div></div>
  <div class="pf-tb"><button class="on" data-t="r">Resumen</button><button data-t="p">Pedidos <i>${P.length}</i></button></div><div id="pb">${body("r")}</div>
- <div class="od-a"><div class="od-ft"><a class="od-wa" href="https://wa.me/${esc(String(tel||"").replace(/\D/g,""))}" target="_blank" rel="noopener">${IC_WA}WhatsApp</a><button class="od-x" id="mc" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>`;
+ <div class="od-a"><div class="od-ft"><button class="od-wa" type="button" data-wa="${esc(String(tel||""))}">${IC_WA}WhatsApp</button><button class="od-x" id="mc" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>`;
  $("#mc").onclick=()=>$("#md").classList.remove("on");$("#bk").onclick=()=>detalle(back);
  $$("#mb .pf-tb button").forEach(b=>b.onclick=()=>{$$("#mb .pf-tb button").forEach(x=>x.classList.toggle("on",x===b));$("#pb").innerHTML=body(b.dataset.t)})}
 $("#md").onclick=e=>{if(e.target.id==="md")$("#md").classList.remove("on")};

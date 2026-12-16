@@ -3797,7 +3797,7 @@ function stageText(d){
 const ETA = { retiro: 25, delivery: 40 };
 const RATE = { n: null, stars: {}, comments: {}, busy: false };
 function rateHtml(d, st){
-  if (!d || st < 2 || !d.lineas || !d.lineas.length) return "";
+  if (!d || st < 3 || !d.lineas || !d.lineas.length) return "";
   if (RATE.n !== d.numero){ RATE.n = d.numero; RATE.stars = {}; RATE.comments = {}; RATE.busy = false; }
   const done = d.calif && d.calif.items ? d.calif.items : null;
   if (done) return `<div class="rate"><h4>Gracias por tu opinión</h4></div>`;
