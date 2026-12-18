@@ -38,7 +38,7 @@ export async function handle(req, store, env, deps = {}){
     items: [{ id: o.numero, title: "Pedido Street Flags " + o.numero, quantity: 1, currency_id: "CLP", unit_price: Number(amountString(o.total)) }],
     external_reference: o.numero,
     notification_url: base + "/.netlify/functions/mp-webhook?topic=payment",
-    back_urls: { success: base + "/carta?mp=success" + q, failure: base + "/carta?mp=failure" + q, pending: base + "/carta?mp=pending" + q },
+    back_urls: { success: base + "/delivery?mp=success" + q, failure: base + "/delivery?mp=failure" + q, pending: base + "/delivery?mp=pending" + q },
     auto_return: "approved", binary_mode: false,
     payer: { ...(email ? { email } : {}), name: o.cliente.nombre },
     payment_methods: { installments: 1, excluded_payment_types: [{ id: "ticket" }, { id: "atm" }] },
