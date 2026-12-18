@@ -233,7 +233,7 @@ async function mover(n,op,extra){const o=S.ped.find(x=>x.numero===n);if(!o)retur
  await loadPed().catch(()=>{});drawBoard()}
 const waNum=t=>{t=String(t||"").replace(/\D/g,"");return t.length===9&&t[0]==="9"?"56"+t:t};
 const WA_MOBILE=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
-const DELIVERY_TEL="";   /* número del repartidor; si queda vacío, WhatsApp pide elegir el contacto */
+const DELIVERY_TEL="56993524289";   /* WhatsApp del repartidor; si queda vacío, WhatsApp pide elegir el contacto */
 function waOpen(phone,text,libre){const p=waNum(phone);if(!p&&!libre)return;
  if(WA_MOBILE){try{window.open("https://wa.me/"+p+(text?"?text="+encodeURIComponent(text):""),"sf_wa")}catch(e){}return}
  /* escritorio: abre la app de WhatsApp instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
