@@ -277,6 +277,14 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-go{height:56px;margin-top:0;font-size:16px}
 .cx-x textarea{background:#FFF6D6;border:0;color:var(--ink);font-weight:400;border-radius:16px;padding:14px 16px;line-height:1.5}
 .cx-pop{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.cx-pp{margin-top:12px}
+/* ---- Descuento compacto, en horizontal ---- */
+.cx-pop{width:400px;padding:18px 18px 16px;border-radius:28px;display:grid;gap:14px}
+.cx-r1{display:flex;align-items:center;gap:16px;padding:4px 6px 0}
+.cx-pv{margin:0;gap:2px;min-width:92px;justify-content:flex-start}.cx-pv b{font-size:40px;letter-spacing:-.04em}.cx-pv i{font-size:18px}
+.cx-rg{flex:1;margin:0;min-width:0}
+.cx-pp{margin:0;justify-content:stretch}.cx-pp button{flex:1;height:44px;padding:0 10px}
+.cx-ft{display:flex;gap:10px}.cx-ft .cx-off{flex:0 0 104px;height:48px;margin:0;border-radius:99px;background:#F2EFEA;color:#5d5851;font-weight:700;width:auto}.cx-ft .cx-go{flex:1;height:48px;margin:0;width:auto;font-size:15px}
+@media(max-width:700px){.cx-pop{width:auto}}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -501,12 +509,10 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  const fresh=S.cxk!==cv+"|"+cat.id;S.cxk=cv+"|"+cat.id;
  $("#v").innerHTML=`<div class="pg cx"><div class="cx-bar"><div class="cx-seg">${[["local","Local"],["delivery","Delivery"]].map(x=>`<button class="${cv===x[0]?"on":""}" data-cv="${x[0]}">${x[1]}</button>`).join("")}</div><label class="cx-q">${SRC}<input id="cq" placeholder="Buscar producto" autocomplete="off" value="${esc(S.q||"")}"></label>
   <div class="cx-dw"><button class="cx-d" id="dbtn" type="button"><span>Descuentos</span>${pr0.on?`<i>${pr0.pct}%</i>`:""}</button>
-  <div class="cx-pop" id="cpop" hidden><span class="cx-pl">Descuento</span>
-   <div class="cx-pv"><b id="cpv">${pr0.pct}</b><i>%</i></div>
-   <input class="cx-rg" id="cpp" type="range" min="1" max="50" step="1" value="${pr0.pct}" style="--v:${Math.round((pr0.pct-1)/49*100)}%" aria-label="Porcentaje">
-   <span class="cx-pl">Incluir</span>
+  <div class="cx-pop" id="cpop" hidden>
+   <div class="cx-r1"><div class="cx-pv"><b id="cpv">${pr0.pct}</b><i>%</i></div><input class="cx-rg" id="cpp" type="range" min="1" max="50" step="1" value="${pr0.pct}" style="--v:${Math.round((pr0.pct-1)/49*100)}%" aria-label="Porcentaje"></div>
    <div class="cx-pp"><button type="button" class="${pr0.agr?"on":""}" id="cpa">Agregados y salsas</button><button type="button" class="${pr0.beb?"on":""}" id="cpb">Bebidas</button></div>
-   <button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button>${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar descuento</button>':'<button class="cx-off" id="cpx" type="button">Cancelar</button>'}</div></div></div>
+   <div class="cx-ft">${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar</button>':'<button class="cx-off" id="cpx" type="button">Cancelar</button>'}<button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button></div></div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
   <div class="cx-card${fresh?" fresh":""}"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
   <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
