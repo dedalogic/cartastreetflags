@@ -434,7 +434,6 @@ function drawSvc(){const e=$("#svc");if(!e)return;const v=S.svc;if(!v){e.innerHT
  if(v.pausado){const r=v.pausaResta-(Date.now()-(S.svcT||Date.now()));if(r<=0){loadSvc().then(drawSvc);return}dot="#F08A24";t=`<b>Pedidos en pausa</b><span>Vuelve solo en ${mmss(r)}</span>`;btn='<button class="btn s" data-svc="0">Reanudar</button>'}
  else if(v.abierto){dot="#14A05A";t=`<b>Recibiendo pedidos</b><span>Cierra a las ${v.cierra} · pausa disponible ${Math.floor(v.pausaResta/6e4)} min</span>`;btn=v.pausaAgotada?'<button class="btn s o" disabled>Pausa agotada hoy</button>':'<button class="btn s o" data-svc="1">Pausar</button>'}
  else{t=`<b>Pedidos cerrados</b><span>${v.hoyAbre?"Abren hoy":"Abren mañana"} a las ${v.abre}</span>`}
- if(S.rol==="admin"&&S.snow!==undefined)btn+=`<button class="btn s o" data-snow="1">${S.snow?"Nieve: sí":"Nieve: no"}</button>`;
  e.innerHTML=`<i style="background:${dot}"></i><div>${t}</div>${btn}`}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-svc]");if(!b)return;b.disabled=true;
  try{const j=await ord({op:"pausa",on:b.dataset.svc==="1"});S.svc=j.servicio;S.svcT=Date.now();toast(b.dataset.svc==="1"?"Pedidos en pausa":"Pedidos reanudados")}catch(er){toast(er.message);await loadSvc()}drawSvc()});
