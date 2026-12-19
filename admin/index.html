@@ -569,9 +569,9 @@ async function drawInicio(){if(cur()!=="inicio")return;await loadCarta();
  const hoy=new Date();hoy.setHours(0,0,0,0);const venta=inf.filter(o=>o.pagado&&o.t>=hoy.getTime()).reduce((a,o)=>a+o.total,0);
  const sin=inf.filter(o=>o.estado==="esperando_pago"&&Date.now()-o.t>10*60000&&Date.now()-o.t<7*864e5).length;
  const off=new Set([...(S.carta&&S.carta.disabledProducts||[]),...(S.carta&&S.carta.disabledLocal||[]),...(S.carta&&S.carta.disabledDelivery||[])]).size,n=nuevos().length;
- const T=[["pedidos","Pedidos",n?n+(n===1?" pedido por aceptar":" pedidos por aceptar"):"Sin pedidos por aceptar","inicio-pedidos"],
-  ["carta","Carta",off?off+(off===1?" agotado":" agotados"):"Todo disponible","inicio-carta",1],["resumen","Resumen",S.rol==="admin"?"Ventas de hoy: "+fmt(venta):"","inicio-resumen",1],
-  ["pago","Pago online",S.carta&&S.carta.pagoOff?"Apagado":"Encendido","inicio-pago",1],["sin","Compras sin terminar",sin?sin+" sin pagar en 7 días":"Sin pendientes","inicio-compras",1],["clientes","Clientes","Segmentos y reportes","inicio-clientes",1]];
+ const T=[["pedidos","Pedidos",n?n+(n===1?" pedido por aceptar":" pedidos por aceptar"):"Sin pedidos por aceptar","combo-picky"],
+  ["carta","Carta",off?off+(off===1?" agotado":" agotados"):"Todo disponible","crunchy-one",1],["resumen","Resumen",S.rol==="admin"?"Ventas de hoy: "+fmt(venta):"","big-mick",1],
+  ["pago","Pago online",S.carta&&S.carta.pagoOff?"Apagado":"Encendido","coca",1],["sin","Compras sin terminar",sin?sin+" sin pagar en 7 días":"Sin pendientes","street-box",1],["clientes","Clientes","Segmentos y reportes","banner-bebida",1]];
  $("#v").innerHTML='<div class="tiles">'+T.filter(t=>!t[4]||S.rol==="admin").map(t=>`<button class="tile" data-go="${t[0]}" style="background-image:url(/${t[3]}.jpg)"><b>${t[1]}</b><span>${esc(t[2])}</span></button>`).join("")+(S.rol==="admin"?'':'')+'</div>';
  $$("[data-go]").forEach(b=>b.onclick=()=>{location.hash="#"+b.dataset.go;beep(0)})}
 /* ---- pedidos (tablero) ---- */
