@@ -244,7 +244,7 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-r:hover{background:rgba(255,255,255,.7)}
 .cx-p{background:rgba(255,255,255,.7);border:1px solid rgba(35,35,35,.05)}
 .cx-x{background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.8)}
-.cx-pop{background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);border:1px solid rgba(255,255,255,.85)}
+.cx-pop{background:rgba(255,255,255,.99);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);border:1px solid rgba(255,255,255,.85)}
 .cx-tabs button{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7)}.cx-tabs .on{background:var(--ink);border-color:var(--ink)}
 .cx-tabs{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:36px}
 .cx-r.off img{filter:grayscale(.4)}
@@ -254,6 +254,15 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-pop:not([hidden]){animation:cxin .22s ease both}
 @media(prefers-reduced-motion:reduce){.cx-card.fresh .cx-sec,.cx-card.fresh .cx-g,.cx-pop{animation:none}}
 @media(max-width:700px){.cx-bar{border-radius:26px}.cx-tabs{padding-right:24px}}
+/* ---- Descuento: ventana sin íconos ---- */
+.cx-pop{width:340px;padding:24px;border-radius:26px}
+.cx-pt{display:block;font:800 22px Inter,system-ui,sans-serif;letter-spacing:-.01em;margin-bottom:14px}
+.cx-big{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:14px 0 10px;border-radius:20px;background:rgba(35,35,35,.04)}
+.cx-big input{width:96px;border:0;outline:0;background:none;text-align:right;font:800 52px Inter,system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink);-moz-appearance:textfield;padding:0}.cx-big input::-webkit-outer-spin-button,.cx-big input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.cx-big i{font:700 26px Inter,system-ui,sans-serif;font-style:normal;color:#8a857d;width:40px}
+.cx-chs{display:flex;gap:6px;margin:12px 0 18px}.cx-chs button{flex:1;height:36px;border:0;border-radius:99px;background:rgba(35,35,35,.05);font:700 13.5px Inter,system-ui,sans-serif;color:#4a4641;cursor:pointer;padding:0}.cx-chs .on{background:var(--ink);color:#fff}
+.cx-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;font:600 15px Inter,system-ui,sans-serif;border-top:1px solid rgba(35,35,35,.06)}
+.cx-opt .sw{width:46px;height:28px}.cx-opt .sw:after{width:22px;height:22px}
+.cx-go{height:54px;margin-top:16px;border-radius:99px}.cx-off{height:46px;margin-top:6px;font-weight:600}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -477,11 +486,13 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  const XX='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
  const fresh=S.cxk!==cv+"|"+cat.id;S.cxk=cv+"|"+cat.id;
  $("#v").innerHTML=`<div class="pg cx"><div class="cx-bar"><div class="cx-seg">${[["local","Local"],["delivery","Delivery"]].map(x=>`<button class="${cv===x[0]?"on":""}" data-cv="${x[0]}">${x[1]}</button>`).join("")}</div><label class="cx-q">${SRC}<input id="cq" placeholder="Buscar producto" autocomplete="off" value="${esc(S.q||"")}"></label>
-  <div class="cx-dw"><button class="cx-d" id="dbtn" type="button">${TAG}<span>Descuentos</span>${pr0.on?`<i>${pr0.pct}%</i>`:""}</button>
-  <div class="cx-pop" id="cpop" hidden><div class="cx-ph"><b>Aplicar descuento</b><button class="cx-x1" id="cpx" type="button" aria-label="Cerrar">${XX}</button></div>
-   <div class="cx-f"><span>Porcentaje</span><div class="cx-pc"><input id="cpp" type="number" inputmode="numeric" min="1" max="50" value="${pr0.pct}"><i>%</i></div></div>
-   <label class="cx-ck"><input type="checkbox" id="cpa" ${pr0.agr?"checked":""}><span>Incluir agregados y salsas</span></label><label class="cx-ck"><input type="checkbox" id="cpb" ${pr0.beb?"checked":""}><span>Incluir bebidas</span></label>
-   <button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar descuento":"Aplicar descuento"}</button>${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar descuento</button>':""}</div></div></div>
+  <div class="cx-dw"><button class="cx-d" id="dbtn" type="button"><span>Descuentos</span>${pr0.on?`<i>${pr0.pct}%</i>`:""}</button>
+  <div class="cx-pop" id="cpop" hidden><b class="cx-pt">Descuento</b>
+   <div class="cx-big"><input id="cpp" type="number" inputmode="numeric" min="1" max="50" value="${pr0.pct}" aria-label="Porcentaje"><i>%</i></div>
+   <div class="cx-chs">${[10,15,20,25,30].map(n=>`<button type="button" data-pc="${n}">${n}%</button>`).join("")}</div>
+   <div class="cx-opt"><span>Incluir agregados y salsas</span><button type="button" class="sw ${pr0.agr?"on":""}" id="cpa" aria-label="Incluir agregados y salsas"></button></div>
+   <div class="cx-opt"><span>Incluir bebidas</span><button type="button" class="sw ${pr0.beb?"on":""}" id="cpb" aria-label="Incluir bebidas"></button></div>
+   <button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button>${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar descuento</button>':'<button class="cx-off" id="cpx" type="button">Cancelar</button>'}</div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
   <div class="cx-card${fresh?" fresh":""}"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
   <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
@@ -489,7 +500,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  $("#cq").oninput=e=>{S.q=e.target.value;applyF()};
  $$("[data-cv]").forEach(b=>b.onclick=()=>{S.cv=b.dataset.cv;S.pend={};vCarta()});
  $$("[data-c]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;S.q="";vCarta()});
- $("#dbtn").onclick=()=>{const o=$("#cpop");o.hidden=!o.hidden;if(!o.hidden)$("#cpp").focus()};$("#cpx").onclick=()=>{$("#cpop").hidden=true};
+ $("#dbtn").onclick=()=>{const o=$("#cpop");o.hidden=!o.hidden;if(!o.hidden)$("#cpp").focus()};const cx1=$("#cpx");if(cx1)cx1.onclick=()=>{$("#cpop").hidden=true};$$("[data-pc]").forEach(b=>b.onclick=()=>{$("#cpp").value=b.dataset.pc;$$("[data-pc]").forEach(x=>x.classList.toggle("on",x===b))});["#cpa","#cpb"].forEach(k=>$(k).onclick=e=>e.currentTarget.classList.toggle("on"));
  if(!window.__cxc){window.__cxc=1;document.addEventListener("click",e=>{const o=$("#cpop");if(o&&!o.hidden&&!e.target.closest("#cpop")&&!e.target.closest("#dbtn"))o.hidden=true})}
  $$(".sw[data-id]").forEach(b=>b.onclick=async()=>{const id=b.dataset.id,apagar=b.classList.contains("on");b.disabled=true;try{const j=await api("/api/carta",{op:"off",id,off:apagar,carta:cv,label:S.mi[id].name});S.carta=j.state;S.pend=S.pend||{};S.pend[id]=apagar;toast((apagar?"Apagado: ":"Encendido: ")+S.mi[id].name)}catch(e){toast(e.message)}vCarta()});
  $$(".sw[data-oid]").forEach(b=>b.onclick=async()=>{const id=b.dataset.oid,k=+b.dataset.k,apagar=b.classList.contains("on");b.disabled=true;try{const j=await api("/api/carta",{op:"offOpt",id,opt:k,off:apagar,label:S.mi[id].name+" · "+S.mi[id].options[k].label});S.carta=j.state;toast((apagar?"Apagado: ":"Encendido: ")+S.mi[id].options[k].label)}catch(e){toast(e.message)}vCarta()});
@@ -503,7 +514,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  $$("textarea[data-dt]").forEach(t=>t.onchange=()=>{const id=t.dataset.dt,v=t.value.replace(/\s+/g," ").trim();if(!v||v===descOf(id)){vCarta();return}dsave(id,v===S.mi[id].desc?null:v)});
  $$("[data-drs]").forEach(b=>b.onclick=()=>dsave(b.dataset.drs,null));
  const pm=async patch=>{const p=Object.assign({on:false,pct:20,label:"Descuento",agr:false,beb:false},C.promo||{},patch);try{const j=await api("/api/carta",{op:"promo",on:p.on,pct:p.pct,label:p.label,agr:p.agr,beb:p.beb});S.carta=j.state;toast(p.on?"Descuento activo: "+p.pct+"%":"Descuento guardado")}catch(e){toast(e.message)}vCarta()};
- $("#cpg").onclick=()=>{const n=Math.round(Number($("#cpp").value));if(!(n>=1&&n<=50)){toast("De 1 a 50 %");return}pm({on:true,pct:n,agr:$("#cpa").checked,beb:$("#cpb").checked})};
+ $("#cpg").onclick=()=>{const n=Math.round(Number($("#cpp").value));if(!(n>=1&&n<=50)){toast("De 1 a 50 %");return}pm({on:true,pct:n,agr:$("#cpa").classList.contains("on"),beb:$("#cpb").classList.contains("on")})};
  const co=$("#cpo");if(co)co.onclick=()=>pm({on:false});
  const ids=Object.keys(S.pend||{});
  if(ids.length){$("#v .pg").insertAdjacentHTML("beforeend",`<div class="pbar"><span>¿Deseas aplicar estos cambios a la otra carta?</span><div><button class="btn" data-ap="1">Sí</button><button class="btn o" data-ap="0">No</button></div></div>`);
