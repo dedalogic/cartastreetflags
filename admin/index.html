@@ -263,6 +263,9 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;font:600 15px Inter,system-ui,sans-serif;border-top:1px solid rgba(35,35,35,.06)}
 .cx-opt .sw{width:46px;height:28px}.cx-opt .sw:after{width:22px;height:22px}
 .cx-go{height:54px;margin-top:16px;border-radius:99px}.cx-off{height:46px;margin-top:6px;font-weight:600}
+/* ---- selector Local/Delivery con color ---- */
+.cx-seg .on{background:var(--pink);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.cx{overflow-x:clip}.cx::before{inset:-60px 0}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -513,7 +516,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  const dsave=async(id,text)=>{try{const j=await api("/api/carta",{op:"desc",id,text,from:descOf(id),label:S.mi[id].name});S.carta=j.state;toast(text===null?"Descripción restaurada":"Descripción guardada")}catch(e){toast(e.message)}vCarta()};
  $$("textarea[data-dt]").forEach(t=>t.onchange=()=>{const id=t.dataset.dt,v=t.value.replace(/\s+/g," ").trim();if(!v||v===descOf(id)){vCarta();return}dsave(id,v===S.mi[id].desc?null:v)});
  $$("[data-drs]").forEach(b=>b.onclick=()=>dsave(b.dataset.drs,null));
- const pm=async patch=>{const p=Object.assign({on:false,pct:20,label:"Descuento",agr:false,beb:false},C.promo||{},patch);try{const j=await api("/api/carta",{op:"promo",on:p.on,pct:p.pct,label:p.label,agr:p.agr,beb:p.beb});S.carta=j.state;toast(p.on?"Descuento activo: "+p.pct+"%":"Descuento guardado")}catch(e){toast(e.message)}vCarta()};
+ const pm=async patch=>{const p=Object.assign({on:false,pct:20,label:"Descuento",agr:false,beb:false},C.promo||{},patch);try{const j=await api("/api/carta",{op:"promo",on:p.on,pct:p.pct,label:p.label,agr:p.agr,beb:p.beb});S.carta=j.state;0}catch(e){toast(e.message)}vCarta()};
  $("#cpg").onclick=()=>{const n=Math.round(Number($("#cpp").value));if(!(n>=1&&n<=50)){toast("De 1 a 50 %");return}pm({on:true,pct:n,agr:$("#cpa").classList.contains("on"),beb:$("#cpb").classList.contains("on")})};
  const co=$("#cpo");if(co)co.onclick=()=>pm({on:false});
  const ids=Object.keys(S.pend||{});
