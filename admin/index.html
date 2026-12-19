@@ -289,6 +289,20 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-pp,.cx-ft{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .cx-pp button,.cx-ft button{height:48px;width:100%;margin:0;padding:0;flex:none;border-radius:99px;font:700 15px Inter,system-ui,sans-serif}
 .cx-ft .cx-off{background:#F2EFEA;color:#5d5851}
+/* ---- Descuento estilo editorial: título, panel de datos y una sola acción ---- */
+.cx-pop{width:430px;padding:22px;border-radius:30px;display:block}
+.cx-ph2{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.cx-ph2 b{display:block;font:700 24px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}.cx-ph2 span{display:block;margin-top:2px;font:500 14px Inter,system-ui,sans-serif;color:#8a857d}
+.cx-ha{display:flex;gap:8px}
+.cx-ha button{height:46px;padding:0 22px;width:auto;border-radius:99px;font:700 15px Inter,system-ui,sans-serif;border:0;cursor:pointer;margin:0}
+.cx-ha .cx-go{background:var(--pink);color:#fff}.cx-ha .cx-off{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #E3DFD8}
+.cx-pn{display:grid;grid-template-columns:1.2fr 1fr 1fr;background:#F4F2EE;border-radius:22px;padding:14px 0;margin-bottom:18px}
+.cx-pn>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px}.cx-pn>div+div{border-left:1px solid #DDD9D2}
+.cx-pn span{font:500 13px Inter,system-ui,sans-serif;color:#8a857d}
+.cx-pn b{font:700 26px/28px Inter,system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}.cx-pn em{font-style:normal}
+.cx-pn .sw{width:46px;height:28px;margin:0}.cx-pn .sw:after{width:22px;height:22px}.cx-pn .sw.on{background:var(--ink)}
+.cx-rg{margin:0 4px;width:calc(100% - 8px)}
+@media(max-width:700px){.cx-pop{width:auto;padding:18px}.cx-ph2{flex-wrap:wrap}}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -514,9 +528,9 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  $("#v").innerHTML=`<div class="pg cx"><div class="cx-bar"><div class="cx-seg">${[["local","Local"],["delivery","Delivery"]].map(x=>`<button class="${cv===x[0]?"on":""}" data-cv="${x[0]}">${x[1]}</button>`).join("")}</div><label class="cx-q">${SRC}<input id="cq" placeholder="Buscar producto" autocomplete="off" value="${esc(S.q||"")}"></label>
   <div class="cx-dw"><button class="cx-d" id="dbtn" type="button"><span>Descuentos</span>${pr0.on?`<i>${pr0.pct}%</i>`:""}</button>
   <div class="cx-pop" id="cpop" hidden>
-   <div class="cx-r1"><div class="cx-pv"><b id="cpv">${pr0.pct}</b><i>%</i></div><input class="cx-rg" id="cpp" type="range" min="1" max="50" step="1" value="${pr0.pct}" style="--v:${Math.round((pr0.pct-1)/49*100)}%" aria-label="Porcentaje"></div>
-   <div class="cx-pp"><button type="button" class="${pr0.agr?"on":""}" id="cpa">Agregados y salsas</button><button type="button" class="${pr0.beb?"on":""}" id="cpb">Bebidas</button></div>
-   <div class="cx-ft">${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar</button>':""}<button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button></div></div></div></div>
+   <div class="cx-ph2"><div><b>Descuento</b><span>${pr0.on?"Activo en la carta":"Toda la carta"}</span></div><div class="cx-ha">${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar</button>':""}<button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button></div></div>
+   <div class="cx-pn"><div><span>Porcentaje</span><b><em id="cpv">${pr0.pct}</em>%</b></div><div><span>Agregados</span><button type="button" class="sw ${pr0.agr?"on":""}" id="cpa" aria-label="Incluir agregados y salsas"></button></div><div><span>Bebidas</span><button type="button" class="sw ${pr0.beb?"on":""}" id="cpb" aria-label="Incluir bebidas"></button></div></div>
+   <input class="cx-rg" id="cpp" type="range" min="1" max="50" step="1" value="${pr0.pct}" style="--v:${Math.round((pr0.pct-1)/49*100)}%" aria-label="Porcentaje"></div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
   <div class="cx-card${fresh?" fresh":""}"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
   <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
