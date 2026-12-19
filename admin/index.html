@@ -234,6 +234,26 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-e{border-radius:50%;width:38px;height:38px;color:#6b665f}.cx-e:hover,.cx-e.on{background:#F4F1EC;color:var(--ink)}
 .cx-x{margin:2px 0 8px;background:#FAF8F5;border-radius:20px;padding:16px 18px}
 @media(max-width:700px){.cx-seg button{padding:10px 16px}.cx-d{padding:0 16px}.cx-p small{display:none}.cx-d:has(i) span{display:none}.cx-card{padding:6px 6px 8px;border-radius:24px}.cx-r{grid-template-columns:56px minmax(0,1fr) 50px 36px;grid-template-areas:"i n s e" "i p s e";gap:4px 12px}.cx-r img{width:56px;height:56px;border-radius:16px}.cx-p{justify-self:start;padding:4px 10px;font-size:14px}.cx-r.sub{margin-left:0}.cx-sec{padding:12px 10px 6px}.cx-sec b{font-size:20px}}
+/* ---- Carta admin: cristal y fade ---- */
+.cx{position:relative;isolation:isolate}
+.cx::before{content:"";position:absolute;inset:-60px -40px;z-index:-1;pointer-events:none;background:radial-gradient(520px 320px at 8% 0%,rgba(255,86,167,.13),transparent 70%),radial-gradient(560px 360px at 96% 18%,rgba(8,176,222,.13),transparent 70%)}
+.cx-bar{position:sticky;top:8px;z-index:25;padding:8px;margin:-8px -8px 14px;border-radius:99px;background:rgba(250,248,245,.55);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.cx-seg{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7)}
+.cx-q,.cx-d{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.75)}
+.cx-card{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border:1px solid rgba(255,255,255,.8);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px rgba(0,0,0,.06)}
+.cx-r:hover{background:rgba(255,255,255,.7)}
+.cx-p{background:rgba(255,255,255,.7);border:1px solid rgba(35,35,35,.05)}
+.cx-x{background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.8)}
+.cx-pop{background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);border:1px solid rgba(255,255,255,.85)}
+.cx-tabs button{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7)}.cx-tabs .on{background:var(--ink);border-color:var(--ink)}
+.cx-tabs{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:36px}
+.cx-r.off img{filter:grayscale(.4)}
+@keyframes cxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cx-card.fresh .cx-sec,.cx-card.fresh .cx-g{animation:cxin .45s cubic-bezier(.2,.7,.2,1) both}
+.cx-card.fresh .cx-g:nth-of-type(2){animation-delay:.03s}.cx-card.fresh .cx-g:nth-of-type(3){animation-delay:.06s}.cx-card.fresh .cx-g:nth-of-type(4){animation-delay:.09s}.cx-card.fresh .cx-g:nth-of-type(5){animation-delay:.12s}.cx-card.fresh .cx-g:nth-of-type(6){animation-delay:.15s}.cx-card.fresh .cx-g:nth-of-type(n+7){animation-delay:.18s}
+.cx-pop:not([hidden]){animation:cxin .22s ease both}
+@media(prefers-reduced-motion:reduce){.cx-card.fresh .cx-sec,.cx-card.fresh .cx-g,.cx-pop{animation:none}}
+@media(max-width:700px){.cx-bar{border-radius:26px}.cx-tabs{padding-right:24px}}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -455,6 +475,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
  const TAG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 011-1h8l8 8a1 1 0 010 1.4l-7.6 7.6a1 1 0 01-1.4 0z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>';
  const SRC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a756e" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
  const XX='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const fresh=S.cxk!==cv+"|"+cat.id;S.cxk=cv+"|"+cat.id;
  $("#v").innerHTML=`<div class="pg cx"><div class="cx-bar"><div class="cx-seg">${[["local","Local"],["delivery","Delivery"]].map(x=>`<button class="${cv===x[0]?"on":""}" data-cv="${x[0]}">${x[1]}</button>`).join("")}</div><label class="cx-q">${SRC}<input id="cq" placeholder="Buscar producto" autocomplete="off" value="${esc(S.q||"")}"></label>
   <div class="cx-dw"><button class="cx-d" id="dbtn" type="button">${TAG}<span>Descuentos</span>${pr0.on?`<i>${pr0.pct}%</i>`:""}</button>
   <div class="cx-pop" id="cpop" hidden><div class="cx-ph"><b>Aplicar descuento</b><button class="cx-x1" id="cpx" type="button" aria-label="Cerrar">${XX}</button></div>
@@ -462,7 +483,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
    <label class="cx-ck"><input type="checkbox" id="cpa" ${pr0.agr?"checked":""}><span>Incluir agregados y salsas</span></label><label class="cx-ck"><input type="checkbox" id="cpb" ${pr0.beb?"checked":""}><span>Incluir bebidas</span></label>
    <button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar descuento":"Aplicar descuento"}</button>${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar descuento</button>':""}</div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
-  <div class="cx-card"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
+  <div class="cx-card${fresh?" fresh":""}"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
   <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
  const applyF=()=>{const q=nz(S.q||"").trim();$$(".cx-g").forEach(g=>{g.hidden=q?!g.dataset.n.includes(q):g.dataset.cat!==cat.id});$(".cx-tabs").classList.toggle("dim",!!q);const vis=$$(".cx-g").filter(g=>!g.hidden);$("#cnone").hidden=!!vis.length;const rr=vis.map(g=>g.querySelector(".cx-r"));const on=rr.filter(r=>!r.classList.contains("off")).length;$("#ctt").textContent=q?"Resultados":cat.name;$("#ctc").textContent=on+" de "+rr.length+" disponibles"};applyF();
  $("#cq").oninput=e=>{S.q=e.target.value;applyF()};
