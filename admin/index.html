@@ -285,6 +285,10 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-pp{margin:0;justify-content:stretch}.cx-pp button{flex:1;height:44px;padding:0 10px}
 .cx-ft{display:flex;gap:10px}.cx-ft .cx-off{flex:0 0 104px;height:48px;margin:0;border-radius:99px;background:#F2EFEA;color:#5d5851;font-weight:700;width:auto}.cx-ft .cx-go{flex:1;height:48px;margin:0;width:auto;font-size:15px}
 @media(max-width:700px){.cx-pop{width:auto}}
+/* ---- botones del descuento: mismo alto y ancho ---- */
+.cx-pp,.cx-ft{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.cx-pp button,.cx-ft button{height:48px;width:100%;margin:0;padding:0;flex:none;border-radius:99px;font:700 15px Inter,system-ui,sans-serif}
+.cx-ft .cx-off{background:#F2EFEA;color:#5d5851}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -512,7 +516,7 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
   <div class="cx-pop" id="cpop" hidden>
    <div class="cx-r1"><div class="cx-pv"><b id="cpv">${pr0.pct}</b><i>%</i></div><input class="cx-rg" id="cpp" type="range" min="1" max="50" step="1" value="${pr0.pct}" style="--v:${Math.round((pr0.pct-1)/49*100)}%" aria-label="Porcentaje"></div>
    <div class="cx-pp"><button type="button" class="${pr0.agr?"on":""}" id="cpa">Agregados y salsas</button><button type="button" class="${pr0.beb?"on":""}" id="cpb">Bebidas</button></div>
-   <div class="cx-ft">${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar</button>':'<button class="cx-off" id="cpx" type="button">Cancelar</button>'}<button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button></div></div></div></div>
+   <div class="cx-ft">${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar</button>':""}<button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar":"Aplicar"}</button></div></div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
   <div class="cx-card${fresh?" fresh":""}"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
   <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
