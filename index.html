@@ -1832,6 +1832,18 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 .cartbtn{border-radius:50%;width:44px;height:44px;margin:0 8px 0 4px;box-shadow:0 4px 12px rgba(35,35,35,.25)}
 .cartbtn::before{display:none!important}
 @media(min-width:700px){.nav{padding:12px 20px}.nav-in{max-width:1120px}.nav ul{gap:10px;padding:10px 10px 10px 14px}.nav a{padding:0 22px}}
+
+/* sombras sutiles en gris, tarjetas y títulos más limpios */
+:root{--sh1:0 14px 34px rgba(35,35,35,.10),0 2px 6px rgba(35,35,35,.06);--sh2:0 8px 22px rgba(35,35,35,.12),0 1px 3px rgba(35,35,35,.08)}
+html .cat h2,html[data-tema="claro"] .cat h2{-webkit-text-stroke:0;text-shadow:0 2px 8px rgba(35,35,35,.16)}
+html[data-cards] .cat:not(.compact) .item,html[data-tema="claro"][data-cards] .item{border:0!important;border-radius:28px;box-shadow:var(--sh1)!important}
+html[data-cards] .cat:not(.compact) .media{border-radius:22px;box-shadow:0 8px 20px rgba(35,35,35,.12)}
+html[data-cards] .cat:not(.compact) .media img{border-radius:22px}
+html[data-cards] .cat:not(.compact) .chip{border-radius:99px;padding:6px 12px 5px;box-shadow:none;text-shadow:none!important}
+html[data-cards] .cat:not(.compact) .chip.nw{background:#FDE3E2;color:#C2231F}
+.add,.stp{border-radius:99px!important;box-shadow:var(--sh2)!important}
+.drawer .next,.drawer .send,.pv-done,.pf-btn,.drawer .seg label>span,.drawer .seg label input:checked+span{box-shadow:var(--sh2)!important}
+.drawer .next,.drawer .send,.pf-btn{border-radius:99px!important}
 </style>
 </head>
 <body>
