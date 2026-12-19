@@ -1,6 +1,6 @@
 // id de la carta -> código de producto en Toteat
 module.exports = {
-  "crunchy-one": "610JUN", "cheese-burger": "L290", "honey-mustang": "L240", "tercio-libra": "L250",
+  "crunchy-one": "610JUN", "combo-picky": "UBE1", "combo-familiar": "UBE3", "street-classic": "L380", "cheddar-melt": "L390", "smoky-crunch": "L400", "big-mick": "L210", "red-onion-chicken": "L410", "bbq-bacon-chicken": "L420", "cesar-chicken": "L430", "shrimp-fries": "SF165", "e-palta": "940", "cheese-burger": "L290", "honey-mustang": "L240", "tercio-libra": "L250",
   "fantastic": "L220", "bacon-master": "L260", "lord-rings": "L280", "onion-crunchy": "70",
   "slaw-chicken": "L310", "classic-chicken": "L370", "crispy-chicken": "L350", "notorius-big": "L340", "avocado-chicken": "920",
   "picky-chicken": "L330", "picky-meat": "L200",

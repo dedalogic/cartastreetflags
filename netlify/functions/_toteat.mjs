@@ -3,8 +3,28 @@
 // Variables en Netlify: TOTEAT_BASE_URL, TOTEAT_XIR, TOTEAT_XIL, TOTEAT_XIU, TOTEAT_TOKEN, PRUEBA_KEY
 import CODIGOS from "./codigos.js";
 import DATA from "./toteat-data.js"; // extras por grupo y grupos que ofrece cada producto (CSV de Toteat)
-const MODIF = new Set(["e-notmeat", "e-notchicken", "e-smash", "e-chicken", "e-cheddar", "e-lettuce", "e-tomato", "e-jalapeno", "e-pickle", "e-slaw", "e-bacon", "e-crispy-onion"]);
+const MODIF = new Set(["e-palta", "e-notmeat", "e-notchicken", "e-smash", "e-chicken", "e-cheddar", "e-lettuce", "e-tomato", "e-jalapeno", "e-pickle", "e-slaw", "e-bacon", "e-crispy-onion"]);
 const AUTO = { "picky-chicken": "BA.300", "picky-meat": "BA.300" }; // incluyen papas sin elegir
+// Combos: lo que elige el cliente va como modificadores del combo (códigos de Toteat, CSV de extras)
+const PICKY_COMBO = { BA200: { "2:0": "UE20", "1:1": "UE21", "0:2": "UE22" }, BA202: { "3:0": "UF10", "2:1": "UF11", "1:2": "UF12", "0:3": "UF13" } }; // "n carnes:n pollos"
+const BEB = { // bebida mini elegida -> código, por grupo de bebida del combo
+  "BA.201": { "Coca-Cola Original": "UE13", "Coca-Cola Zero": "UE14", "Fanta": "UE15", "Sprite": "UE16", "Fanta Zero": "UE17", "Sprite Zero": "UE18" },
+  "BA.205": { "Coca-Cola Original": "UG13", "Coca-Cola Zero": "UG14", "Fanta": "UG15", "Sprite": "UG16", "Fanta Zero": "UG17", "Sprite Zero": "UG18" },
+  "BA.203": { "Coca-Cola Original": "UF03", "Coca-Cola Zero": "UF04", "Sprite": "UF05", "Sprite Zero": "UF06", "Fanta": "UF07" },   // Fanta Zero (UF08) está inactiva en Toteat: va como observación
+  "BA.206": { "Coca-Cola Original": "UH03", "Coca-Cola Zero": "UH04", "Fanta": "UH05", "Sprite": "UH06", "Fanta Zero": "UH07", "Sprite Zero": "UH08" },
+  "BA.207": { "Coca-Cola Original": "UI03", "Coca-Cola Zero": "UI04", "Fanta": "UI05", "Sprite": "UI06", "Fanta Zero": "UI07", "Sprite Zero": "UI08" }
+};
+const COMBOS = { "combo-picky": { nP: 2, pg: "BA200", bebs: ["BA.201", "BA.205"] }, "combo-familiar": { nP: 3, pg: "BA202", bebs: ["BA.203", "BA.206", "BA.207"] } };
+function modsCombo(id, bundle, qty) {
+  const cfg = COMBOS[id]; if (!cfg || !Array.isArray(bundle)) return null;
+  const mods = [], obs = [], pk = bundle.slice(0, cfg.nP), bs = bundle.slice(cfg.nP);
+  const carnes = pk.filter(x => /meat/i.test(x)).length, pollos = pk.filter(x => /chicken/i.test(x)).length;
+  const cp = carnes + pollos === cfg.nP ? PICKY_COMBO[cfg.pg][carnes + ":" + pollos] : null;
+  const rot = (c, n) => ({ productCode: c, quantity: qty, name: n, price: 0, comment: "" });
+  if (cp) mods.push(rot(cp, [carnes ? carnes + " Picky Meat" : "", pollos ? pollos + " Picky Chicken" : ""].filter(Boolean).join(" + "))); else obs.push("Picky: " + pk.join(" + "));
+  bs.forEach((b, i) => { const c = (BEB[cfg.bebs[i]] || {})[b]; if (c) mods.push(rot(c, b)); else obs.push("Bebida " + (i + 1) + ": " + b); });
+  return { mods, obs };
+}
 const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const SALSAS = [[/honey/, /honey/], [/street/, /street/], [/chipotle/, /chipotle/], [/chick/, /chick/], [/bbq/, /bbq/], [/cheddar/, /cheddar/], [/ranch|jalape/, /jalape/], [/alioli/, /alioli/]];
 // Modificador de Toteat que corresponde a lo que eligió el cliente. Solo si el producto ofrece ese grupo y cuesta $0 (incluido en el plato).
@@ -41,7 +61,7 @@ export async function crearPedidoToteat(b, e) {
   // validación del pedido
   const L = Array.isArray(b.lineas) ? b.lineas : [];
   if (!L.length || L.length > 40) return json(400, { ok: false, error: "Pedido vacío o demasiado grande." });
-  const principales = [], extrasQ = [];
+  const principales = [], extrasQ = [], sinCodigo = [];
   for (const l of L) {
     const qty = Number(l.qty), price = Number(l.price);
     if (!Number.isInteger(qty) || qty < 1 || qty > 20 || !Number.isFinite(price) || price < 0 || price > 200000) return json(400, { ok: false, error: "Línea inválida: " + clean(l.name, 40) });
@@ -50,10 +70,13 @@ export async function crearPedidoToteat(b, e) {
     const nombre = clean(l.name, 260) + (code === "TOTEATDVYERROR" ? " [SIN CODIGO]" : "");
     if (MODIF.has(id) && code !== "TOTEATDVYERROR") { extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "" }); continue; }
     const base = { productCode: code, quantity: qty, name: nombre, price, comment: code === "TOTEATDVYERROR" ? nombre : "" }, mods = [];
+    const cb = modsCombo(id, l.bundle, qty);
+    if (cb) { mods.push(...cb.mods); if (cb.obs.length) base.comment = cb.obs.join(" | "); }
     const m = DATA.grupos[code] ? (tipo ? modificador(code, tipo, pick) : (AUTO[id] ? modificador(code, "auto") : null)) : null;
     if (m) mods.push({ productCode: m.code, quantity: qty, name: m.name, price: 0, comment: "" });
     else if (tipo) base.comment = (tipo === "side" ? "con " : "salsa ") + pick; // sin modificador en Toteat: va como observación
     if (/plancha/i.test(String(l.name))) base.comment = (base.comment ? base.comment + " | " : "") + "POLLO A LA PLANCHA"; // el pollo apanado es el estándar
+    if (code === "TOTEATDVYERROR") sinCodigo.push(clean(l.name, 60));
     principales.push({ base, mods, ofreceExtras: (DATA.grupos[code] || []).includes("BA.010"), plano: clean(l.name, 260) });
   }
   // los extras van justo después del último plato que los acepta (Toteat los asocia al producto anterior)
@@ -98,7 +121,7 @@ export async function crearPedidoToteat(b, e) {
     operationDate: hora, modifiedDate: hora
   });
   const payload = armar(pago, ref);
-  if (b.simular) return json(200, { ok: true, simulacion: true, ref, payload });
+  if (b.simular) return json(200, { ok: true, simulacion: true, ref, payload, sinCodigo });
 
   const V = { xir: String(e.TOTEAT_XIR).trim(), xil: String(e.TOTEAT_XIL).trim(), xiu: String(e.TOTEAT_XIU).trim(), tok: String(e.TOTEAT_TOKEN).trim() };
   const diag = { xir: V.xir, xil: V.xil, xiu: V.xiu, largoToken: V.tok.length, host: e.TOTEAT_BASE_URL.replace(/^https?:\/\//, "").split("/")[0] };
@@ -120,7 +143,7 @@ export async function crearPedidoToteat(b, e) {
       const raw = await r.text(); let j; try { j = JSON.parse(raw); } catch (_) { j = { raw: raw.slice(0, 300) }; }
       const ok = r.ok && j.ok !== false;
       console.log("pedido", ref, nombre, r.status, ok ? "OK" : JSON.stringify(j).slice(0, 300));
-      if (ok) return json(200, { ok: true, ref, variante: nombre, status: r.status, toteat: j });
+      if (ok) return json(200, { ok: true, ref, variante: nombre, status: r.status, toteat: j, sinCodigo });
       const txt = typeof j.msg === "string" ? j.msg : ((j.msg && j.msg.texto) || j.raw || "");
       intentos.push(nombre + " [HTTP " + r.status + "]: " + String(txt || JSON.stringify(j) || "sin detalle").slice(0, 160) + " / " + String((j.errors && j.errors[0]) || "").slice(0, 60));
       if (r.status === 429){ limite = true; break; }   // Toteat limita las solicitudes: no probar otra variante, esperar y reintentar
