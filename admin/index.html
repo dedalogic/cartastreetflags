@@ -303,6 +303,19 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-pn .sw{width:46px;height:28px;margin:0}.cx-pn .sw:after{width:22px;height:22px}.cx-pn .sw.on{background:var(--ink)}
 .cx-rg{margin:0 4px;width:calc(100% - 8px)}
 @media(max-width:700px){.cx-pop{width:auto;padding:18px}.cx-ph2{flex-wrap:wrap}}
+/* ---- Edición de producto: panel de datos + ingredientes ---- */
+.cx-x{padding:0;background:none;border:0;margin:2px 0 10px}
+.cx-xr{display:grid;grid-template-columns:1fr;gap:10px}.cx-xr.rs{grid-template-columns:1fr auto}
+.cx-pn2{display:grid;grid-template-columns:repeat(var(--n),1fr);background:#F4F2EE;border-radius:22px;padding:14px 0}
+.cx-pn2>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 10px}.cx-pn2>div+div{border-left:1px solid #DDD9D2}
+.cx-pn2 span{font:500 13px Inter,system-ui,sans-serif;color:#8a857d}
+.cx-pn2 .pi{border:0;background:none;min-height:0;padding:0;gap:3px;justify-content:center;box-shadow:none}.cx-pn2 .pi span{font:600 20px Inter,system-ui,sans-serif;color:#B3AEA6}
+.cx-pn2 .pi input{width:100px;font:700 26px/30px Inter,system-ui,sans-serif;letter-spacing:-.03em;text-align:left;color:var(--ink)}.cx-pn2 .pi.ed input{color:var(--pink)}
+.cx-rs{align-self:stretch;height:auto;padding:0 24px;border:0;border-radius:99px;background:#fff;color:var(--ink);font:700 15px Inter,system-ui,sans-serif;box-shadow:inset 0 0 0 1.5px #E3DFD8;cursor:pointer}
+.cx-x textarea{margin-top:10px}
+@media(max-width:700px){.cx-xr.rs{grid-template-columns:1fr}.cx-rs{height:46px}}
+.cx-og{font:600 26px/30px Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#B3AEA6}
+.cx-rs{align-self:center;height:52px;padding:0 24px}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -511,14 +524,14 @@ function promoCard(){const p=(S.carta&&S.carta.promo)||{on:false,pct:20,label:"D
  return `<div class="card pm"><div class="pm1"><div><b>Descuento general</b><small>${p.on?esc(p.label)+" · "+p.pct+"% activo":"Apagado"}</small></div><button class="sw ${p.on?"on":""}" data-psw="1" aria-label="Descuento general"></button></div>
  <div class="pm2"><label>Nombre<input id="pml" maxlength="30" value="${esc(p.label)}"></label><label>%<input id="pmp" type="number" min="1" max="50" value="${p.pct}"></label><label class="ck"><input type="checkbox" id="pma" ${p.agr?"checked":""}>Incluir agregados y salsas</label><label class="ck"><input type="checkbox" id="pmb" ${p.beb?"checked":""}>Incluir bebidas</label></div></div>`}
 async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",extra=cv==="local"?C.disabledLocal:C.disabledDelivery,off=new Set([...(C.disabledProducts||[]),...(extra||[])]),oo=C.disabledOptions||{};const cat=S.menu.find(c=>c.id===S.cat)||S.menu[0];S.dopen=S.dopen||{};
- const pin=(id,k,nm)=>{const p=pinfo(id,k);return `<label class="pi${p.ed?" ed":""}"><span>$</span><input inputmode="numeric" data-pr="${id}" ${k===null?"":`data-k="${k}"`} value="${new Intl.NumberFormat("es-CL").format(p.cur)}" aria-label="Precio de ${esc(nm)}"></label>${p.ed?`<button class="btn o s" data-prs="${id}" ${k===null?"":`data-k="${k}"`}>Restaurar</button>`:""}`};
+ const pin=(id,k,nm,nr)=>{const p=pinfo(id,k);return `<label class="pi${p.ed?" ed":""}"><span>$</span><input inputmode="numeric" data-pr="${id}" ${k===null?"":`data-k="${k}"`} value="${new Intl.NumberFormat("es-CL").format(p.cur)}" aria-label="Precio de ${esc(nm)}"></label>${p.ed&&!nr?`<button class="btn o s" data-prs="${id}" ${k===null?"":`data-k="${k}"`}>Restaurar</button>`:""}`};
  const nz=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const PEN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg>';
  const pr0=(C.promo)||{on:false,pct:20,label:"Descuento",agr:false,beb:false};
  const grp=(c,i)=>{const a=!off.has(i.id),showP=!i.options||mergedP(i.id),pp=showP&&!i.pbp?pinfo(i.id,null):null,subs=(i.options&&!mergedP(i.id))?i.options:[],open=!!S.dopen[i.id];
   const price=pp?fmt(pp.cur)+(pp.ed?`<small>Antes ${fmt(pp.orig)}</small>`:""):(i.pbp?'<span class="m">Según salsa</span>':(subs.length?'<span class="m">Por opción</span>':""));
   let h=`<div class="cx-g" data-cat="${esc(c.id)}" data-n="${esc(nz(i.name))}"><div class="cx-r${a?"":" off"}"><img src="/${i.img}" alt="" onerror="this.style.visibility='hidden'"><div class="cx-n"><b>${esc(i.name)}</b></div><div class="cx-p">${price}</div><button class="sw ${a?"on":""}" data-id="${i.id}" aria-label="Cambiar disponibilidad de ${esc(i.name)}"></button><button class="cx-e${open?" on":""}" data-dl="${i.id}" aria-label="Editar ${esc(i.name)}">${PEN}</button></div>`;
-  if(open){const e=i.desc&&descOf(i.id)!==i.desc;h+=`<div class="cx-x">${pp?`<div class="cx-xl"><span>Precio</span><div>${pin(i.id,null,i.name)}</div></div>`:""}${subs.map((o,k)=>`<div class="cx-xl"><span>${esc(o.label)}</span><div>${pin(i.id,k,i.name+" "+o.label)}</div></div>`).join("")}${i.desc?`<textarea maxlength="400" data-dt="${i.id}" aria-label="Descripción de ${esc(i.name)}">${esc(descOf(i.id))}</textarea><div class="cx-xf">${e?`<button class="btn o s" data-drs="${i.id}">Restaurar original</button>`:""}</div>`:""}</div>`}
+  if(open){const e=i.desc&&descOf(i.id)!==i.desc,cols=[];if(pp){cols.push({l:"Precio",k:null,ed:pp.ed});if(pp.ed)cols.push({l:"Original",st:fmt(pp.orig)})}subs.forEach((o,k)=>cols.push({l:o.label,k,ed:pinfo(i.id,k).ed}));const ec=cols.find(c=>c.ed),rs=ec?`<button class="cx-rs" data-prs="${i.id}" ${ec.k===null?"":`data-k="${ec.k}"`}>Restaurar</button>`:(e?`<button class="cx-rs" data-drs="${i.id}">Restaurar</button>`:"");h+=`<div class="cx-x"><div class="cx-xr${rs?" rs":""}">${cols.length?`<div class="cx-pn2" style="--n:${cols.length}">${cols.map(c=>`<div><span>${esc(c.l)}</span>${c.st?`<b class="cx-og">${c.st}</b>`:pin(i.id,c.k,i.name+" "+c.l,true)}</div>`).join("")}</div>`:""}${rs}</div>${i.desc?`<textarea maxlength="400" data-dt="${i.id}" aria-label="Descripción de ${esc(i.name)}">${esc(descOf(i.id))}</textarea>`:""}</div>`}
   subs.forEach((o,k)=>{const on=!(oo[i.id]||[]).includes(String(k));h+=`<div class="cx-r sub${on?"":" off"}"><span></span><div class="cx-n"><b>${esc(o.label)}</b></div><div class="cx-p">${fmt(pinfo(i.id,k).cur)}</div><button class="sw ${on?"on":""}" data-oid="${i.id}" data-k="${k}" aria-label="Disponibilidad de ${esc(o.label)}"></button><span></span></div>`});
   return h+"</div>"};
  const TAG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 011-1h8l8 8a1 1 0 010 1.4l-7.6 7.6a1 1 0 01-1.4 0z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>';
