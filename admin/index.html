@@ -612,7 +612,10 @@ const DELIVERY_TEL="56993524289";   /* WhatsApp del repartidor; si queda vacío,
 function waOpen(phone,text,libre){const p=waNum(phone);if(!p&&!libre)return;
  if(WA_MOBILE){try{window.open("https://wa.me/"+p+(text?"?text="+encodeURIComponent(text):""),"sf_wa")}catch(e){}return}
  /* escritorio: abre la app de WhatsApp instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
- try{const l=document.createElement("a");l.href="whatsapp://send?"+(p?"phone="+p+"&":"")+(text?"text="+encodeURIComponent(text):"");l.style.display="none";document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){}}
+ let fuera=false;const sal=()=>{fuera=true};window.addEventListener("blur",sal,{once:true});document.addEventListener("visibilitychange",sal,{once:true});
+ try{const l=document.createElement("a");l.href="whatsapp://send?"+(p?"phone="+p+"&":"")+(text?"text="+encodeURIComponent(text):"");l.style.display="none";document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){}
+ /* si no se abrió la app (no está instalada), abre WhatsApp Web en una sola pestaña */
+ setTimeout(()=>{window.removeEventListener("blur",sal);document.removeEventListener("visibilitychange",sal);if(!fuera){try{window.open("https://wa.me/"+p+(text?"?text="+encodeURIComponent(text):""),"sf_wa")}catch(e){}}},1500)}
 const rateLink=o=>"https://streetflags.cl/delivery?cal=1&n="+encodeURIComponent(o.numero)+"&tk="+encodeURIComponent(o.tk||"");
 function avisoMsg(o,op){const c=o.cliente||{},n=String(c.nombre||"").trim().split(/\s+/)[0];
  if(op==="aprobar")return(n?"Hola "+n+", ":"Hola, ")+"recibimos tu pedido #"+o.numero+" y lo estamos preparando.";
