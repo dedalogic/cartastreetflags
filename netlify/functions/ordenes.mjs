@@ -40,7 +40,7 @@ export function validarPedido(b, estado) {
     if (!ID.test(id) || !PRECIOS[id]) return { error: "Producto no válido." };
     if (!Number.isInteger(qty) || qty < 1 || qty > 20) return { error: "Cantidad no válida." };
     if (!Number.isInteger(price) || !preciosValidos(id, estado).has(price)) return { error: "El precio cambió. Actualiza la carta e inténtalo de nuevo." };
-    lineas.push({ id, name: clean(l.name, 260), qty, price, pick: clean(l.pick, 60), pickKind: l.pickKind === "side" ? "side" : (l.pickKind === "sauce" ? "sauce" : "") });
+    lineas.push({ id, name: clean(l.name, 260), qty, price, pick: clean(l.pick, 60), pickKind: l.pickKind === "side" ? "side" : (l.pickKind === "sauce" ? "sauce" : ""), bundle: Array.isArray(l.bundle) ? l.bundle.slice(0, 8).map(x => clean(x, 40)) : [] });
   }
   if (lineas.every(l => l.id.startsWith("e-"))) return { error: "Los extras acompañan tu burger. Agrega algo de la carta para continuar." };
   const delivery = b.tipo === "delivery";

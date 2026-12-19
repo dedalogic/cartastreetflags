@@ -3752,6 +3752,7 @@ $("#send").addEventListener("click", () => {
     const parsed = parseKey(l.k), pk = parsed.it.pick;
     if (parsed.it.options) bits[0] += " " + parsed.it.options[parsed.oi].label;
     if (pk) bits.push((pk.msg !== undefined ? pk.msg : "salsa ") + pk.list[parsed.pi]);
+    if (parsed.it.bundleChoices && parsed.bi) parsed.it.bundleChoices.forEach((g, i) => { if (parsed.bi[i] >= 0) bits.push((g.short || g.label) + ": " + g.list[parsed.bi[i]]); });
     if (parsed.ci) bits.push("combo");
     if (parsed.vi >= 0) bits.push(drinkDisplay(parsed.it, parsed.oi, parsed.ci, parsed.vi));
     return l.qty + "x " + bits.join(", ") + " " + fmt(l.qty * l.price);
@@ -3776,7 +3777,7 @@ $("#send").addEventListener("click", () => {
   ].filter(x => x !== null).join("\n");
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
   const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
-  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
+  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PAYMODE === "mp" && !PRUEBA.key){
     const em = $("#cemail").value.trim();
     if (/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)) cliente.email = em;
