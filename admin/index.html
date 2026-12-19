@@ -216,6 +216,24 @@ body:has(.pbar) .toast{bottom:92px}
 .cx-x textarea{width:100%;min-height:70px;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:500 14px Inter,system-ui,sans-serif;box-sizing:border-box;resize:vertical;background:#fff}.cx-xf{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.cx-xf small{color:#9B968E}
 @media(max-width:700px){.cx-head{display:none}.cx-bar{gap:10px}.cx-seg button{padding:10px 16px}.cx-d{padding:0 16px}.cx-dw{margin-left:auto}.cx-q{max-width:none;flex-basis:100%;order:3}.cx-pop{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto}
  .cx-r{grid-template-columns:48px minmax(0,1fr) 54px 36px;grid-template-areas:"i n s e" "i p s e";gap:2px 12px}.cx-r img{grid-area:i;width:48px;height:48px}.cx-r .cx-n{grid-area:n}.cx-r .cx-p{grid-area:p}.cx-r .sw{grid-area:s}.cx-r .cx-e{grid-area:e}.cx-r.sub>span:first-child{display:none}}
+/* ---- Carta admin: versión moderna ---- */
+.cx-bar{margin-bottom:22px}
+.cx-seg{background:#EFEBE4;border:0;padding:4px}.cx-seg button{color:#6b665f;padding:10px 24px}.cx-seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cx-q{border:0;height:50px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.04)}
+.cx-d{background:#fff;color:var(--ink);border-radius:99px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.04)}.cx-d svg{color:var(--pink)}.cx-d i{background:var(--pink)}
+.cx-tabs{border:0;gap:8px;margin-bottom:18px;padding-bottom:2px}.cx-tabs button{border:0;margin:0;padding:10px 18px;border-radius:99px;background:#EFEBE4;color:#5d5851;font-weight:600;font-size:14.5px}.cx-tabs .on{background:var(--ink);color:#fff;font-weight:700}
+.cx-card{background:#fff;border-radius:28px;padding:10px 12px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 16px 40px rgba(0,0,0,.05)}
+.cx-sec{display:flex;align-items:baseline;justify-content:space-between;padding:16px 14px 10px}.cx-sec b{font:800 22px Inter,system-ui,sans-serif;letter-spacing:-.01em}.cx-sec span{font:500 14px Inter,system-ui,sans-serif;color:#8a857d}
+.cx-r{grid-template-columns:64px minmax(0,1fr) auto 52px 40px;padding:10px 14px;border:0;border-radius:20px;transition:background .15s}.cx-r:hover{background:#FAF8F5}
+.cx-r img{width:64px;height:64px;border-radius:18px}
+.cx-n b{font-weight:700;font-size:16.5px}
+.cx-p{font:700 15px Inter,system-ui,sans-serif;background:#F4F1EC;padding:7px 14px;border-radius:99px;white-space:nowrap}.cx-p:empty{display:none}.cx-p small{display:inline;margin-left:8px;font-size:12px}
+.cx-r.sub{margin-left:44px;padding:6px 14px}.cx-r.sub .cx-p{background:none;padding:0;font-weight:600}
+.cx-g+.cx-g{margin-top:2px}
+.cx-r .sw{width:46px;height:28px}.cx-r .sw:after{width:22px;height:22px;top:3px;left:3px}
+.cx-e{border-radius:50%;width:38px;height:38px;color:#6b665f}.cx-e:hover,.cx-e.on{background:#F4F1EC;color:var(--ink)}
+.cx-x{margin:2px 0 8px;background:#FAF8F5;border-radius:20px;padding:16px 18px}
+@media(max-width:700px){.cx-seg button{padding:10px 16px}.cx-d{padding:0 16px}.cx-p small{display:none}.cx-card{padding:6px 6px 8px;border-radius:24px}.cx-r{grid-template-columns:56px minmax(0,1fr) 50px 36px;grid-template-areas:"i n s e" "i p s e";gap:4px 12px}.cx-r img{width:56px;height:56px;border-radius:16px}.cx-p{justify-self:start;padding:4px 10px;font-size:14px}.cx-r.sub{margin-left:0}.cx-sec{padding:12px 10px 6px}.cx-sec b{font-size:20px}}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -444,9 +462,9 @@ async function vCarta(){await loadCarta();const C=S.carta||{},cv=S.cv||"local",e
    <label class="cx-ck"><input type="checkbox" id="cpa" ${pr0.agr?"checked":""}><span>Incluir agregados y salsas</span></label><label class="cx-ck"><input type="checkbox" id="cpb" ${pr0.beb?"checked":""}><span>Incluir bebidas</span></label>
    <button class="cx-go" id="cpg" type="button">${pr0.on?"Actualizar descuento":"Aplicar descuento"}</button>${pr0.on?'<button class="cx-off" id="cpo" type="button">Quitar descuento</button>':""}</div></div></div>
   <div class="cx-tabs">${S.menu.map(c=>`<button class="${c.id===cat.id?"on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div>
-  <div class="cx-head"><span>Producto</span><span>Precio</span><span>Disponible</span><span></span></div>
-  <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div>`;
- const applyF=()=>{const q=nz(S.q||"").trim();$$(".cx-g").forEach(g=>{g.hidden=q?!g.dataset.n.includes(q):g.dataset.cat!==cat.id});$(".cx-tabs").classList.toggle("dim",!!q);$("#cnone").hidden=!!$$(".cx-g").some(g=>!g.hidden)};applyF();
+  <div class="cx-card"><div class="cx-sec"><b id="ctt"></b><span id="ctc"></span></div>
+  <div id="crows">${S.menu.map(c=>c.items.map(i=>grp(c,i)).join("")).join("")}<p class="none" id="cnone" hidden>No encontré productos con ese nombre.</p></div></div></div>`;
+ const applyF=()=>{const q=nz(S.q||"").trim();$$(".cx-g").forEach(g=>{g.hidden=q?!g.dataset.n.includes(q):g.dataset.cat!==cat.id});$(".cx-tabs").classList.toggle("dim",!!q);const vis=$$(".cx-g").filter(g=>!g.hidden);$("#cnone").hidden=!!vis.length;const rr=vis.map(g=>g.querySelector(".cx-r"));const on=rr.filter(r=>!r.classList.contains("off")).length;$("#ctt").textContent=q?"Resultados":cat.name;$("#ctc").textContent=on+" de "+rr.length+" disponibles"};applyF();
  $("#cq").oninput=e=>{S.q=e.target.value;applyF()};
  $$("[data-cv]").forEach(b=>b.onclick=()=>{S.cv=b.dataset.cv;S.pend={};vCarta()});
  $$("[data-c]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;S.q="";vCarta()});
