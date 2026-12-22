@@ -1805,7 +1805,7 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 .rerr{margin:0;color:#c0392b;font-size:13px;min-height:0}.rerr:empty{display:none}
 .pv-center{gap:10px}.pv-alt{margin-top:22px;height:50px;padding:0 26px;border:0;border-radius:999px;background:#141313;color:#fff;font:700 16px Inter,sans-serif}.pv-note{font-size:13px!important;color:#9a9486!important;margin:2px 0 0!important}.pv-lnk{margin-top:18px;border:0;background:none;color:#6b6559;font:600 14px Inter,sans-serif;text-decoration:underline;padding:8px}
 .pv h2:focus,.pv h2:focus-visible{outline:none!important}
-.sin{margin:6px 0 26px}
+.sin{margin:26px 0 8px}
 .sin h4{font-size:20px;font-weight:800;color:#232323;margin:0 0 14px;letter-spacing:-.3px}
 .sin .r{display:flex;flex-wrap:wrap;gap:10px}
 .sin button{border:1.5px solid #D9D5CC;background:transparent;padding:0 18px;height:44px;border-radius:99px;color:#232323;font:inherit;font-size:16px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2725,22 +2725,22 @@ try { cart = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ cart = {
 
 /* clave del pedido: plato | formato | combo(0/1) | opción elegida | bebida 1.5 L (-1 si no aplica) */
 const QUITAR = {
-  "crunchy-one":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "honey-mustang":["Queso Cheddar","Cebolla Blanca","Pepinillo"],
-  "tercio-libra":["Queso Cheddar","Tocino","Cebolla","Pepinillo"],
-  "fantastic":["Queso Cheddar","Lechuga","Tomate","Cebolla Caramelizada","Pepinillo"],
-  "bacon-master":["Queso Cheddar","Tocino","Pepinillo"],
-  "street-classic":["Queso Cheddar","Lechuga","Tomate","Pepinillo","Cebolla Blanca"],
-  "cheddar-melt":["Queso Cheddar","Cebolla","Pepinillo"],
-  "smoky-crunch":["Queso Cheddar","Cebolla Crispy","Lechuga","Tomate"],
-  "big-mick":["Queso Cheddar","Lechuga","Tomate","Tocino","Pepinillo"],
-  "slaw-chicken":["Queso Cheddar","Cole Slaw","Pepinillo"],
-  "classic-chicken":["Tomate","Lechuga","Queso Cheddar","Tocino"],
-  "crispy-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "avocado-chicken":["Queso Cheddar","Cebolla","Tomate","Palta"],
-  "red-onion-chicken":["Queso Cheddar","Cebolla Morada","Pepinillo"],
-  "bbq-bacon-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "cesar-chicken":["Queso Cheddar","Lechuga","Tomate","Queso Parmesano"]
+  "crunchy-one":["Queso Cheddar","Tocino","Cebolla Crispy","Salsa Chick Fil A"],
+  "honey-mustang":["Queso Cheddar","Cebolla Blanca","Pepinillo","Salsa Honey Mustang"],
+  "tercio-libra":["Queso Cheddar","Tocino","Cebolla","Pepinillo","Salsa Street"],
+  "fantastic":["Queso Cheddar","Lechuga","Tomate","Cebolla Caramelizada","Pepinillo","Salsa Street"],
+  "bacon-master":["Queso Cheddar","Tocino","Pepinillo","Salsa BBQ"],
+  "street-classic":["Queso Cheddar","Lechuga","Tomate","Pepinillo","Cebolla Blanca","Salsa Street"],
+  "cheddar-melt":["Queso Cheddar","Cebolla","Pepinillo","Salsa Cheddar"],
+  "smoky-crunch":["Queso Cheddar","Cebolla Crispy","Lechuga","Tomate","Alioli","Salsa BBQ"],
+  "big-mick":["Queso Cheddar","Lechuga","Tomate","Tocino","Pepinillo","Salsa Street"],
+  "slaw-chicken":["Queso Cheddar","Cole Slaw","Pepinillo","Salsa Sweet Chipotle"],
+  "classic-chicken":["Tomate","Lechuga","Queso Cheddar","Tocino","Salsa Jalapeño Ranch"],
+  "crispy-chicken":["Queso Cheddar","Tocino","Cebolla Crispy","Salsa Chick Fil A"],
+  "avocado-chicken":["Queso Cheddar","Cebolla","Tomate","Palta","Alioli"],
+  "red-onion-chicken":["Queso Cheddar","Cebolla Morada","Pepinillo","Salsa Honey Mustang"],
+  "bbq-bacon-chicken":["Queso Cheddar","Tocino","Cebolla Crispy","Salsa BBQ"],
+  "cesar-chicken":["Queso Cheddar","Lechuga","Tomate","Queso Parmesano","Salsa César"]
 };
 const sinTxt = a => a.map(n => "sin " + n.toLowerCase());
 function parseKey(k){
@@ -3158,7 +3158,7 @@ document.addEventListener("click", e => {
     const cardx = document.querySelector('.item[data-id="' + sid + '"]');
     if (cardx){ swapPhoto(cardx); syncCard(cardx); }
     shCtx.invalid = ""; refreshStep();
-    { const o2 = itx.options ? S(sid).o : 0, stg = stagesOf(itx, o2); if (shCtx.stage === "pick" && stg.length > 1 && stg[stg.length - 1] !== "pick") setTimeout(() => { const go = $("[data-sh-go]"); if (shCtx && shCtx.id === sid && shCtx.stage === "pick" && go) go.click(); }, 180); }
+    { const o2 = itx.options ? S(sid).o : 0, stg = stagesOf(itx, o2); if (!QUITAR[sid] && shCtx.stage === "pick" && stg.length > 1 && stg[stg.length - 1] !== "pick") setTimeout(() => { const go = $("[data-sh-go]"); if (shCtx && shCtx.id === sid && shCtx.stage === "pick" && go) go.click(); }, 180); }
     return;
   }
   if (t.dataset.shC !== undefined && shCtx){ shCtx.c = +t.dataset.shC; if (!shCtx.c) shCtx.drink = -1; track("combo_selected",{product_id:shCtx.id,selected:!!shCtx.c}); drawSheet(); const f = $('[data-sh-c="' + shCtx.c + '"]'); if (f) f.focus(); return; }
@@ -3352,10 +3352,10 @@ function screenHTML(it, stage, q, body, hint){
   const btn = `<button type="button" class="add sh-add" ${c.last ? "data-sh-add" : "data-sh-go"} aria-disabled="${c.dis}">${esc(c.label)}</button>`;
   return `<div class="sh-screen${(n > 1 || stage === "sauces") ? " tall" : ""}${shCtx.still ? " still" : ""}">${n > 1 ? `<div class="sh-progress">${back}${dots}</div>` : ""}<div class="sh-qb"><p class="sh-q">${esc(q)}</p>${hint !== undefined ? `<p class="sh-hint" aria-live="polite">${hint}</p>` : ""}</div>${body}${btn}</div>`;
 }
+const quitarHTML = it => QUITAR[it.id] ? `<div class="sin"><h4>¿Quieres quitar algo?</h4><div class="r">${QUITAR[it.id].map(n => `<button type="button" data-sh-sin="${esc(n)}" aria-pressed="${shCtx.sin.indexOf(n) >= 0}" class="${shCtx.sin.indexOf(n) >= 0 ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>` : "";
 function stepHTML(it, kind){
   const q = kind === "sauces" ? sauceMsg(it) : "Dale tu toque personal";
-  const qt = kind === "extras" && QUITAR[it.id] ? `<div class="sin"><h4>¿Quieres quitar algo?</h4><div class="r">${QUITAR[it.id].map(n => `<button type="button" data-sh-sin="${esc(n)}" aria-pressed="${shCtx.sin.indexOf(n) >= 0}" class="${shCtx.sin.indexOf(n) >= 0 ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>` : "";
-  const out = screenHTML(it, kind, q, qt + groupHTML(it, it[kind]), kind === "sauces" ? hintOf(it, kind) : undefined);
+  const out = screenHTML(it, kind, q, (kind === "extras" && !it.pickInSheet ? quitarHTML(it) : "") + groupHTML(it, it[kind]), kind === "sauces" ? hintOf(it, kind) : undefined);
   return out;
 }
 
@@ -3412,7 +3412,7 @@ function drawSheet(){
     const body = tiles
       ? `<div class="sh-tiles h" role="radiogroup" aria-label="${esc(pk.label)}">${pk.list.map((n, i) => ({n, i})).filter(x => isSauceAvailable(x.n)).map(x => { const th = thumbOf(sauceOf(x.n).id); return `<button type="button" class="sh-tile" role="radio" aria-checked="${s.p === x.i}" data-sh-pick="${x.i}"><span class="ck" aria-hidden="true">✓</span>${th ? `<img class="sh-thumb" src="${esc(th)}" alt="" onerror="this.style.display='none'">` : ""}<span class="tt"><b>${esc(x.n)}</b></span></button>`; }).join("")}</div>`
       : `<div class="sh-g" role="radiogroup" aria-label="${esc(pk.label)}">${pk.list.map((name, i) => ({name, i})).filter(x => isSauceAvailable(x.name)).map(x => `<button type="button" class="sh-opt" role="radio" aria-checked="${s.p === x.i}" data-sh-pick="${x.i}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>${esc(x.name)}</b>${pk.notes && pk.notes[x.i] ? `<small>${esc(pk.notes[x.i])}</small>` : ""}</span>${it.priceByPick ? `<i>${fmt(basePrice(it, o, x.i))}</i>` : ""}</button>`).join("")}</div>`;
-    $("#sheet").innerHTML = head("") + screenHTML(it, "pick", pk.label, body);
+    $("#sheet").innerHTML = head("") + screenHTML(it, "pick", pk.label, body + quitarHTML(it));
     return;
   }
   const size = it.options ? it.options[o].label : "";
