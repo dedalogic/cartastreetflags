@@ -494,6 +494,15 @@ body:has(.pbar) .toast{bottom:92px}
 .pfil .seg2 button{background:transparent;color:#5a554e;padding:9px 20px;border-radius:99px;border:0;font-weight:500}
 .pfil .seg2 .on{background:var(--ink);color:#fff}
 .pfil input[type=date]{height:44px;border:0;border-radius:99px;padding:0 18px;background:#fff;box-shadow:0 2px 12px rgba(35,35,35,.08);font:inherit;font-weight:500;color:var(--ink)}
+.mzc svg{width:100%;height:auto;stroke:none;fill:initial;stroke-width:initial;flex:none}.mzc .mz-don svg{width:130px;height:130px}.mzc svg text{fill:inherit}
+.mz-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 4px 16px}.mz-hd b{font-size:22px;font-weight:800;letter-spacing:-.4px}.mz-hd span{color:var(--mut);font-size:14px;font-weight:600}
+.mz-cust{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 16px;padding:14px 18px;background:#fff;border-radius:24px;box-shadow:0 8px 22px rgba(35,35,35,.08)}.mz-cust label{display:grid;gap:4px;font:600 12px Inter,sans-serif;color:#5a554e}.mz-cust input{height:42px;border:1px solid var(--line);border-radius:99px;padding:0 14px;font:inherit;font-size:15px;background:#fff}.mz-cust button{height:42px;padding:0 24px;border-radius:99px;border:0;background:var(--ink);color:#fff;font:inherit;font-weight:500;cursor:pointer}
+.mz-hm{display:grid;gap:4px;font-size:11.5px;color:var(--mut)}.mz-hm div{height:30px;border-radius:8px;display:grid;place-items:center}.mz-hm .h{height:auto;font-weight:600}.mz-hm .d{display:flex;align-items:center;justify-content:flex-start;font-weight:600;color:var(--ink)}
+.mz-don{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.mz-leg{display:flex;flex-direction:column;gap:9px;font-size:14px;flex:1;min-width:140px}.mz-leg div{display:flex;align-items:center;gap:9px}.mz-leg i{width:11px;height:11px;border-radius:50%;flex:none}.mz-leg b{margin-left:auto}.mz-leg small{color:var(--mut);min-width:24px;text-align:right}
+.mz-tk{gap:14px}.mz-sep{border-top:1px solid var(--line);padding-top:12px}
+.mz-note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+@media(max-width:820px){.mz-hm .h{font-size:10px}.mz-hm{gap:3px}}
+.mzc .hd .tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.mzc .hd .tabs::-webkit-scrollbar{display:none}.mzc .hd .tabs button{white-space:nowrap;flex:none}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -784,23 +793,86 @@ function rsChart(arr,mx){const n=arr.length,W=1000,H=200,T=46,B=H-6,X=i=>n>1?i/(
  return `<div class="rs-ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="rsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF56A7" stop-opacity=".38"/><stop offset="1" stop-color="#FF56A7" stop-opacity="0"/></linearGradient></defs>${[0.25,0.55,0.85].map(k=>`<line x1="0" x2="${W}" y1="${T+(B-T)*k}" y2="${T+(B-T)*k}" class="gl"/>`).join("")}<path d="${d} L${P[n-1][0]} ${B} L${P[0][0]} ${B} Z" fill="url(#rsg)"/><path d="${d}" class="ln"/></svg>
  ${arr.map((x,i)=>`<span class="pt" style="left:${n>1?i/(n-1)*100:50}%;top:${P[i][1]/H*100}%" title="${esc(x[0])}: ${fmt(x[1])}"></span>`).join("")}<span class="pk" style="left:${px}%;top:${py}%"><em>${fmt(mx)}</em></span>
  <div class="ax">${arr.map((x,i)=>i%step===0?`<span style="left:${n>1?i/(n-1)*100:50}%">${esc(x[0])}</span>`:"").join("")}</div></div>`}
-async function vResumen(){const inf=await loadInf(true);const R=rango(S.per);
+/* ---- resumen (mismo diseño que MAFIA) ---- */
+const PERR=[["hoy","Hoy"],["semana","Esta semana"],["semana-ant","Semana anterior"],["mes","Este mes"],["mes-ant","Mes anterior"],["custom","Personalizado"]];
+const DOWR=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],dowR=d=>(d.getDay()+6)%7,pctR=(a,b)=>b?Math.round(a*100/b):0;
+const kfR=n=>n>=1000?(Math.round(n/100)/10).toString().replace(".",",")+"k":String(n);
+const niceR=max=>{for(const m of [1,2,2.5,5,10])for(let e=0;e<9;e++){const st=m*Math.pow(10,e);if(st*4>=max)return st}return max};
+const normR=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const FEMR = new Set("maria camila valentina sofia javiera catalina constanza fernanda francisca daniela barbara belen carolina paula paulina andrea claudia patricia carmen rocio ximena macarena antonia isidora florencia martina josefa trinidad agustina amanda ana anais alejandra alicia beatriz bianca carla cecilia celeste cristina denise diana elena elisa emilia estefania eva gabriela gloria ines isabel ivonne jacqueline jessica juana judith karen karina katherine katherin laura leticia lorena lucia luisa marcela margarita mariana marisol marta mercedes mia michelle monica natalia nicole noemi nelly olga pamela pia priscila rebeca regina renata rosa sandra sara scarlett silvia sonia susana tamara teresa vanessa veronica victoria viviana yasna yesenia yolanda zoe pascale pascuala consuelo dominga mireya noelia nayareth keila kiara dayana gisela giselle ingrid ivette jazmin loreto magdalena maite maria jose orieta romina soledad stephanie fabiola ema odalys blanca dana darla deniss alison abigail aracely ariadna brenda brigitte cinthia coral dafne debora doris elsa erika esther flor graciela helen irene johanna josefina julia juliana lidia liliana lisette lourdes luna mabel manuela maura melissa miriam mirta nancy nora paloma pilar rafaela raquel rita rosario ruth salome samantha sabrina selena sol tania ursula wendy".split(" "));
+const MASR = new Set("jose juan luis carlos jorge pedro manuel francisco miguel antonio cristian christian cristopher christopher cristobal sebastian matias nicolas benjamin vicente martin felipe diego javier fernando rodrigo ricardo roberto eduardo pablo andres alejandro daniel david gabriel gonzalo ignacio ivan hector hugo claudio mauricio marcelo marco mario oscar patricio raul rene rafael sergio victor william alvaro arturo bruno camilo cesar esteban fabian gaston gustavo guillermo jaime joaquin julio leonardo lucas mateo maximiliano nelson omar renato rolando samuel santiago tomas valentin enrique emilio ernesto exequiel fidel german gerardo gregorio hernan humberto isaac jonathan joshua kevin leandro lorenzo luciano manuel nestor orlando osvaldo ramiro raimundo reinaldo ruben salvador segundo simon teodoro tobias ulises vladimir walter xavier yerko yeison jeison bastian dario elias abel adrian agustin aldo alan alex angel anibal axel braulio brayan byron cristofer dylan edgardo edison edwin erick franco freddy gerson giovanni henry ismael iker jhon kenneth lautaro lenin lionel mathias michael moises nahuel noah paolo patrick ronald rodolfo sandro stefano thomas".split(" "));
+const AMBR = new Set(["alex", "cris", "jean", "andrea nicola", "nicola", "ariel", "angel", "dani", "naomi"]);
+const MASAR = new Set(["joshua", "luca", "nikita", "garcia"]), FEMOR = new Set(["consuelo", "dolores", "amparo", "rosario", "socorro"]);
+const genderR = full => {
+  const f = normR(full).split(/\s+/)[0]; if (!f || f.length < 3) return "x";
+  if (FEMR.has(f) && !MASR.has(f)) return "f"; if (MASR.has(f) && !FEMR.has(f)) return "m";
+  if (AMBR.has(f)) return "x";
+  if (f.endsWith("a") && !MASAR.has(f)) return "f"; if (f.endsWith("o") && !FEMOR.has(f)) return "m";
+  return "x";
+};
+const MZ={pink:"#FF56A7",sky:"#08B0DE",ink:"#232323",g1:"#5f5f5f",g2:"#a8a8a8",yel:"#FFC93D",org:"#F08A24"};
+const fsh=d=>new Date(d).toLocaleDateString("es-CL",{day:"numeric",month:"short"}).replace(".","");
+function rangoR(key){const now=Date.now(),t0=D0(now),DAY=864e5,x=new Date(t0),mon=t0-((x.getDay()+6)%7)*DAY;let a,b,pa,pb,label;
+ if(key==="hoy"){a=t0;b=now+1;pa=t0-DAY;pb=pa+(now-t0)+1;label="Hoy"}
+ else if(key==="semana"){a=mon;b=now+1;pa=mon-7*DAY;pb=pa+(now-mon)+1;label="Esta semana"}
+ else if(key==="semana-ant"){b=mon;a=mon-7*DAY;pb=a;pa=a-7*DAY;label="Semana anterior"}
+ else if(key==="mes"){const n=new Date(now);a=new Date(n.getFullYear(),n.getMonth(),1).getTime();b=now+1;pa=new Date(n.getFullYear(),n.getMonth()-1,1).getTime();pb=pa+(now-a)+1;label="Este mes"}
+ else if(key==="mes-ant"){const n=new Date(now);b=new Date(n.getFullYear(),n.getMonth(),1).getTime();a=new Date(n.getFullYear(),n.getMonth()-1,1).getTime();pb=a;pa=new Date(n.getFullYear(),n.getMonth()-2,1).getTime();label="Mes anterior"}
+ else{const f=S.cF?new Date(S.cF+"T00:00:00").getTime():NaN,t=S.cT?new Date(S.cT+"T00:00:00").getTime():NaN;if(isNaN(f)||isNaN(t)||t<f)return null;a=f;b=Math.min(t+DAY,now+1);pb=a;pa=a-(b-a);label="Personalizado"}
+ const last=Math.min(b-1,now),span=Math.max(1,Math.round((b-a)/DAY));
+ return{key,a,b,pa,pb,label,span,len:b-a,range:key==="hoy"?fsh(t0):fsh(a)+" a "+fsh(last)+" "+new Date(last).getFullYear()}}
+const deltaR=(a,b)=>{if(!b)return '<span class="sub np">Sin período anterior</span>';const p=Math.round((a-b)*100/b);return `<span class="${p>=0?"up":"dn"}">${p>=0?"+":"−"}${Math.abs(p)}% vs. anterior</span>`};
+function mzBars(data,{h=170,avg=0,fmt:f=fmt,W=620}={}){const m={l:50,b:30,t:16},mx=Math.max(1,...data.map(d=>d[1])),st=niceR(mx),max=Math.ceil(mx/st)*st||st,n=data.length,bw=(W-m.l)/n;
+ let s=`<svg viewBox="0 0 ${W} ${h+m.b+m.t}" width="100%" role="img"><defs><linearGradient id="mzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7BBB"/><stop offset="1" stop-color="#FF3F9A"/></linearGradient></defs>`;
+ for(let i=0;i<=4;i++){const y=m.t+h-h*i/4;s+=`<line x1="${m.l}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe7de" stroke-dasharray="2 5"/><text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#6f6a5f">${f(max*i/4)}</text>`}
+ data.forEach((d,i)=>{const bh=h*d[1]/max,x=m.l+i*bw+bw*.18,y=m.t+h-bh,w=bw*.64;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(bh,d[1]?2:0)}" rx="${Math.min(6,w/3)}" fill="url(#mzg)"><title>${esc(d[0])}: ${f(d[1])}</title></rect>`;
+  if(d[1])s+=`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="11" font-weight="700" fill="#232323">${f(d[1])}</text>`;
+  s+=`<text x="${x+w/2}" y="${h+m.t+19}" text-anchor="middle" font-size="12" fill="#6f6a5f">${esc(d[0])}</text>`});
+ if(avg){const y=m.t+h-h*avg/max;s+=`<line x1="${m.l}" x2="${W}" y1="${y}" y2="${y}" stroke="#232323" stroke-dasharray="5 5"/>`}
+ return s+"</svg>"}
+function mzDonut(parts){const p2=parts.filter(p=>p[1]>0),t=p2.reduce((a,p)=>a+p[1],0);if(!t)return '<p class="mut">Sin datos.</p>';
+ let a=-Math.PI/2,s="",r=52,c=65;
+ p2.forEach(p=>{const f=p[1]/t,b=a+f*2*Math.PI;if(p2.length===1)s+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${p[2]}" stroke-width="22"/>`;else{const x1=c+r*Math.cos(a),y1=c+r*Math.sin(a),x2=c+r*Math.cos(b),y2=c+r*Math.sin(b);s+=`<path d="M${x1} ${y1}A${r} ${r} 0 ${f>.5?1:0} 1 ${x2} ${y2}" fill="none" stroke="${p[2]}" stroke-width="22"/>`}a=b});
+ return `<div class="mz-don"><svg viewBox="0 0 130 130" width="130" height="130"><text x="65" y="71" text-anchor="middle" font-size="20" font-weight="800">${t}</text>${s}</svg><div class="mz-leg">${p2.map(p=>`<div><i style="background:${p[2]}"></i>${esc(p[0])}<b>${pctR(p[1],t)}%</b><small>${p[1]}</small></div>`).join("")}</div></div>`}
+async function vResumen(){const inf=await loadInf(true);try{await loadMenu()}catch(e){}const R=rangoR(S.per)||null;
+ const tabs='<div class="hd"><div class="tabs" style="margin:0">'+PERR.map(p=>`<button class="${S.per===p[0]?"on":""}" data-p="${p[0]}">${p[1]}</button>`).join("")+'</div><div><button class="btn o s" id="pdf">PDF</button> <button class="btn o s" id="csv">Planilla</button></div></div>'+
+  (R?`<p class="mz-hd"><b>${esc(R.label)}</b><span>${esc(R.range)}</span></p>`:"")+
+  (S.per==="custom"?`<div class="mz-cust"><label>Desde<input type="date" id="cF" value="${esc(S.cF||"")}" max="${ymd(Date.now())}"></label><label>Hasta<input type="date" id="cT" value="${esc(S.cT||"")}" max="${ymd(Date.now())}"></label><button type="button" id="cGo">Ver</button></div>`:"");
+ if(!R){$("#v").innerHTML='<div class="pg rs">'+tabs+'<div class="card"><p class="none">Elige las fechas.</p></div></div>';bindRes([],R);return}
  const paid=inf.filter(o=>o.pagado),cur=paid.filter(o=>inR(o,R.a,R.b)),prev=paid.filter(o=>inR(o,R.pa,R.pb)),all=inf.filter(o=>inR(o,R.a,R.b)&&o.estado!=="rechazado");
  const sum=a=>a.reduce((t,o)=>t+o.total,0),n=cur.length,tot=sum(cur),ptot=sum(prev),tk=n?tot/n:0,ptk=prev.length?ptot/prev.length:0;
- const cust=a=>new Set(a.map(o=>o.cliente.telefono||o.cliente.nombre)).size,ppc=n/Math.max(1,cust(cur)),pppc=prev.length/Math.max(1,cust(prev));
- const tabs='<div class="hd"><div class="tabs" style="margin:0">'+PER.map(p=>`<button class="${S.per===p[0]?"on":""}" data-p="${p[0]}">${p[1]}</button>`).join("")+'</div><div><button class="btn o s" id="pdf">PDF</button> <button class="btn o s" id="csv">Planilla</button></div></div>';
- if(!n){$("#v").innerHTML='<div class="pg">'+tabs+'<div class="card"><p class="none">Todavía no hay compras pagadas en este período.</p></div></div>';bindPer(vResumen,cur);return}
- const bk=new Map(),single=R.len<=864e5+1;
+ const cust=a=>new Set(a.map(o=>(o.cliente.telefono||"").replace(/\D/g,"")||normR(o.cliente.nombre))).size,ppc=n/Math.max(1,cust(cur)),pppc=prev.length/Math.max(1,cust(prev));
+ if(!n){$("#v").innerHTML='<div class="pg rs">'+tabs+'<div class="card"><p class="none">Todavía no hay compras pagadas en este período.</p></div></div>';bindRes(cur,R);return}
+ const single=R.span===1,bk=new Map();
  if(single){for(let h=11;h<=23;h++)bk.set(h,[h+"h",0]);cur.forEach(o=>{const h=new Date(o.t).getHours();if(!bk.has(h))bk.set(h,[h+"h",0]);bk.get(h)[1]+=o.total})}
- else{const DOW=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];for(let d=R.a;d<Math.min(R.b,Date.now()+864e5);d+=864e5){const x=new Date(d);bk.set(d,[R.len>9*864e5?x.getDate()+"":DOW[x.getDay()]+" "+x.getDate(),0])}cur.forEach(o=>{const k=D0(o.t);if(bk.has(k))bk.get(k)[1]+=o.total})}
+ else{for(let d=D0(R.a);d<R.b;d+=864e5){const x=new Date(d);bk.set(D0(d),[R.span>9?x.getDate()+"":DOWR[dowR(x)]+" "+x.getDate(),0])}cur.forEach(o=>{const k=D0(o.t);if(bk.has(k))bk.get(k)[1]+=o.total})}
  const arr=[...bk.values()],mx=Math.max(...arr.map(x=>x[1]),1);
- const del=cur.filter(o=>o.tipo==="delivery").length,ret=n-del,top=topProductos(cur).slice(0,6);
- $("#v").innerHTML=`<div class="pg rs">${tabs}<div class="kp rs-k"><div class="kc"><small>Ventas</small><b>${fmt(tot)}</b>${delta(tot,ptot)}</div><div class="kc"><small>Pedidos</small><b>${n}</b>${delta(n,prev.length)}</div><div class="kc"><small>Ticket promedio</small><b>${fmt(tk)}</b>${delta(tk,ptk)}</div><div class="kc"><small>Pedidos por cliente</small><b>${ppc.toFixed(1).replace(".",",")}</b>${pppc?delta(ppc,pppc):'<span class="sub np">Sin período anterior</span>'}</div></div>
+ const del=cur.filter(o=>o.tipo==="delivery"),ret=cur.filter(o=>o.tipo!=="delivery"),top=topProductos(cur).slice(0,6),avg=a=>a.length?sum(a)/a.length:0;
+ const gF=cur.filter(o=>genderR(o.cliente.nombre)==="f"),gM=cur.filter(o=>genderR(o.cliente.nombre)==="m"),gX=cur.filter(o=>genderR(o.cliente.nombre)==="x");
+ const HRS=[];for(let h=11;h<=23;h++)HRS.push(h);
+ const grid=DOWR.map(()=>HRS.map(()=>0)),dsum=DOWR.map(()=>0),dn=DOWR.map(()=>0);
+ cur.forEach(o=>{const d=new Date(o.t),r=dowR(d),c=HRS.indexOf(Math.min(Math.max(d.getHours(),11),23));grid[r][c]++;dsum[r]+=o.total;dn[r]++});
+ const gmax=Math.max(1,...grid.flat());let best=[0,0];grid.forEach((row,r)=>row.forEach((v,c)=>{if(v>grid[best[0]][best[1]])best=[r,c]}));
+ const heat=`<div class="mz-hm" style="grid-template-columns:44px repeat(${HRS.length},1fr)"><div></div>${HRS.map(h=>`<div class="h">${h}h</div>`).join("")}${grid.map((row,r)=>`<div class="d">${DOWR[r]}</div>`+row.map(v=>{const a=v/gmax;return `<div style="background:rgba(255,86,167,${v?(.1+a*.9).toFixed(2):.05});color:${a>.55?"#fff":"#232323"}" title="${v} pedidos">${v||""}</div>`}).join("")).join("")}</div>`;
+ const cats={};cur.forEach(o=>o.lineas.forEach(l=>{const c=(S.mi&&S.mi[l.id]&&S.mi[l.id].catName)||"Otros";cats[c]=(cats[c]||0)+l.qty}));
+ const CC=[MZ.pink,MZ.sky,MZ.ink,MZ.yel,MZ.org,MZ.g1,MZ.g2,"#7B61FF","#14A05A"],k$=v=>"$"+kfR(Math.round(v));
+ const u=all.length;
+ $("#v").innerHTML=`<div class="pg rs mzc">${tabs}<div class="kp rs-k"><div class="kc"><small>Ventas</small><b>${fmt(tot)}</b>${deltaR(tot,ptot)}</div><div class="kc"><small>Pedidos</small><b>${n}</b>${deltaR(n,prev.length)}</div><div class="kc"><small>Ticket promedio</small><b>${fmt(tk)}</b>${deltaR(tk,ptk)}</div><div class="kc"><small>Pedidos por cliente</small><b>${ppc.toFixed(1).replace(".",",")}</b>${pppc?deltaR(ppc,pppc):'<span class="sub np">Sin período anterior</span>'}</div></div>
  <div class="g g2"><div class="card"><h3>Ventas ${single?"por hora":"por día"}</h3>${rsChart(arr,mx)}</div>
- <div class="card"><h3>Llegaron a pagar</h3><div class="rs-p t1"><div><small>Iniciaron compra</small><b>${all.length}</b></div><div><small>Terminaron su compra</small><b>${n}</b></div></div><div class="pb"><i style="width:${Math.round(n/Math.max(1,all.length)*100)}%"></i></div><small class="mut">${Math.round(n/Math.max(1,all.length)*100)}% terminó</small></div></div>
- <div class="g g3"><div class="card"><h3>Delivery y retiro</h3><div class="rs-p t2"><div><small><i class="dt"></i>Delivery</small><b>${del} · ${Math.round(del/n*100)}%</b></div><div><small><i class="dt sk"></i>Retiro en local</small><b>${ret} · ${Math.round(ret/n*100)}%</b></div></div><div class="pb sk"><i style="width:${del/n*100}%"></i></div></div>
- <div class="card rs-top"><h3>Más vendidos</h3>${top.map(t=>`<div class="row" style="--w:${Math.max(12,Math.round(t.q/top[0].q*100))}%"><span>${esc(t.name)}</span><b>${t.q}</b></div>`).join("")}</div></div></div>`;
- bindPer(vResumen,cur)}
+ <div class="card"><h3>Llegaron a pagar</h3><div class="rs-p t1"><div><small>Iniciaron compra</small><b>${u}</b></div><div><small>Terminaron su compra</small><b>${n}</b></div></div><div class="pb"><i style="width:${Math.round(n/Math.max(1,u)*100)}%"></i></div><small class="mut">${Math.round(n/Math.max(1,u)*100)}% terminó</small></div></div>
+ <div class="g g3"><div class="card"><h3>Delivery y retiro</h3><div class="rs-p t2"><div><small><i class="dt"></i>Delivery</small><b>${del.length} · ${pctR(del.length,n)}%</b></div><div><small><i class="dt sk"></i>Retiro en local</small><b>${ret.length} · ${pctR(ret.length,n)}%</b></div></div><div class="pb sk"><i style="width:${del.length/n*100}%"></i></div></div>
+ <div class="card rs-top"><h3>Más vendidos</h3>${top.map(t=>`<div class="row" style="--w:${Math.max(12,Math.round(t.q/top[0].q*100))}%"><span>${esc(t.name)}</span><b>${t.q}</b></div>`).join("")}</div></div>
+ ${R.span>1?`<div class="card" style="margin-bottom:16px"><h3>Cuándo piden</h3>${heat}<p class="mz-note">Cantidad de pedidos por día y hora. Más rosado es más pedidos. Hora punta: ${DOWR[best[0]]} a las ${HRS[best[1]]}:00 (${grid[best[0]][best[1]]} pedidos).</p></div>`:""}
+ <div class="g g3"><div class="card"><h3>Quién compra</h3>${mzDonut([["Mujeres",gF.length,MZ.pink],["Hombres",gM.length,MZ.ink],["No identificado",gX.length,MZ.g2]])}<p class="mz-note">Estimado por el primer nombre del cliente. No es exacto.</p></div>
+ <div class="card"><h3>Tipo de producto</h3>${mzDonut(Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[k,v,CC[i%CC.length]]))}<p class="mz-note">Unidades vendidas, por categoría de la carta.</p></div></div>
+ <div class="g g3">${R.span>1?`<div class="card"><h3>Ticket promedio por día de la semana</h3>${mzBars(DOWR.map((d,i)=>[d,dn[i]?dsum[i]/dn[i]:0]),{avg:tk,fmt:k$})}</div>`:""}
+ <div class="card"><h3>Ticket promedio según</h3><div class="mz-leg mz-tk"><div><i style="background:${MZ.pink}"></i>Mujeres<b>${gF.length?fmt(avg(gF)):"—"}</b></div><div><i style="background:${MZ.ink}"></i>Hombres<b>${gM.length?fmt(avg(gM)):"—"}</b></div><div><i style="background:${MZ.g2}"></i>No identificado<b>${gX.length?fmt(avg(gX)):"—"}</b></div><div class="mz-sep"><i style="background:${MZ.pink}"></i>Delivery<b>${del.length?fmt(avg(del)):"—"}</b></div><div><i style="background:${MZ.sky}"></i>Retiro<b>${ret.length?fmt(avg(ret)):"—"}</b></div></div></div></div></div>`;
+ bindRes(cur,R)}
+function bindRes(cur,R){$$("[data-p]").forEach(b=>b.onclick=()=>{S.per=b.dataset.p;if(S.per==="custom"&&!S.cF){const t=new Date(),f=new Date(t);f.setDate(t.getDate()-6);S.cF=ymd(f);S.cT=ymd(t)}vResumen()});
+ const g=$("#cGo");if(g)g.onclick=()=>{S.cF=$("#cF").value;S.cT=$("#cT").value;if(!S.cF||!S.cT||S.cT<S.cF){toast("Revisa las fechas");return}vResumen()};
+ const p=$("#pdf");if(p)p.onclick=()=>window.print();const c=$("#csv");if(c)c.onclick=()=>csv("ventas.csv",[["Pedido","Fecha","Tipo","Cliente","Teléfono","Total"],...cur.map(o=>[o.numero,new Date(o.t).toLocaleString("es-CL"),o.tipo,o.cliente.nombre,o.cliente.telefono,o.total])])}
+
 function bindPer(fn,cur){$$("[data-p]").forEach(b=>b.onclick=()=>{S.per=b.dataset.p;fn()});const p=$("#pdf");if(p)p.onclick=()=>window.print();const c=$("#csv");if(c)c.onclick=()=>csv("ventas.csv",[["Pedido","Fecha","Tipo","Cliente","Teléfono","Total"],...cur.map(o=>[o.numero,new Date(o.t).toLocaleString("es-CL"),o.tipo,o.cliente.nombre,o.cliente.telefono,o.total])])}
 function csv(name,rows){const t=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));a.download=name;a.click()}
 function topProductos(list,incExtras){const m=new Map();list.forEach(o=>o.lineas.forEach(l=>{if(!incExtras&&/^e-/.test(l.id))return;const k=l.id;const x=m.get(k)||{id:k,name:(S.mi[k]&&S.mi[k].name)||String(l.name).split(" · ")[0],q:0,v:0};x.q+=l.qty;x.v+=l.qty*l.price;m.set(k,x)}));return [...m.values()].sort((a,b)=>b.q-a.q)}
