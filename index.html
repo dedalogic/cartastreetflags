@@ -3881,7 +3881,7 @@ function stageText(d){
   if (!PAID.has(s)) return d.metodo === "mp" ? ["Pago en revisión", ""] : ["Pedido recibido", "Envíalo por WhatsApp para coordinar el pago."];
   if (s === "en_cocina") return ["En preparación", ""];
   if (s === "listo") return ["Listo", del ? "Saliendo a reparto." : "Ya puedes retirarlo."];
-  return ["Entregado", ""];
+  return del ? ["En camino", "Tu pedido salió a reparto."] : ["Entregado", ""];
 }
 const ETA = { retiro: 25, delivery: 40 };
 const RATE = { n: null, stars: {}, comments: {}, busy: false };
@@ -3919,7 +3919,7 @@ function renderTicket(d){
   const wait = st < 0, ls = d.lineas || [], sumP = ls.reduce((a, l) => a + l.qty * l.price, 0), o = tkGet();
   const tit = wait ? (d.estado === "rechazado" ? "No confirmado" : "En espera") : (h === "En preparación" ? "Preparando" : h), cls = d.estado === "en_cocina" ? "coc" : d.estado === "listo" ? "lis" : d.estado === "entregado" ? "ent" : d.estado === "rechazado" ? "rec" : "esp";
   $("#tk").innerHTML = `<div class="tk-body"><div class="tk-ok e-${cls}"><span class="tk-code">Pedido #${esc(d.numero)}</span><h3>${esc(tit)}</h3><span class="tk-eta">${esc([sub, eta ? "Listo en ~" + eta + " min" : ""].filter(Boolean).join(" · "))}</span></div>` +
-    (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st || (i === st && st === 3) ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st || (i === st && st === 3) ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
+    (st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${(d.tipo === "delivery" ? ["Pagado", "Preparando", "Listo", "En camino"] : STAGES).map((n, i) => `<li class="${i < st || (i === st && st === 3 && d.tipo !== "delivery") ? "done" : i === st ? "cur" : ""}"><span class="dot">${i < st || (i === st && st === 3 && d.tipo !== "delivery") ? "✓" : ""}</span>${n}</li>`).join("")}</ol>` : "") +
     (wait && d.metodo !== "mp" && d.estado !== "rechazado" && o && o.wa ? `<a class="tk-wa" href="${esc(o.wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : "") +
     rateHtml(d, st) +
     `<details class="tk-det"><summary>Ver detalle</summary><div class="tk-meta"><div><span>Fecha</span><b>${esc(when)}</b></div><div><span>Entrega</span><b>${del ? "Delivery" : "Retiro en local"}</b></div>${del && d.direccion ? `<div><span>Dirección</span><b>${esc(d.direccion)}</b></div>` : ""}</div>` +
@@ -3977,7 +3977,7 @@ function renderProfile(){
     const H = histGet().filter(x => x.d);
     if (H.length){
       const SH = { en_cocina: "Preparando", listo: "Listo", entregado: "Entregado", rechazado: "No confirmado" };
-      body = H.map(x => { const y = x.d, st = isPaid(y) ? (STAGE_OF[y.estado] ?? 1) : -1, lab = SH[y.estado] || (st < 0 ? "En espera" : "Pagado"), w = new Date(y.t || x.t).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      body = H.map(x => { const y = x.d, st = isPaid(y) ? (STAGE_OF[y.estado] ?? 1) : -1, lab = (y.estado === "entregado" && y.tipo === "delivery") ? "En camino" : (SH[y.estado] || (st < 0 ? "En espera" : "Pagado")), w = new Date(y.t || x.t).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         return `<button type="button" class="pf-ord" data-pfver="${esc(x.n)}"><span class="pf-top"><b>#${esc(x.n)}</b><span class="pf-st e-${y.estado === "en_cocina" ? "coc" : y.estado === "listo" ? "lis" : y.estado === "entregado" ? "ent" : y.estado === "rechazado" ? "rec" : "esp"}">${lab}</span></span><span class="pf-sub">${esc(w)} · ${y.tipo === "delivery" ? "Delivery" : "Retiro"} · ${fmt(y.total || 0)}</span></button>`; }).join("");
     } else body = `<p class="pf-none">Aún no tienes pedidos en este dispositivo.</p>`;
   } else {
