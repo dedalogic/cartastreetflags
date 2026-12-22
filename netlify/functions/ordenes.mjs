@@ -133,7 +133,8 @@ export async function handle(req, store, env, deps = {}) {
     for (const n of idx) {
       const o = await store.get("o/" + n, { type: "json" });
       if (!o || o.reservado) continue;
-      out.push({ numero: o.numero, t: o.t, estado: o.estado, metodo: o.metodo, tipo: o.tipo, fee: o.fee || 0, total: o.total, pagado: !!o.pagoMp || ["en_cocina", "listo", "entregado"].includes(o.estado),
+      const hl = (o.hist || []).filter(h => h.text === "Marcó listo").pop(), he = (o.hist || []).filter(h => h.text === "Marcó entregado").pop();   // para el tiempo de entrega del Resumen
+      out.push({ t0: (o.pagoMp && o.pagoMp.t) || o.t, tl: hl ? hl.t : 0, te: he ? he.t : 0, numero: o.numero, t: o.t, estado: o.estado, metodo: o.metodo, tipo: o.tipo, fee: o.fee || 0, total: o.total, pagado: !!o.pagoMp || ["en_cocina", "listo", "entregado"].includes(o.estado),
         cliente: { nombre: (o.cliente || {}).nombre || "", telefono: (o.cliente || {}).telefono || "" }, lineas: (o.lineas || []).map(l => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })) });
     }
     return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out });
