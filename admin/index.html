@@ -489,6 +489,11 @@ body:has(.pbar) .toast{bottom:92px}
 .oc .nb{align-items:center}
 
 .oc .btn,.oc .btn.c1,.oc .btn.c0,.oc .btn.k,.oc .btn.s,.oc .wrow .wl,.oc .wrow .btn.wb.dvl.send{font-weight:500}
+.pfil{display:flex;align-items:center;gap:10px;padding:14px 20px 4px;flex-wrap:wrap}
+.pfil .seg2{margin:0;background:#fff;padding:4px;gap:2px;border-radius:99px;box-shadow:0 2px 12px rgba(35,35,35,.08)}
+.pfil .seg2 button{background:transparent;color:#5a554e;padding:9px 20px;border-radius:99px;border:0;font-weight:500}
+.pfil .seg2 .on{background:var(--ink);color:#fff}
+.pfil input[type=date]{height:44px;border:0;border-radius:99px;padding:0 18px;background:#fff;box-shadow:0 2px 12px rgba(35,35,35,.08);font:inherit;font-weight:500;color:var(--ink)}
 </style></head><body>
 <div class="login" id="login"><form id="lf" autocomplete="off"><img src="/logo.png" alt="Street Flags"><input id="lwho" placeholder="Tu nombre" maxlength="30" required><input id="lpin" type="password" placeholder="Clave" required><div class="err" id="lerr"></div><button class="btn" style="min-height:52px">Entrar</button></form></div>
 <div class="app" id="app" hidden>
@@ -515,7 +520,7 @@ const hh=t=>new Date(t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-dig
 const dd=t=>{const d=new Date(t),n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();return d.getTime()>=s?"Hoy "+hh(t):d.getTime()>=s-864e5?"Ayer "+hh(t):d.toLocaleDateString("es-CL",{day:"2-digit",month:"short"})+" "+hh(t)};
 const phone=t=>{t=String(t||"").replace(/\D/g,"");return t.length>=11?"+"+t.slice(0,2)+" "+t.slice(2,3)+" "+t.slice(3,7)+" "+t.slice(7):t};
 let toastT;const toast=m=>{const t=$("#ts");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)};
-const S={pin:"",who:"",rol:"",ped:[],inf:null,carta:null,menu:null,sound:true,per:"hoy",sub:"clientes",cat:"combos",rep:"30d",seen:new Set()};
+const S={pin:"",who:"",rol:"",ped:[],pf:"hoy",pDate:"",hist:[],histBusy:false,inf:null,carta:null,menu:null,sound:true,per:"hoy",sub:"clientes",cat:"combos",rep:"30d",seen:new Set()};
 const ST={pin:()=>localStorage.getItem("sf_adm_pin")||"",who:()=>localStorage.getItem("sf_adm_who")||""};
 async function api(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pin:S.pin,who:S.who,...body})});let j={};try{j=await r.json()}catch(_){}if(r.status===401){logout();throw new Error("Clave incorrecta")}if(!r.ok&&!j.pedido)throw Object.assign(new Error(j.error||"Error"),{j});return j}
 const ord=b=>api("/api/ordenes",b);
@@ -536,6 +541,12 @@ document.addEventListener("click",async e=>{
 
  const rc=e.target.closest("[data-rec]");if(rc){rc.disabled=true;try{const j=await ord({op:"recuperar",n:rc.dataset.rec});toast(j.message||"Listo");if(j.ok){await loadPed();$("#md").classList.remove("on");drawBoard()}}catch(er){toast(er.message)}rc.disabled=false}
 });
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function pfRange(){const t0=D0(Date.now()),DAY=864e5;if(S.pf==="ayer")return{a:t0-DAY,b:t0};if(S.pf==="fecha"&&/^\d{4}-\d{2}-\d{2}$/.test(S.pDate)){const a=new Date(S.pDate+"T00:00:00").getTime();return{a,b:a+DAY}}return null}
+const hoyList=()=>{const t0=D0(Date.now());return S.ped.filter(o=>o.t>=t0||!["entregado","rechazado"].includes(o.estado))};
+async function loadHist(){const r=pfRange();if(!r)return;S.histBusy=true;S.hist=[];drawBoard();try{const j=await ord({op:"list",desde:r.a,hasta:r.b});S.hist=j.pedidos||[]}catch(e){toast(e.message)}S.histBusy=false;drawBoard()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pf]");if(!b)return;S.pf=b.dataset.pf;if(S.pf==="fecha"&&!S.pDate)S.pDate=ymd(Date.now());if(S.pf==="hoy"){S.hist=[];drawBoard()}else loadHist()});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pDate"&&e.target.value){S.pDate=e.target.value;loadHist()}});
 async function loadPed(){const j=await ord({op:"list"});S.ped=j.pedidos||[];S.rol=j.rol;return S.ped}
 async function loadInf(force){if(S.inf&&!force&&Date.now()-S.inf.t<60000)return S.inf.d;const j=await ord({op:"informe"});S.inf={t:Date.now(),d:j.pedidos||[]};return S.inf.d}
 /* ---- sesión ---- */
@@ -553,7 +564,7 @@ function alarm(){if(S.sound&&nuevos().length)beep(1)}
 function bellIc(){$("#bell").classList.toggle("off",!S.sound);$("#bell").innerHTML=S.sound?'<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M18.7491 9.70957V9.00496C18.7491 5.13623 15.7274 2 12 2C8.27256 2 5.25087 5.13623 5.25087 9.00496V9.70957C5.25087 10.5552 5.00972 11.3818 4.5578 12.0854L3.45036 13.8095C2.43882 15.3843 3.21105 17.5249 4.97036 18.0229C9.57274 19.3257 14.4273 19.3257 19.0296 18.0229C20.789 17.5249 21.5612 15.3843 20.5496 13.8095L19.4422 12.0854C18.9903 11.3818 18.7491 10.5552 18.7491 9.70957Z"/><path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19"/></g></svg>':'<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M18.7491 9.70957V9.00496C18.7491 5.13623 15.7274 2 12 2C8.27256 2 5.25087 5.13623 5.25087 9.00496V9.70957C5.25087 10.5552 5.00972 11.3818 4.5578 12.0854L3.45036 13.8095C2.43882 15.3843 3.21105 17.5249 4.97036 18.0229C9.57274 19.3257 14.4273 19.3257 19.0296 18.0229C20.789 17.5249 21.5612 15.3843 20.5496 13.8095L19.4422 12.0854C18.9903 11.3818 18.7491 10.5552 18.7491 9.70957Z"/><path stroke-linejoin="round" d="M10 9H14L10 13H14"/><path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19"/></g></svg>'}
 $("#bell").onclick=()=>{S.sound=!S.sound;if(S.sound)beep(1);bellIc()};bellIc();
 function badge(){const n=nuevos().length,b=$("#bdp");b.hidden=!n;b.textContent=n;document.title=(n?"("+n+") ":"")+"Street Flags · Admin"}
-async function tick(){try{loadSvc();const before=nuevos().length;await loadPed();badge();const r=cur();if(r==="pedidos"&&!drag&&!(document.activeElement&&document.activeElement.id==="dvn"))drawBoard();if(r==="inicio")drawInicio();if(nuevos().length>before&&S.sound)beep(1)}catch(_){}}
+async function tick(){try{loadSvc();const before=nuevos().length;await loadPed();badge();const r=cur();if(r==="pedidos"&&S.pf==="hoy"&&!drag&&!(document.activeElement&&document.activeElement.id==="dvn"))drawBoard();if(r==="inicio")drawInicio();if(nuevos().length>before&&S.sound)beep(1)}catch(_){}}
 /* ---- rutas ---- */
 const TITLES={inicio:"Inicio",pedidos:"Pedidos",carta:"Carta",resumen:"Resumen",clientes:"Clientes",pago:"Pago online",sin:"Compras sin terminar",log:"Historial"};
 const cur=()=>{const r=(location.hash||"#inicio").slice(1);return TITLES[r]?r:"inicio"};
@@ -598,9 +609,11 @@ function card(o,i){const c=o.cliente||{},LN=(o.lineas||[]),open=!!S.exp[o.numero
    const bd=dl?`<button type="button" class="wl dvl${dvDone(o.numero)?" done":""}" data-dv="${o.numero}">${IC_WA}Delivery</button>`:"";
    return bc||bd?`<div class="wrow">${bc}${bd}</div>`:""})()+`<div class="acts"><button class="btn s c1" data-a="listo" data-n="${o.numero}">Marcar listo</button></div>`;
  else if(i===2)b=`<div class="acts"><button class="btn s k wa" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button></div>`;
- return `<div class="oc" draggable="true" data-n="${o.numero}" data-i="${i}"><div class="nh"><b>#${o.numero}</b>${tags}</div><div class="ns"><i class="sd" style="background:${COLS[i][1]}"></i>${STL[i]}<small>${hh(o.t)}</small></div><div class="nlist">${items}</div><div class="ncu"><b>${esc(c.nombre||"")}</b><span>${fmt(o.total)}</span></div>${b}</div>`}
+ if(S.pf!=="hoy")b="";
+ return `<div class="oc" draggable="${S.pf==="hoy"}" data-n="${o.numero}" data-i="${i}"><div class="nh"><b>#${o.numero}</b>${tags}</div><div class="ns"><i class="sd" style="background:${COLS[i][1]}"></i>${STL[i]}<small>${hh(o.t)}</small></div><div class="nlist">${items}</div><div class="ncu"><b>${esc(c.nombre||"")}</b><span>${fmt(o.total)}</span></div>${b}</div>`}
 function drawBoard(){if(cur()!=="pedidos")return;const v=$("#v");const keep=v.querySelector(".board")?[...v.querySelectorAll(".cards")].map(x=>x.scrollTop):[];
- v.innerHTML='<div class="bwrap"><div class="svc" id="svc"></div><div class="board">'+COLS.map((k,i)=>{const L=S.ped.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">Vacío</div>'}</div></div>`}).join("")+'</div></div>';drawSvc();
+ const PL=S.pf==="hoy"?hoyList():S.hist,pf=S.pf;
+ v.innerHTML='<div class="bwrap"><div class="svc" id="svc"></div><div class="pfil"><div class="seg2">'+[["hoy","Hoy"],["ayer","Ayer"],["fecha","Fecha"]].map(([k,l])=>`<button type="button" data-pf="${k}" class="${pf===k?"on":""}">${l}</button>`).join("")+'</div>'+(pf==="fecha"?`<input type="date" id="pDate" value="${esc(S.pDate||ymd(Date.now()))}" max="${ymd(Date.now())}" aria-label="Día">`:"")+'</div><div class="board">'+COLS.map((k,i)=>{const L=PL.filter(k[2]).sort((a,b)=>i===3?b.t-a.t:a.t-b.t);return `<div class="col" data-i="${i}" style="--cc:${k[1]}"><div class="ch"><b>${k[0]}</b><i>${L.length}</i></div><div class="cards">${L.map(o=>card(o,i)).join("")||'<div class="empty">'+(S.pf!=="hoy"&&S.histBusy?"Cargando…":"Vacío")+'</div>'}</div></div>`}).join("")+'</div></div>';drawSvc();
  v.querySelectorAll(".cards").forEach((x,i)=>x.scrollTop=keep[i]||0);badge()}
 async function mover(n,op,extra){const o=S.ped.find(x=>x.numero===n);if(!o)return;
  if(op==="rechazar"&&!confirm("¿Rechazar el pedido #"+n+"?"))return;
@@ -645,7 +658,7 @@ function acciones(o){const i=COLS.findIndex(k=>k[2](o));
  if(i===0)return o.estado==="enviando"?"":`<button class="btn c0" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}`;
  if(i===1)return (!o.avisado&&(o.cliente||{}).telefono?`<button class="btn o avs" data-a="avisar" data-n="${o.numero}">${IC_WA}Avisar al cliente</button>`:"")+`<button class="btn c1" data-a="listo" data-n="${o.numero}">Marcar listo</button>`;
  if(i===2)return `<button class="btn k wa" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button>`;return ""}
-function detalle(n){const o=S.ped.find(x=>x.numero===n);if(!o)return;const c=o.cliente||{};
+function detalle(n){const o=S.ped.find(x=>x.numero===n)||S.hist.find(x=>x.numero===n);if(!o)return;const c=o.cliente||{};
  const del=o.tipo==="delivery",ap=(o.hist||[]).find(h=>/aprob|cocina/i.test(h.text)),pt=o.pagoMp&&o.pagoMp.t;
  const li=l=>{const m=(S.mi&&S.mi[l.id])||{},pr=String(l.name||"").split(" · "),sub=pr.slice(1).join(" · ")||(l.pick?"Elección: "+l.pick:"");
   return `<div class="od-i">${m.img?`<img src="/${esc(m.img)}" alt="" onerror="this.outerHTML='<span class=&quot;ph&quot;></span>'">`:`<span class="ph"></span>`}<div><b><i>${l.qty}×</i> ${esc(pr[0])}</b>${sub?`<small>${esc(sub)}</small>`:""}</div><b class="opr">${fmt(l.qty*l.price)}</b></div>`};

@@ -161,6 +161,17 @@ export async function handle(req, store, env, deps = {}) {
       return J(200, { ok: false, message: "Mercado Pago no lo tiene aprobado y acreditado todavía." });
     } catch (e) { return J(502, { ok: false, error: "No se pudo consultar Mercado Pago." }); }
   }
+  if (b.op === "list" && Number.isFinite(Number(b.desde)) && Number.isFinite(Number(b.hasta))) {   // pedidos de un día (historial por fecha)
+    const d = Number(b.desde), h = Math.min(Number(b.hasta), d + 3 * 864e5), idx = (await store.get("idx", { type: "json" })) || [], out = [];
+    for (const n of idx) {   // idx va del más nuevo al más antiguo
+      const o = await store.get("o/" + n, { type: "json" });
+      if (!o || o.reservado) continue;
+      if (o.t >= h) continue;
+      if (o.t < d) break;
+      out.push(o);
+    }
+    return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out.sort((a, b) => b.t - a.t).map(completo) });
+  }
   if (b.op === "list") return J(200, { ok: true, rol, ahora: Date.now(), pedidos: (await listar(store)).map(completo) });
 
   const n = clean(b.n, 8), o = /^\d{4,8}$/.test(n) ? await store.get("o/" + n, { type: "json" }) : null;
