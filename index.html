@@ -2724,6 +2724,25 @@ let cart = {};
 try { cart = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ cart = {}; }
 
 /* clave del pedido: plato | formato | combo(0/1) | opción elegida | bebida 1.5 L (-1 si no aplica) */
+const QUITAR = {
+  "crunchy-one":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "honey-mustang":["Queso Cheddar","Cebolla Blanca","Pepinillo"],
+  "tercio-libra":["Queso Cheddar","Tocino","Cebolla","Pepinillo"],
+  "fantastic":["Queso Cheddar","Lechuga","Tomate","Cebolla Caramelizada","Pepinillo"],
+  "bacon-master":["Queso Cheddar","Tocino","Pepinillo"],
+  "street-classic":["Queso Cheddar","Lechuga","Tomate","Pepinillo","Cebolla Blanca"],
+  "cheddar-melt":["Queso Cheddar","Cebolla","Pepinillo"],
+  "smoky-crunch":["Queso Cheddar","Cebolla Crispy","Lechuga","Tomate"],
+  "big-mick":["Queso Cheddar","Lechuga","Tomate","Tocino","Pepinillo"],
+  "slaw-chicken":["Queso Cheddar","Cole Slaw","Pepinillo"],
+  "classic-chicken":["Tomate","Lechuga","Queso Cheddar","Tocino"],
+  "crispy-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "avocado-chicken":["Queso Cheddar","Cebolla","Tomate","Palta"],
+  "red-onion-chicken":["Queso Cheddar","Cebolla Morada","Pepinillo"],
+  "bbq-bacon-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "cesar-chicken":["Queso Cheddar","Lechuga","Tomate","Queso Parmesano"]
+};
+const sinTxt = a => a.map(n => "sin " + n.toLowerCase());
 function parseKey(k){
   const parts = k.split("|"), [id, o, c, p, v] = parts; const it = IDX[id]; if (!it) return null;
   const oi = +o || 0, pi = p === undefined ? -1 : +p, vi = v === undefined ? -1 : +v;
@@ -3268,25 +3287,6 @@ function decExtra(x){
   shCtx.limit = -1; track("extra_removed",{parent_product_id:shCtx.id,extra_id:x,extra_name:IDX[x].name}); refreshStep();
 }
 const qCtrl = (id, q, full, sauce) => sauce && !q ? `<button type="button" class="qp sh-extra st-add" data-sh-extra="${esc(id)}" aria-disabled="${full}">Agregar · ${fmt(IDX[id].price)}</button>` : `${q ? `<button type="button" class="qm" data-sh-dec="${esc(id)}" aria-label="Quitar uno de ${esc(IDX[id].name)}">−</button><span class="qn" aria-live="polite">${q}</span>` : ""}<button type="button" class="qp sh-extra" data-sh-extra="${esc(id)}" aria-disabled="${full}" aria-label="Agregar ${q ? "uno más de " : ""}${esc(IDX[id].name)}">+</button>`;
-const QUITAR = {
-  "crunchy-one":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "honey-mustang":["Queso Cheddar","Cebolla Blanca","Pepinillo"],
-  "tercio-libra":["Queso Cheddar","Tocino","Cebolla","Pepinillo"],
-  "fantastic":["Queso Cheddar","Lechuga","Tomate","Cebolla Caramelizada","Pepinillo"],
-  "bacon-master":["Queso Cheddar","Tocino","Pepinillo"],
-  "street-classic":["Queso Cheddar","Lechuga","Tomate","Pepinillo","Cebolla Blanca"],
-  "cheddar-melt":["Queso Cheddar","Cebolla","Pepinillo"],
-  "smoky-crunch":["Queso Cheddar","Cebolla Crispy","Lechuga","Tomate"],
-  "big-mick":["Queso Cheddar","Lechuga","Tomate","Tocino","Pepinillo"],
-  "slaw-chicken":["Queso Cheddar","Cole Slaw","Pepinillo"],
-  "classic-chicken":["Tomate","Lechuga","Queso Cheddar","Tocino"],
-  "crispy-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "avocado-chicken":["Queso Cheddar","Cebolla","Tomate","Palta"],
-  "red-onion-chicken":["Queso Cheddar","Cebolla Morada","Pepinillo"],
-  "bbq-bacon-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
-  "cesar-chicken":["Queso Cheddar","Lechuga","Tomate","Queso Parmesano"]
-};
-const sinTxt = a => a.map(n => "sin " + n.toLowerCase());
 const screensOf = it => [it.extras ? "extras" : "", it.sauces ? "sauces" : ""].filter(Boolean);
 const sauceMsg = it => {
   if (it.sauceMsg) return it.sauceMsg;
