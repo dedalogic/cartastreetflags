@@ -501,6 +501,7 @@ body:has(.pbar) .toast{bottom:92px}
 .mz-don{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.mz-leg{display:flex;flex-direction:column;gap:9px;font-size:14px;flex:1;min-width:140px}.mz-leg div{display:flex;align-items:center;gap:9px}.mz-leg i{width:11px;height:11px;border-radius:50%;flex:none}.mz-leg b{margin-left:auto}.mz-leg small{color:var(--mut);min-width:24px;text-align:right}
 .mz-tk{gap:14px}.mz-sep{border-top:1px solid var(--line);padding-top:12px}
 .mz-note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.mzc .rs-top .row{gap:12px;padding:8px 16px 8px 8px}.mzc .rs-top .row span{flex:1;min-width:0}.mz-th{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#fff}
 @media(max-width:820px){.mz-hm .h{font-size:10px}.mz-hm{gap:3px}}
 .mzc .hd .tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.mzc .hd .tabs::-webkit-scrollbar{display:none}.mzc .hd .tabs button{white-space:nowrap;flex:none}
 </style></head><body>
@@ -862,7 +863,7 @@ async function vResumen(){const inf=await loadInf(true);try{await loadMenu()}cat
  <div class="g g2"><div class="card"><h3>Ventas ${single?"por hora":"por día"}</h3>${rsChart(arr,mx)}</div>
  <div class="card"><h3>Llegaron a pagar</h3><div class="rs-p t1"><div><small>Iniciaron compra</small><b>${u}</b></div><div><small>Terminaron su compra</small><b>${n}</b></div></div><div class="pb"><i style="width:${Math.round(n/Math.max(1,u)*100)}%"></i></div><small class="mut">${Math.round(n/Math.max(1,u)*100)}% terminó</small></div></div>
  <div class="g g3"><div class="card"><h3>Delivery y retiro</h3><div class="rs-p t2"><div><small><i class="dt"></i>Delivery</small><b>${del.length} · ${pctR(del.length,n)}%</b></div><div><small><i class="dt sk"></i>Retiro en local</small><b>${ret.length} · ${pctR(ret.length,n)}%</b></div></div><div class="pb sk"><i style="width:${del.length/n*100}%"></i></div></div>
- <div class="card rs-top"><h3>Más vendidos</h3>${top.map(t=>`<div class="row" style="--w:${Math.max(12,Math.round(t.q/top[0].q*100))}%"><span>${esc(t.name)}</span><b>${t.q}</b></div>`).join("")}</div></div>
+ <div class="card rs-top"><h3>Más vendidos</h3>${top.map(t=>`<div class="row" style="--w:${Math.max(12,Math.round(t.q/top[0].q*100))}%">${phImg({id:t.id},"mz-th")||'<i class="mz-th"></i>'}<span>${esc(t.name)}</span><b>${t.q}</b></div>`).join("")}</div></div>
  ${R.span>1?`<div class="card" style="margin-bottom:16px"><h3>Cuándo piden</h3>${heat}<p class="mz-note">Cantidad de pedidos por día y hora. Más rosado es más pedidos. Hora punta: ${DOWR[best[0]]} a las ${HRS[best[1]]}:00 (${grid[best[0]][best[1]]} pedidos).</p></div>`:""}
  <div class="g g3"><div class="card"><h3>Quién compra</h3>${mzDonut([["Mujeres",gF.length,MZ.pink],["Hombres",gM.length,MZ.ink],["No identificado",gX.length,MZ.g2]])}<p class="mz-note">Estimado por el primer nombre del cliente. No es exacto.</p></div>
  <div class="card"><h3>Tipo de producto</h3>${mzDonut(Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[k,v,CC[i%CC.length]]))}<p class="mz-note">Unidades vendidas, por categoría de la carta.</p></div></div>
