@@ -75,6 +75,7 @@ export async function crearPedidoToteat(b, e) {
     const m = DATA.grupos[code] ? (tipo ? modificador(code, tipo, pick) : (AUTO[id] ? modificador(code, "auto") : null)) : null;
     if (m) mods.push({ productCode: m.code, quantity: qty, name: m.name, price: 0, comment: "" });
     else if (tipo) base.comment = (tipo === "side" ? "con " : "salsa ") + pick; // sin modificador en Toteat: va como observación
+    if (Array.isArray(l.sin) && l.sin.length) base.comment = (base.comment ? base.comment + " | " : "") + l.sin.slice(0, 8).map(x => "SIN " + clean(x, 30).toUpperCase()).join(", "); // ingredientes quitados: salen en la comanda
     if (/plancha/i.test(String(l.name))) base.comment = (base.comment ? base.comment + " | " : "") + "POLLO A LA PLANCHA"; // el pollo apanado es el estándar
     if (code === "TOTEATDVYERROR") sinCodigo.push(clean(l.name, 60));
     principales.push({ base, mods, ofreceExtras: (DATA.grupos[code] || []).includes("BA.010"), plano: clean(l.name, 260) });

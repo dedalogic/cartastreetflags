@@ -1805,6 +1805,11 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 .rerr{margin:0;color:#c0392b;font-size:13px;min-height:0}.rerr:empty{display:none}
 .pv-center{gap:10px}.pv-alt{margin-top:22px;height:50px;padding:0 26px;border:0;border-radius:999px;background:#141313;color:#fff;font:700 16px Inter,sans-serif}.pv-note{font-size:13px!important;color:#9a9486!important;margin:2px 0 0!important}.pv-lnk{margin-top:18px;border:0;background:none;color:#6b6559;font:600 14px Inter,sans-serif;text-decoration:underline;padding:8px}
 .pv h2:focus,.pv h2:focus-visible{outline:none!important}
+.sin{margin:6px 0 26px}
+.sin h4{font-size:20px;font-weight:800;color:#232323;margin:0 0 14px;letter-spacing:-.3px}
+.sin .r{display:flex;flex-wrap:wrap;gap:10px}
+.sin button{border:1.5px solid #D9D5CC;background:transparent;padding:0 18px;height:44px;border-radius:99px;color:#232323;font:inherit;font-size:16px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sin button.on{color:#A5A5A5;border-color:#E6E2D9;text-decoration:line-through;text-decoration-thickness:2px}
 </style>
 <script src="analytics-config.js"></script>
 <script>
@@ -2729,7 +2734,9 @@ function parseKey(k){
   if (needs && (vi < 0 || !drinkChoices(it, oi, ci)[vi])) return null;
   const bi = (it.bundleChoices || []).map((g, i) => { const n = +(parts[5+i] ?? -1); return Number.isInteger(n) && n >= 0 && g.list[n] ? n : -1; });
   if (it.bundleChoices && bi.some(n => n < 0)) return null;
-  return { it, oi, ci, pi, vi, bi };
+  const qk = parts.find(x => x[0] === "~"), ql = QUITAR[id] || [];
+  const si = qk ? qk.slice(1).split(",").map(Number).filter((n, i, a) => Number.isInteger(n) && ql[n] && a.indexOf(n) === i).sort((a, b) => a - b).map(n => ql[n]) : [];
+  return { it, oi, ci, pi, vi, bi, si };
 }
 Object.keys(cart).forEach(k => { if (!parseKey(k)) delete cart[k]; });
 
@@ -2833,13 +2840,14 @@ function miniBlock(){ const it = IDX["drink-mini"], dl = drinkChoices(it, 0, 0);
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch(e){} }
 function lines(){
   return Object.entries(cart).map(([k, qty]) => {
-    const { it, oi, ci, pi, vi, bi } = parseKey(k), cb = comboOf(it, oi);
+    const { it, oi, ci, pi, vi, bi, si } = parseKey(k), cb = comboOf(it, oi);
     const parts = [
       it.options ? it.options[oi].label + (servingLabel(it, oi) ? " · " + servingLabel(it, oi) : "") : "",
       ci ? "Combo: " + cb.desc.replace(/^\+\s*/, "") : "",
       it.pick ? (it.pick.short || it.pick.label) + ": " + it.pick.list[pi] : "",
       vi >= 0 ? "Bebida: " + drinkDisplay(it, oi, ci, vi) : "",
-      ...(it.bundleChoices || []).map((g, i) => bi && bi[i] >= 0 ? (g.short || g.label) + ": " + g.list[bi[i]] : "")
+      ...(it.bundleChoices || []).map((g, i) => bi && bi[i] >= 0 ? (g.short || g.label) + ": " + g.list[bi[i]] : ""),
+      ...(si && si.length ? sinTxt(si).map(x => x.charAt(0).toUpperCase() + x.slice(1)) : [])
     ].filter(Boolean);
     return { k, it, qty, parts, price: unitPrice(it, oi, ci, pi), pi, vi, thumb: photoSrc(it, pi) };
   });
@@ -3029,7 +3037,7 @@ function upgrade(k){
   $("#live").textContent = "Combo agregado: " + IDX[id].name;
 }
 
-function add(id, viaSuggestion, cOver, vOver, bOver){
+function add(id, viaSuggestion, cOver, vOver, bOver, sOver){
   if (!isProductAvailable(id)) return;
   if (id === "drink-mini" && miniBlocked()) return;
   const it = IDX[id], s = S(id), card = document.querySelector('.item[data-id="' + id + '"]');
@@ -3047,7 +3055,8 @@ function add(id, viaSuggestion, cOver, vOver, bOver){
   const c = cOver !== undefined ? cOver : ((PRE() && s.c && comboOf(it, o)) ? 1 : 0);
   const v = vOver === undefined ? -1 : vOver;
   const b = Array.isArray(bOver) ? bOver : [];
-  const k = [id, o, c, p, v, ...b].join("|");
+  const ql = QUITAR[id] || [], sq = (Array.isArray(sOver) ? sOver : []).map(n => ql.indexOf(n)).filter(n => n >= 0).sort((a, b) => a - b);
+  const k = [id, o, c, p, v, ...b, ...(sq.length ? ["~" + sq.join(",")] : [])].join("|");
   cart[k] = (cart[k] || 0) + 1;
   save(); renderCart(); feedback(id);
   track("product_add", {
@@ -3082,6 +3091,7 @@ function change(k, d){
 }
 
 document.addEventListener("click", e => {
+  const sinB = e.target.closest("[data-sh-sin]"); if (sinB && shCtx){ const n = sinB.dataset.shSin, i = shCtx.sin.indexOf(n); if (i >= 0) shCtx.sin.splice(i, 1); else shCtx.sin.push(n); const on = shCtx.sin.indexOf(n) >= 0; sinB.classList.toggle("on", on); sinB.setAttribute("aria-pressed", String(on)); track(on ? "ingredient_removed" : "ingredient_restored", { product_id: shCtx.id, ingredient: n }); return; }
   const decB = e.target.closest("[data-sh-dec]"); if (decB && shCtx){ decExtra(decB.dataset.shDec); return; }
   const extraRow = e.target.closest(".sh-extra[data-sh-extra]");
   if (extraRow && shCtx){ toggleExtra(extraRow.dataset.shExtra); return; }
@@ -3157,7 +3167,7 @@ document.addEventListener("click", e => {
     drawSheet(); return;
   }
   if (t.hasAttribute("data-sh-prev") && shCtx){ shCtx.step = Math.max(0, (shCtx.step || 0) - 1); drawSheet(); const f = $('[data-sh-bundle-group="' + shCtx.step + '"]'); if (f) f.focus(); return; }
-  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return; }
+  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle, sx.sin); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return; }
   if (t.hasAttribute("data-opt") && card){
     const it = IDX[card.dataset.id], s = S(it.id);
     s.o = +t.dataset.opt; pressOnly(t); syncCard(card);
@@ -3258,6 +3268,25 @@ function decExtra(x){
   shCtx.limit = -1; track("extra_removed",{parent_product_id:shCtx.id,extra_id:x,extra_name:IDX[x].name}); refreshStep();
 }
 const qCtrl = (id, q, full, sauce) => sauce && !q ? `<button type="button" class="qp sh-extra st-add" data-sh-extra="${esc(id)}" aria-disabled="${full}">Agregar · ${fmt(IDX[id].price)}</button>` : `${q ? `<button type="button" class="qm" data-sh-dec="${esc(id)}" aria-label="Quitar uno de ${esc(IDX[id].name)}">−</button><span class="qn" aria-live="polite">${q}</span>` : ""}<button type="button" class="qp sh-extra" data-sh-extra="${esc(id)}" aria-disabled="${full}" aria-label="Agregar ${q ? "uno más de " : ""}${esc(IDX[id].name)}">+</button>`;
+const QUITAR = {
+  "crunchy-one":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "honey-mustang":["Queso Cheddar","Cebolla Blanca","Pepinillo"],
+  "tercio-libra":["Queso Cheddar","Tocino","Cebolla","Pepinillo"],
+  "fantastic":["Queso Cheddar","Lechuga","Tomate","Cebolla Caramelizada","Pepinillo"],
+  "bacon-master":["Queso Cheddar","Tocino","Pepinillo"],
+  "street-classic":["Queso Cheddar","Lechuga","Tomate","Pepinillo","Cebolla Blanca"],
+  "cheddar-melt":["Queso Cheddar","Cebolla","Pepinillo"],
+  "smoky-crunch":["Queso Cheddar","Cebolla Crispy","Lechuga","Tomate"],
+  "big-mick":["Queso Cheddar","Lechuga","Tomate","Tocino","Pepinillo"],
+  "slaw-chicken":["Queso Cheddar","Cole Slaw","Pepinillo"],
+  "classic-chicken":["Tomate","Lechuga","Queso Cheddar","Tocino"],
+  "crispy-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "avocado-chicken":["Queso Cheddar","Cebolla","Tomate","Palta"],
+  "red-onion-chicken":["Queso Cheddar","Cebolla Morada","Pepinillo"],
+  "bbq-bacon-chicken":["Queso Cheddar","Tocino","Cebolla Crispy"],
+  "cesar-chicken":["Queso Cheddar","Lechuga","Tomate","Queso Parmesano"]
+};
+const sinTxt = a => a.map(n => "sin " + n.toLowerCase());
 const screensOf = it => [it.extras ? "extras" : "", it.sauces ? "sauces" : ""].filter(Boolean);
 const sauceMsg = it => {
   if (it.sauceMsg) return it.sauceMsg;
@@ -3325,7 +3354,8 @@ function screenHTML(it, stage, q, body, hint){
 }
 function stepHTML(it, kind){
   const q = kind === "sauces" ? sauceMsg(it) : "Dale tu toque personal";
-  const out = screenHTML(it, kind, q, groupHTML(it, it[kind]), kind === "sauces" ? hintOf(it, kind) : undefined);
+  const qt = kind === "extras" && QUITAR[it.id] ? `<div class="sin"><h4>¿Quieres quitar algo?</h4><div class="r">${QUITAR[it.id].map(n => `<button type="button" data-sh-sin="${esc(n)}" aria-pressed="${shCtx.sin.indexOf(n) >= 0}" class="${shCtx.sin.indexOf(n) >= 0 ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>` : "";
+  const out = screenHTML(it, kind, q, qt + groupHTML(it, it[kind]), kind === "sauces" ? hintOf(it, kind) : undefined);
   return out;
 }
 
@@ -3429,7 +3459,7 @@ function openSheet(id){
   if (it.pickInSheet) s.p = (it.pick && it.pick.preselect) ? 0 : -1;
   else if (it.pick && s.p < 0) return add(id);
   if (it.pickInSheet && s.p === 0){ const cd = document.querySelector('.item[data-id="' + id + '"]'); if (cd){ swapPhoto(cd); syncCard(cd); } }
-  shCtx = { id, c:0, ex:{}, allG:{}, limit:-1, drink:-1, bundle:(it.bundleChoices || []).map(() => -1), step:0, invalid:"", stage:it.pickInSheet ? "pick" : (needsCustomize(it, it.options ? s.o : 0) ? "customize" : (screensOf(it)[0] || "customize")) }; shFrom = document.activeElement; drawSheet();
+  shCtx = { id, c:0, sin:[], ex:{}, allG:{}, limit:-1, drink:-1, bundle:(it.bundleChoices || []).map(() => -1), step:0, invalid:"", stage:it.pickInSheet ? "pick" : (needsCustomize(it, it.options ? s.o : 0) ? "customize" : (screensOf(it)[0] || "customize")) }; shFrom = document.activeElement; drawSheet();
   $("#shbd").hidden = false; const sh = $("#sheet"); sh.hidden = false; sh.scrollTop = 0; sh.classList.remove("in"); void sh.offsetWidth; sh.classList.add("in");
   const f = it.pickInSheet ? ($('[data-sh-pick][aria-checked="true"]') || $('[data-sh-pick]')) : ($('[data-sh-c="0"]') || $("[data-sh-bundle-group=\"0\"]") || $("[data-sh-add]")); if (f) f.focus();
 }
@@ -3782,6 +3812,7 @@ $("#send").addEventListener("click", () => {
     if (pk) bits.push((pk.msg !== undefined ? pk.msg : "salsa ") + pk.list[parsed.pi]);
     if (parsed.it.bundleChoices && parsed.bi) parsed.it.bundleChoices.forEach((g, i) => { if (parsed.bi[i] >= 0) bits.push((g.short || g.label) + ": " + g.list[parsed.bi[i]]); });
     if (parsed.ci) bits.push("combo");
+    if (parsed.si && parsed.si.length) bits.push(...sinTxt(parsed.si));
     if (parsed.vi >= 0) bits.push(drinkDisplay(parsed.it, parsed.oi, parsed.ci, parsed.vi));
     return l.qty + "x " + bits.join(", ") + " " + fmt(l.qty * l.price);
   };
@@ -3805,7 +3836,7 @@ $("#send").addEventListener("click", () => {
   ].filter(x => x !== null).join("\n");
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
   const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
-  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
+  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], sin: ps ? ps.si : [], id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PAYMODE === "mp" && !PRUEBA.key){
     const em = $("#cemail").value.trim();
     if (/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)) cliente.email = em;
