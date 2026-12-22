@@ -18,6 +18,12 @@ export async function getMpOrder(id, env){
   if (!r.ok) throw new Error("Mercado Pago respondió " + r.status);
   return r.data;
 }
+// Medio con que se pagó (tarjeta crédito/débito, dinero en cuenta, transferencia, etc.), tomado del pago real de Mercado Pago.
+export function medioOf(m){
+  const p = (m && m.payment_method_id) ? m : (((m && m.transactions && m.transactions.payments) || [])[0] || {});
+  const pm = p.payment_method || {};
+  return { id: String(p.payment_method_id || pm.id || "").slice(0, 40), tipo: String(p.payment_type_id || pm.type || "").slice(0, 40) };
+}
 export function paidAmountOf(m){
   if (m && m.total_paid_amount != null && m.total_paid_amount !== "") return Number(m.total_paid_amount);
   const p = (m && m.transactions && m.transactions.payments) || [];
@@ -48,7 +54,7 @@ export async function conciliar(store, mpOrder, env, enviar){
   if (o.pagoMp) return { outcome: "already", pedido: o };
   const claim = await store.setJSON("pago/" + n, { t: Date.now() }, { onlyIfNew: true });   // solo uno (webhook o pago directo) envía a cocina
   if (claim && claim.modified === false) return { outcome: "already", pedido: o };
-  o.pagoMp = { id: mpOrder.id, t: Date.now(), monto: paid };
+  o.pagoMp = { id: mpOrder.id, t: Date.now(), monto: paid, medio: mpOrder.medio || medioOf(mpOrder) };
   o.hist = o.hist || []; o.hist.push({ t: Date.now(), who: "Mercado Pago", text: "Pago recibido " + Math.round(paid) });
   await store.setJSON("o/" + n, o);
   await enviarACocina(store, o, env, "Mercado Pago", enviar);
@@ -63,7 +69,7 @@ export async function conciliarPago(store, paymentId, env, deps = {}){
 }
 export async function conciliarPagoData(store, pay, env, enviar){
   if (pay.status !== "approved") return { outcome: "ignored", status: pay.status };
-  return conciliar(store, { id: pay.id, external_reference: pay.external_reference, status: "processed", status_detail: "accredited", total_paid_amount: pay.transaction_amount }, env, enviar);
+  return conciliar(store, { id: pay.id, external_reference: pay.external_reference, status: "processed", status_detail: "accredited", total_paid_amount: pay.transaction_amount, medio: medioOf(pay) }, env, enviar);
 }
 
 const DECLINES = {

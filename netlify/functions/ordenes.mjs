@@ -10,7 +10,7 @@ import { PRECIOS, FEES } from "./_precios.mjs";
 import { servicio, cambiarPausa, mensajeCierre } from "./_horario.mjs";
 import { crearPedidoToteat } from "./_toteat.mjs";
 import { enviarACocina } from "./_pedidos.mjs";
-import { mpFetch, conciliarPagoData } from "./_mp.mjs";
+import { mpFetch, conciliarPagoData, medioOf } from "./_mp.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -133,10 +133,25 @@ export async function handle(req, store, env, deps = {}) {
     for (const n of idx) {
       const o = await store.get("o/" + n, { type: "json" });
       if (!o || o.reservado) continue;
-      out.push({ numero: o.numero, t: o.t, estado: o.estado, metodo: o.metodo, tipo: o.tipo, fee: o.fee || 0, total: o.total, pagado: !!o.pagoMp || ["en_cocina", "listo", "entregado"].includes(o.estado),
+      out.push({ numero: o.numero, t: o.t, estado: o.estado, metodo: o.metodo, tipo: o.tipo, fee: o.fee || 0, total: o.total, pagado: !!o.pagoMp || ["en_cocina", "listo", "entregado"].includes(o.estado), medio: o.pagoMp && o.pagoMp.medio ? o.pagoMp.medio : null, sinMedio: !!(o.pagoMp && !o.pagoMp.medio),
         cliente: { nombre: (o.cliente || {}).nombre || "", telefono: (o.cliente || {}).telefono || "" }, lineas: (o.lineas || []).map(l => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })) });
     }
     return J(200, { ok: true, rol, ahora: Date.now(), pedidos: out });
+  }
+  if (b.op === "medios") {   // completa el medio de pago de pedidos viejos consultando Mercado Pago (hasta 25 por vez, solo admin)
+    if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
+    const idx = (await store.get("idx", { type: "json" })) || [];
+    let hechos = 0, faltan = 0;
+    for (const n of idx.slice().reverse()) {
+      const o = await store.get("o/" + n, { type: "json" });
+      if (!o || o.reservado || !o.pagoMp || o.pagoMp.medio || !o.pagoMp.id) continue;
+      if (hechos >= 25) { faltan++; continue; }
+      const r = await mpFetch("/v1/payments/" + encodeURIComponent(o.pagoMp.id), {}, env);
+      o.pagoMp.medio = r.ok && r.data ? medioOf(r.data) : { id: "", tipo: "" };
+      if (r.ok || r.status === 404) await store.setJSON("o/" + n, o);
+      hechos++;
+    }
+    return J(200, { ok: true, hechos, faltan });
   }
   if (b.op === "cuentas") {   // registro de clientes con Google (solo admin)
     if (rol !== "admin") return J(403, { ok: false, error: "Solo el administrador." });
