@@ -1,6 +1,6 @@
-// Horario de pedidos online (hora de Chile): abre 12:00, cierra 23:45 todos los días.
+// Horario de pedidos online (hora de Chile): abre 12:00, cierra 23:30 todos los días.
 // Pausa manual: máximo 25 minutos por día, solo dentro del horario. El tiempo corre mientras está pausado.
-export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 45, PAUSA_MS = 25 * 60000;
+export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 30, PAUSA_MS = 25 * 60000;
 // Excepciones por fecha (feriados, cierres especiales): EXC["AAAA-MM-DD"] = { abre, cierra } en minutos.
 const EXC = {
   "2026-12-24": { cierra: 16 * 60 + 30 },
