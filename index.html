@@ -352,8 +352,8 @@ body.has-sug{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .sh-opt .tx small{font-size:12px;color:var(--muted)}
 .sh-opt i{font-style:normal;font-size:14px;font-weight:600}
 .sh-opt.sh-extra[data-selected="true"]{border-color:var(--text);background:rgba(255,255,255,.08)}
-.sh-opt.dbl{border:1.5px solid var(--pink);background:rgba(255,86,167,.08);min-height:68px}
-.sh-opt.dbl .tx b{font-size:18px;font-weight:700}
+.sh-opt.dbl{border:1.5px solid var(--pink);background:rgba(255,86,167,.08)}
+.sh-opt.dbl .tx b{font-weight:700}
 .sh-opt.dbl[data-selected="true"]{background:rgba(255,86,167,.16)}
 .sh-opt.sh-extra[data-selected="true"] .rd{border-color:var(--pink);background:radial-gradient(var(--pink) 45%,transparent 50%)}
 .sh-extra{cursor:pointer}
@@ -2070,7 +2070,7 @@ const SIDE = { label:"Elige tu acompañamiento", sub:"Incluido en tu hamburguesa
 const EXTRAS_COMUN = ["e-bacon","e-palta","e-cheddar","e-jalapeno","e-fries","e-crispy-onion","e-lettuce","e-tomato","e-pickle","e-slaw"];
 const EXTRAS_ALL = ["e-notmeat","e-smash"].concat(EXTRAS_COMUN);
 const EXTRAS_ALL_CH = ["e-notchicken","e-chicken"].concat(EXTRAS_COMUN);
-const EXTRAS_BURGER  = { label:"Agrega extras", all:EXTRAS_ALL, ids:["e-smash","e-bacon","e-palta","e-cheddar","e-notmeat"], top:["e-bacon","e-palta"] };
+const EXTRAS_BURGER  = { label:"Agrega extras", all:EXTRAS_ALL, ids:["e-bacon","e-palta","e-smash","e-cheddar","e-notmeat"], top:["e-bacon","e-palta"] };
 const EXTRAS_CHICKEN = { label:"Agrega extras", all:EXTRAS_ALL_CH, ids:["e-bacon","e-palta","e-cheddar","e-chicken","e-notchicken"], top:["e-bacon","e-palta"] };
 const salsas = ids => ({ label:"Agrega salsas", ids, all:SALSAS_TODAS, max:15, multi:true });
 const SAUCE_PICK = list => ({ label:"Elige tu salsa", sub:"Incluida con tu pedido", short:"Salsa", list });
@@ -3306,7 +3306,7 @@ function extraRows(it, g, ids, tops){
   const full = !!(g.max && grpSel(g) >= g.max);
   return ids.map(id => {
     const on = !!shCtx.ex[id], blocked = full && !on, top = tops && g.top && g.top.indexOf(id) >= 0, dbl = id === "e-smash";
-    if (dbl) return `<button type="button" class="sh-opt sh-extra dbl" data-sh-extra="${esc(id)}" data-selected="${on}" aria-pressed="${on}" aria-disabled="${blocked}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>Hazla doble</b><em class="sh-top">Una carne más</em></span><i>+ ${fmt(IDX[id].price)}</i></button>`;
+    if (dbl) return `<button type="button" class="sh-opt sh-extra dbl" data-sh-extra="${esc(id)}" data-selected="${on}" aria-pressed="${on}" aria-disabled="${blocked}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>Hazla doble</b></span><i>+ ${fmt(IDX[id].price)}</i></button>`;
     return `<button type="button" class="sh-opt sh-extra" data-sh-extra="${esc(id)}" data-selected="${on}" aria-pressed="${on}" aria-disabled="${blocked}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>${esc(IDX[id].name)}</b>${top ? `<em class="sh-top">Más vendido</em>` : ""}</span><i>+ ${fmt(IDX[id].price)}</i></button>`;
   }).join("");
 }
