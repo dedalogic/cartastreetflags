@@ -1846,8 +1846,9 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 :root{--sh1:0 14px 34px rgba(35,35,35,.10),0 2px 6px rgba(35,35,35,.06);--sh2:0 8px 22px rgba(35,35,35,.12),0 1px 3px rgba(35,35,35,.08)}
 html .cat h2,html[data-tema="claro"] .cat h2{-webkit-text-stroke:0;text-shadow:0 2px 8px rgba(35,35,35,.16)}
 html[data-cards] .cat:not(.compact) .item,html[data-tema="claro"][data-cards] .item{border:0!important;border-radius:28px;box-shadow:var(--sh1)!important}
-.item[data-tag="vendida"]{position:relative}
-.item[data-tag="vendida"] .chip{display:none!important}
+.item[data-tag]{position:relative}
+.item[data-tag] .chip{display:none!important}
+.vseal.nw{background:#E5322D}
 .vseal{position:absolute;top:-18px;left:-14px;z-index:4;width:68px;height:68px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;text-align:center;font:400 12px/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 2px 6px rgba(0,0,0,.2);transform:rotate(-8deg)}
 html[data-cards] .cat:not(.compact) .item[data-tag="nuevo"],html[data-tema="claro"][data-cards] .item[data-tag="nuevo"]{box-shadow:var(--sh1),0 0 0 2px #E5322D!important}
 html[data-cards] .cat:not(.compact) .item[data-tag="vendida"],html[data-cards] .cat:not(.compact) .item[data-tag="mes"],html[data-tema="claro"][data-cards] .item[data-tag="vendida"],html[data-tema="claro"][data-cards] .item[data-tag="mes"]{box-shadow:var(--sh1),0 0 0 2px var(--pink)!important}
@@ -2389,7 +2390,7 @@ function itemHTML(it, compact, eager=false){
       <div class="opts">${it.pick.list.map((n, i) => `<button type="button" data-pick="${i}" aria-pressed="${i === s.p}">${esc(n)}</button>`).join("")}</div>
       <p class="pk-err" hidden>Elige una opción para agregar.</p></div>` : "";
   return `<article class="item${compact ? " nopic" : ""}" data-id="${esc(it.id)}"${compact ? "" : it.badge ? ' data-tag="mes"' : it.nuevo ? ' data-tag="nuevo"' : it.vendida ? ' data-tag="vendida"' : ""}${it.localOnly ? " data-solo-local" : ""}>
-    ${!compact && !it.badge && !it.nuevo && it.vendida ? `<span class="vseal" aria-hidden="true">Más<br>vendida</span>` : ""}
+    ${!compact && (it.badge || it.nuevo || it.vendida) ? `<span class="vseal${it.badge ? "" : it.nuevo ? " nw" : ""}" aria-hidden="true">${it.badge ? "Burger<br>del mes" : it.nuevo ? esc(it.nuevo) : "Más<br>vendida"}</span>` : ""}
     <div class="hd"><h3>${esc(it.name)}${it.badge ? `<span class="chip">${esc(it.badge)}</span>` : it.nuevo ? `<span class="chip nw">${esc(it.nuevo)}</span>` : it.vendida ? `<span class="chip">${esc(it.vendida)}</span>` : ""}</h3>${it.desc ? `<p class="desc ing-d" role="button" tabindex="0" aria-expanded="false">${esc(it.desc)}</p>` : ""}</div>
     ${compact ? "" : `<div class="media">${media}${it.badge ? `<span class="badge">${esc(it.badge)}</span>` : ""}${it.combo ? `<button class="tag" type="button" role="switch" aria-checked="false" data-combo hidden></button>` : ""}</div>`}
     ${pk}
