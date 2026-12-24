@@ -2187,7 +2187,7 @@ const MENU = [
     { id:"e-chicken", name:"Pollo Crispy", price:1990 },
     { id:"e-notmeat", name:"Cambio a Not Meat", price:1290 },
     { id:"e-notchicken", name:"Cambio a Not Chicken", price:1290 },
-    { id:"e-fries", name:"Papas Fritas", price:1990 },
+    { id:"e-fries", name:"Papas Fritas extra", price:1990 },
     { id:"e-crispy-onion", name:"Cebolla Crispy", price:1290 },
     { id:"e-jalapeno", name:"Jalapeños", price:990 },
     { id:"e-pickle", name:"Pepinillos", price:990 },
@@ -2939,6 +2939,8 @@ function panelSuggest(ls){
     const sv = pk[0] + pk[1] + (IDX["pop-corn-8"] ? IDX["pop-corn-8"].price : 0) + 2 * (IDX["drink-mini"] ? IDX["drink-mini"].price : 0) - IDX["combo-picky"].price;
     if (sv > 0) return card("combo", "combo-picky", "Combo Picky", "Ahorras " + fmt(sv) + " · " + fmt(IDX["combo-picky"].price), "Ver", "data-sgopen");
   }
+  // 1b) papas extra (vista previa)
+  if (burgerQty() > 0 && ok("e-fries")) return card("papas", "e-fries", "Papas extra", fmt(IDX["e-fries"].price), "Agregar", "data-sug");
   // 2) bebida
   if (!hasDrink && miniQty() === 0 && IDX["drink-mini"] && isProductAvailable("drink-mini") && burgerQty() > 0){ trackOnce("suggest:drink:" + sigC, "suggest_shown", { kind:"drink", product_id:"drink-mini" }); return miniBlock(); }
   if (!hasDrink && miniQty() === 0 && isProductAvailable("drink-350")){ trackOnce("suggest:drink:" + sigC, "suggest_shown", { kind:"drink", product_id:"drink-350" }); drinkOpen = null; return drinkBlock(); }
