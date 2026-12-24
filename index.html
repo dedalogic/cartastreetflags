@@ -2207,8 +2207,8 @@ const MENU = [
 const NUEVO = { "combo-picky":"Nuevo", "combo-familiar":"Nuevo", "street-classic":"Nueva", "cheddar-melt":"Nueva", "smoky-crunch":"Nueva", "big-mick":"Nueva", "red-onion-chicken":"Nueva", "bbq-bacon-chicken":"Nueva", "cesar-chicken":"Nueva", "e-bacon":"Más vendido", "e-palta":"Más vendido" };
 MENU.forEach(c => c.items.forEach(i => { if (NUEVO[i.id]) i.nuevo = NUEVO[i.id]; }));
 // Etiqueta rosada "+ Vendida"
-const VENDIDA = ["bacon-master","classic-chicken"];
-MENU.forEach(c => c.items.forEach(i => { if (VENDIDA.includes(i.id)) i.vendida = "Más vendida"; }));
+const VENDIDA = ["bacon-master","classic-chicken","s-bbq","s-chick","pop-corn-8","empanadas"];
+MENU.forEach(c => c.items.forEach(i => { if (VENDIDA.includes(i.id)) i.vendida = i.id === "pop-corn-8" ? "Más vendido" : "Más vendida"; }));
 
 
 /* =====================================================================
@@ -2393,7 +2393,7 @@ function itemHTML(it, compact, eager=false){
       <div class="opts">${it.pick.list.map((n, i) => `<button type="button" data-pick="${i}" aria-pressed="${i === s.p}">${esc(n)}</button>`).join("")}</div>
       <p class="pk-err" hidden>Elige una opción para agregar.</p></div>` : "";
   return `<article class="item${compact ? " nopic" : ""}" data-id="${esc(it.id)}"${compact ? "" : it.badge ? ' data-tag="mes"' : it.nuevo ? ' data-tag="nuevo"' : it.vendida ? ' data-tag="vendida"' : ""}${it.localOnly ? " data-solo-local" : ""}>
-    ${!compact && (it.badge || it.nuevo || it.vendida) ? `<span class="vseal${it.badge ? " mes" : it.nuevo ? " nw" : ""}" aria-hidden="true">${it.badge ? "Burger<br>del mes" : it.nuevo ? esc(it.nuevo) : "Más<br>vendida"}</span>` : ""}
+    ${!compact && (it.badge || it.nuevo || it.vendida) ? `<span class="vseal${it.badge ? " mes" : it.nuevo ? " nw" : ""}" aria-hidden="true">${it.badge ? "Burger<br>del mes" : it.nuevo ? esc(it.nuevo) : esc(it.vendida).replace(" ", "<br>")}</span>` : ""}
     <div class="hd"><h3>${esc(it.name)}${it.badge ? `<span class="chip">${esc(it.badge)}</span>` : it.nuevo ? `<span class="chip nw">${esc(it.nuevo)}</span>` : it.vendida ? `<span class="chip">${esc(it.vendida)}</span>` : ""}</h3>${it.desc ? `<p class="desc ing-d" role="button" tabindex="0" aria-expanded="false">${esc(it.desc)}</p>` : ""}</div>
     ${compact ? "" : `<div class="media">${media}${it.badge ? `<span class="badge">${esc(it.badge)}</span>` : ""}${it.combo ? `<button class="tag" type="button" role="switch" aria-checked="false" data-combo hidden></button>` : ""}</div>`}
     ${pk}
