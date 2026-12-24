@@ -68,7 +68,13 @@ export async function crearPedidoToteat(b, e) {
     const id = clean(l.id, 60), pick = clean(l.pick, 60), tipo = l.pickKind === "side" ? "side" : (l.pickKind === "sauce" ? "sauce" : "");
     const code = (typeof CODIGOS[id] === "object" ? CODIGOS[id][String(price)] : CODIGOS[id]) || codigoBebida(id, l.name) || "TOTEATDVYERROR";
     const nombre = clean(l.name, 260) + (code === "TOTEATDVYERROR" ? " [SIN CODIGO]" : "");
-    if (MODIF.has(id) && code !== "TOTEATDVYERROR") { extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "" }); continue; }
+    if (MODIF.has(id) && code !== "TOTEATDVYERROR") {
+      if (id === "e-smash" && CODIGOS["e-cheddar"]) { // "Hazla doble" = carne + queso cheddar: la cocina ve los dos extras (el queso va incluido, $0)
+        extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "HAZLA DOBLE: CARNE + CHEDDAR" });
+        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Queso Cheddar", price: 0, comment: "HAZLA DOBLE: INCLUIDO" });
+      } else extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "" });
+      continue;
+    }
     const base = { productCode: code, quantity: qty, name: nombre, price, comment: code === "TOTEATDVYERROR" ? nombre : "" }, mods = [];
     const cb = modsCombo(id, l.bundle, qty);
     if (cb) { mods.push(...cb.mods); if (cb.obs.length) base.comment = cb.obs.join(" | "); }
