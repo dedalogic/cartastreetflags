@@ -2578,7 +2578,7 @@ const hhChile = ms => new Date(ms).toLocaleTimeString("es-CL", { timeZone: "Amer
 function svcMsg(sv){
   if (!sv || sv.abierto) return "";
   if (sv.pausado) return "Pausa breve de pedidos" + (sv.pausaResta ? " · volvemos a las " + hhChile((sv._t || Date.now()) + sv.pausaResta) : "");
-  return sv.hoyAbre ? "Pedidos cerrados · abrimos a las 12:00" : "Pedidos cerrados por hoy · abrimos mañana a las 12:00";
+  return sv.hoyAbre ? "Pedidos cerrados · abrimos a las " + (sv.abre || "12:00") : "Pedidos cerrados por hoy · abrimos mañana a las " + (sv.abreManana || "12:00");
 }
 function svcRender(){
   let b = document.getElementById("svcBar");
