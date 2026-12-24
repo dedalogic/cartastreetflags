@@ -1846,6 +1846,8 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 :root{--sh1:0 14px 34px rgba(35,35,35,.10),0 2px 6px rgba(35,35,35,.06);--sh2:0 8px 22px rgba(35,35,35,.12),0 1px 3px rgba(35,35,35,.08)}
 html .cat h2,html[data-tema="claro"] .cat h2{-webkit-text-stroke:0;text-shadow:0 2px 8px rgba(35,35,35,.16)}
 html[data-cards] .cat:not(.compact) .item,html[data-tema="claro"][data-cards] .item{border:0!important;border-radius:28px;box-shadow:var(--sh1)!important}
+html[data-cards] .cat:not(.compact) .item[data-tag="nuevo"],html[data-tema="claro"][data-cards] .item[data-tag="nuevo"]{box-shadow:var(--sh1),0 0 0 2px #E5322D!important}
+html[data-cards] .cat:not(.compact) .item[data-tag="vendida"],html[data-cards] .cat:not(.compact) .item[data-tag="mes"],html[data-tema="claro"][data-cards] .item[data-tag="vendida"],html[data-tema="claro"][data-cards] .item[data-tag="mes"]{box-shadow:var(--sh1),0 0 0 2px var(--pink)!important}
 html[data-cards] .cat:not(.compact) .media{border-radius:22px;box-shadow:0 8px 20px rgba(35,35,35,.12)}
 html[data-cards] .cat:not(.compact) .media img{border-radius:22px}
 html[data-cards] .cat:not(.compact) .chip{border-radius:99px;padding:6px 12px 5px;box-shadow:none;text-shadow:none!important}
@@ -2383,7 +2385,7 @@ function itemHTML(it, compact, eager=false){
       <p class="pk-t">${esc(it.pick.label)}</p>
       <div class="opts">${it.pick.list.map((n, i) => `<button type="button" data-pick="${i}" aria-pressed="${i === s.p}">${esc(n)}</button>`).join("")}</div>
       <p class="pk-err" hidden>Elige una opción para agregar.</p></div>` : "";
-  return `<article class="item${compact ? " nopic" : ""}" data-id="${esc(it.id)}"${it.localOnly ? " data-solo-local" : ""}>
+  return `<article class="item${compact ? " nopic" : ""}" data-id="${esc(it.id)}"${compact ? "" : it.badge ? ' data-tag="mes"' : it.nuevo ? ' data-tag="nuevo"' : it.vendida ? ' data-tag="vendida"' : ""}${it.localOnly ? " data-solo-local" : ""}>
     <div class="hd"><h3>${esc(it.name)}${it.badge ? `<span class="chip">${esc(it.badge)}</span>` : it.nuevo ? `<span class="chip nw">${esc(it.nuevo)}</span>` : it.vendida ? `<span class="chip">${esc(it.vendida)}</span>` : ""}</h3>${it.desc ? `<p class="desc ing-d" role="button" tabindex="0" aria-expanded="false">${esc(it.desc)}</p>` : ""}</div>
     ${compact ? "" : `<div class="media">${media}${it.badge ? `<span class="badge">${esc(it.badge)}</span>` : ""}${it.combo ? `<button class="tag" type="button" role="switch" aria-checked="false" data-combo hidden></button>` : ""}</div>`}
     ${pk}
