@@ -16,6 +16,6 @@ module.exports = {
   "e-fries": "230",
   // Extras (modificadores de Toteat, grupo BA.010)
   "e-notmeat": "1230", "e-notchicken": "1240", "e-smash": "EX080", "e-chicken": "EX120", "e-cheddar": "EX010", "e-lettuce": "EX060", "e-tomato": "EX050",
-  "e-jalapeno": "EX020", "e-pickle": "EX030", "e-slaw": "290", "e-bacon": "EX040", "e-crispy-onion": "EX129"
+  "e-jalapeno": "EX020", "e-pickle": "EX030", "e-slaw": "290", "e-bacon": "EX040", "e-bbq": "280", "e-crispy-onion": "EX129"
   // Bebidas: se resuelven por nombre en pedido.js. Sin código aún: e-onion (Onion Crunch)
 };

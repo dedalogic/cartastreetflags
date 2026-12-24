@@ -2068,9 +2068,9 @@ const SALSAS_TODAS = ["s-honey","s-street","s-chipotle","s-chick","s-bbq","s-che
 const SIDE = { label:"Elige tu acompañamiento", sub:"Incluido en tu hamburguesa", short:"Acompañamiento", lab:"con ", msg:"", preselect:true,
   list:["Papas Fritas","Mac & Cheese"], notes:["Clásicas","Cremoso"] };
 const EXTRAS_COMUN = ["e-bacon","e-palta","e-cheddar","e-jalapeno","e-fries","e-crispy-onion","e-lettuce","e-tomato","e-pickle","e-slaw"];
-const EXTRAS_ALL = ["e-notmeat","e-smash"].concat(EXTRAS_COMUN);
+const EXTRAS_ALL = ["e-notmeat","e-smash","e-bbq"].concat(EXTRAS_COMUN);
 const EXTRAS_ALL_CH = ["e-notchicken","e-chicken"].concat(EXTRAS_COMUN);
-const EXTRAS_BURGER  = { label:"Agrega extras", all:EXTRAS_ALL, ids:["e-bacon","e-palta","e-smash","e-cheddar","e-notmeat"], top:["e-bacon","e-palta"] };
+const EXTRAS_BURGER  = { label:"Agrega extras", all:EXTRAS_ALL, ids:["e-bacon","e-palta","e-bbq","e-smash","e-cheddar","e-notmeat"], top:["e-bacon","e-palta"] };
 const EXTRAS_CHICKEN = { label:"Agrega extras", all:EXTRAS_ALL_CH, ids:["e-bacon","e-palta","e-cheddar","e-chicken","e-notchicken"], top:["e-bacon","e-palta"] };
 const salsas = ids => ({ label:"Agrega salsas", ids, all:SALSAS_TODAS, max:15, multi:true });
 const SAUCE_PICK = list => ({ label:"Elige tu salsa", sub:"Incluida con tu pedido", short:"Salsa", list });
@@ -2173,6 +2173,7 @@ const MENU = [
     { id:"e-palta", name:"Palta", price:1990 },
     { id:"e-cheddar", name:"Queso Cheddar", price:1290 },
     { id:"e-smash", name:"Smash Burger", price:1990 },
+    { id:"e-bbq", name:"Salsa BBQ", price:1290 },
     { id:"e-chicken", name:"Pollo Crispy", price:1990 },
     { id:"e-notmeat", name:"Cambio a Not Meat", price:1290 },
     { id:"e-notchicken", name:"Cambio a Not Chicken", price:1290 },
@@ -3301,7 +3302,7 @@ const sauceMsg = it => {
   return "Con una salsa, todo queda mejor";
 };
 const norm = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-const EXTRA_KW = {"e-bacon":"bacon tocino","e-smash":"smash burger hamburguesa carne","e-chicken":"pollo crispy chicken","e-fries":"papas fritas","e-cheddar":"queso cheddar","e-lettuce":"lechuga","e-tomato":"tomate","e-jalapeno":"jalapeno jalapenos picante","e-pickle":"pepinillo pepinillos pickles","e-slaw":"cole slaw repollo ensalada","e-crispy-onion":"cebolla crispy","e-palta":"palta aguacate avocado","e-notmeat":"not meat notmeat vegano vegetariano cambio carne","e-notchicken":"not chicken notchicken vegano vegetariano cambio pollo"};
+const EXTRA_KW = {"e-bacon":"bacon tocino","e-bbq":"salsa bbq barbacoa","e-smash":"smash burger hamburguesa carne","e-chicken":"pollo crispy chicken","e-fries":"papas fritas","e-cheddar":"queso cheddar","e-lettuce":"lechuga","e-tomato":"tomate","e-jalapeno":"jalapeno jalapenos picante","e-pickle":"pepinillo pepinillos pickles","e-slaw":"cole slaw repollo ensalada","e-crispy-onion":"cebolla crispy","e-palta":"palta aguacate avocado","e-notmeat":"not meat notmeat vegano vegetariano cambio carne","e-notchicken":"not chicken notchicken vegano vegetariano cambio pollo"};
 function extraRows(it, g, ids, tops){
   const full = !!(g.max && grpSel(g) >= g.max);
   return ids.map(id => {

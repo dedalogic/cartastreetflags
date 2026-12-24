@@ -3,7 +3,7 @@
 // Variables en Netlify: TOTEAT_BASE_URL, TOTEAT_XIR, TOTEAT_XIL, TOTEAT_XIU, TOTEAT_TOKEN, PRUEBA_KEY
 import CODIGOS from "./codigos.js";
 import DATA from "./toteat-data.js"; // extras por grupo y grupos que ofrece cada producto (CSV de Toteat)
-const MODIF = new Set(["e-palta", "e-notmeat", "e-notchicken", "e-smash", "e-chicken", "e-cheddar", "e-lettuce", "e-tomato", "e-jalapeno", "e-pickle", "e-slaw", "e-bacon", "e-crispy-onion"]);
+const MODIF = new Set(["e-palta", "e-notmeat", "e-notchicken", "e-smash", "e-chicken", "e-cheddar", "e-lettuce", "e-tomato", "e-jalapeno", "e-pickle", "e-slaw", "e-bacon", "e-bbq", "e-crispy-onion"]);
 const AUTO = { "picky-chicken": "BA.300", "picky-meat": "BA.300" }; // incluyen papas sin elegir
 // Combos: lo que elige el cliente va como modificadores del combo (códigos de Toteat, CSV de extras)
 const PICKY_COMBO = { BA200: { "2:0": "UE20", "1:1": "UE21", "0:2": "UE22" }, BA202: { "3:0": "UF10", "2:1": "UF11", "1:2": "UF12", "0:3": "UF13" } }; // "n carnes:n pollos"
