@@ -3,7 +3,8 @@
 // POST /api/carta  -> solo con la clave (ADMIN_PIN, o ADMIN_KEY si no hay ADMIN_PIN en Netlify).
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual } from "node:crypto";
-import { servicio } from "./_horario.mjs";
+import { servicio, chile } from "./_horario.mjs";
+import { diaPublico } from "./_dia.mjs";
 
 const J = (c, o) => new Response(JSON.stringify(o), { status: c, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -14,7 +15,7 @@ const money = n => "$" + Number(n).toLocaleString("es-CL");
 
 const PROMO0 = { on: false, pct: 20, label: "Descuento", agr: false, beb: false };
 const vacio = () => ({ off: [], offL: [], offD: [], offOpt: {}, prices: {}, descs: {}, promo: { ...PROMO0 }, t: 0 });
-const publico = s => ({ disabledProducts: s.off, disabledLocal: s.offL || [], disabledDelivery: s.offD || [], disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), t: s.t });
+const publico = s => ({ disabledProducts: s.off, disabledLocal: s.offL || [], disabledDelivery: s.offD || [], disabledOptions: s.offOpt, prices: s.prices, descs: s.descs || {}, promo: s.promo || { ...PROMO0 }, pagoOff: s.pagoOff === true, servicio: servicio(s), dia: diaPublico(s), t: s.t });
 
 export async function handle(req, store, env) {
   if (req.method === "GET") {
@@ -37,6 +38,16 @@ export async function handle(req, store, env) {
     await store.setJSON("estado", s);
     const lg = (await store.get("log", { type: "json" })) || [];
     lg.unshift({ t: s.t, who: clean(b.who, 30) || "Sin nombre", text: (b.on ? "Encendió" : "Apagó") + " el pago online" });
+    await store.setJSON("log", lg.slice(0, 500));
+    return J(200, { ok: true, state: publico(s) });
+  }
+  if (b.op === "dia") {   // Día de la Burger: solo vale el día en que se enciende
+    if (typeof b.on !== "boolean") return J(400, { ok: false, error: "Valor inválido." });
+    s.dia = b.on ? { on: true, fecha: chile().dia } : { on: false, fecha: null };
+    s.t = Date.now();
+    await store.setJSON("estado", s);
+    const lg = (await store.get("log", { type: "json" })) || [];
+    lg.unshift({ t: s.t, who: clean(b.who, 30) || "Sin nombre", text: (b.on ? "Encendió" : "Apagó") + " el Día de la Burger" });
     await store.setJSON("log", lg.slice(0, 500));
     return J(200, { ok: true, state: publico(s) });
   }

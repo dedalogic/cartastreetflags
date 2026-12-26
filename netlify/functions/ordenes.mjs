@@ -8,6 +8,7 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { PRECIOS, FEES } from "./_precios.mjs";
 import { servicio, cambiarPausa, mensajeCierre } from "./_horario.mjs";
+import { DIA_PRECIO, DIA_IDS, diaActivo } from "./_dia.mjs";
 import { crearPedidoToteat } from "./_toteat.mjs";
 import { enviarACocina } from "./_pedidos.mjs";
 import { mpFetch, conciliarPagoData } from "./_mp.mjs";
@@ -27,6 +28,7 @@ function preciosValidos(id, estado) {
   const base = new Set(PRECIOS[id] || []);
   const s = estado || {}, set = new Set(base);
   for (const [k, v] of Object.entries(s.prices || {})) if (k === id || k.startsWith(id + "|")) set.add(v);
+  if (DIA_IDS.includes(id) && diaActivo(s)) set.add(DIA_PRECIO);
   if (s.promo && s.promo.on && Number.isInteger(s.promo.pct)) for (const v of [...set]) set.add(promoPrice(v, s.promo.pct));
   return set;
 }
