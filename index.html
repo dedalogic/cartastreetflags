@@ -2182,7 +2182,7 @@ const MENU = [
     { id:"e-bacon", name:"Tocino", price:1990 },
     { id:"e-palta", name:"Palta", price:1990 },
     { id:"e-cheddar", name:"Queso Cheddar", price:1290 },
-    { id:"e-smash", name:"Smash Burger", price:1990 },
+    { id:"e-smash", name:"Hazla doble", price:1990 },
     { id:"e-bbq", name:"Salsa BBQ", price:1290 },
     { id:"e-chicken", name:"Pollo Crispy", price:1990 },
     { id:"e-notmeat", name:"Cambio a Not Meat", price:1290 },
@@ -2770,7 +2770,8 @@ function parseKey(k){
   if (it.bundleChoices && bi.some(n => n < 0)) return null;
   const qk = parts.find(x => x[0] === "~"), ql = QUITAR[id] || [];
   const si = qk ? qk.slice(1).split(",").map(Number).filter((n, i, a) => Number.isInteger(n) && ql[n] && a.indexOf(n) === i).sort((a, b) => a - b).map(n => ql[n]) : [];
-  return { it, oi, ci, pi, vi, bi, si };
+  const pk = parts.find(x => x[0] === "^"), par = pk && IDX[pk.slice(1)] ? pk.slice(1) : "";
+  return { it, oi, ci, pi, vi, bi, si, par };
 }
 Object.keys(cart).forEach(k => { if (!parseKey(k)) delete cart[k]; });
 
@@ -2874,14 +2875,15 @@ function miniBlock(){ const it = IDX["drink-mini"], dl = drinkChoices(it, 0, 0);
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch(e){} }
 function lines(){
   return Object.entries(cart).map(([k, qty]) => {
-    const { it, oi, ci, pi, vi, bi, si } = parseKey(k), cb = comboOf(it, oi);
+    const { it, oi, ci, pi, vi, bi, si, par } = parseKey(k), cb = comboOf(it, oi);
     const parts = [
       it.options ? it.options[oi].label + (servingLabel(it, oi) ? " · " + servingLabel(it, oi) : "") : "",
       ci ? "Combo: " + cb.desc.replace(/^\+\s*/, "") : "",
       it.pick ? (it.pick.short || it.pick.label) + ": " + it.pick.list[pi] : "",
       vi >= 0 ? "Bebida: " + drinkDisplay(it, oi, ci, vi) : "",
       ...(it.bundleChoices || []).map((g, i) => bi && bi[i] >= 0 ? (g.short || g.label) + ": " + g.list[bi[i]] : ""),
-      ...(si && si.length ? sinTxt(si).map(x => x.charAt(0).toUpperCase() + x.slice(1)) : [])
+      ...(si && si.length ? sinTxt(si).map(x => x.charAt(0).toUpperCase() + x.slice(1)) : []),
+      par ? "Para " + IDX[par].name : ""
     ].filter(Boolean);
     return { k, it, qty, parts, price: unitPrice(it, oi, ci, pi), pi, vi, thumb: photoSrc(it, pi) };
   });
@@ -3071,7 +3073,7 @@ function upgrade(k){
   $("#live").textContent = "Combo agregado: " + IDX[id].name;
 }
 
-function add(id, viaSuggestion, cOver, vOver, bOver, sOver){
+function add(id, viaSuggestion, cOver, vOver, bOver, sOver, pOver){
   if (!isProductAvailable(id)) return;
   if (id === "drink-mini" && miniBlocked()) return;
   const it = IDX[id], s = S(id), card = document.querySelector('.item[data-id="' + id + '"]');
@@ -3090,7 +3092,7 @@ function add(id, viaSuggestion, cOver, vOver, bOver, sOver){
   const v = vOver === undefined ? -1 : vOver;
   const b = Array.isArray(bOver) ? bOver : [];
   const ql = QUITAR[id] || [], sq = (Array.isArray(sOver) ? sOver : []).map(n => ql.indexOf(n)).filter(n => n >= 0).sort((a, b) => a - b);
-  const k = [id, o, c, p, v, ...b, ...(sq.length ? ["~" + sq.join(",")] : [])].join("|");
+  const k = [id, o, c, p, v, ...b, ...(sq.length ? ["~" + sq.join(",")] : []), ...(pOver && IDX[pOver] && id.indexOf("e-") === 0 ? ["^" + pOver] : [])].join("|");
   cart[k] = (cart[k] || 0) + 1;
   save(); renderCart(); feedback(id);
   track("product_add", {
@@ -3202,7 +3204,7 @@ document.addEventListener("click", e => {
     drawSheet(); return;
   }
   if (t.hasAttribute("data-sh-prev") && shCtx){ shCtx.step = Math.max(0, (shCtx.step || 0) - 1); drawSheet(); const f = $('[data-sh-bundle-group="' + shCtx.step + '"]'); if (f) f.focus(); return; }
-  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle, sx.sin); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return; }
+  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle, sx.sin); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true, undefined, undefined, undefined, undefined, sx.id); }); return; }
   if (t.hasAttribute("data-opt") && card){
     const it = IDX[card.dataset.id], s = S(it.id);
     s.o = +t.dataset.opt; pressOnly(t); syncCard(card);
@@ -3834,6 +3836,7 @@ $("#send").addEventListener("click", () => {
     if (parsed.it.bundleChoices && parsed.bi) parsed.it.bundleChoices.forEach((g, i) => { if (parsed.bi[i] >= 0) bits.push((g.short || g.label) + ": " + g.list[parsed.bi[i]]); });
     if (parsed.ci) bits.push("combo");
     if (parsed.si && parsed.si.length) bits.push(...sinTxt(parsed.si));
+    if (parsed.par) bits.push("para " + IDX[parsed.par].name);
     if (parsed.vi >= 0) bits.push(drinkDisplay(parsed.it, parsed.oi, parsed.ci, parsed.vi));
     return l.qty + "x " + bits.join(", ") + " " + fmt(l.qty * l.price);
   };
@@ -3857,7 +3860,7 @@ $("#send").addEventListener("click", () => {
   ].filter(x => x !== null).join("\n");
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
   const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
-  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], sin: ps ? ps.si : [], id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
+  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], sin: ps ? ps.si : [], para: ps && ps.par ? IDX[ps.par].name : "", paraId: ps && ps.par ? ps.par : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PAYMODE === "mp" && !PRUEBA.key){
     const em = $("#cemail").value.trim();
     if (/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)) cliente.email = em;

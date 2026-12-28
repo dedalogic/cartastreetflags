@@ -61,7 +61,7 @@ export async function crearPedidoToteat(b, e) {
   // validación del pedido
   const L = Array.isArray(b.lineas) ? b.lineas : [];
   if (!L.length || L.length > 40) return json(400, { ok: false, error: "Pedido vacío o demasiado grande." });
-  const principales = [], extrasQ = [], sinCodigo = [];
+  const principales = [], extrasQ = [], sinCodigo = [], extrasDe = {}, vistos = {};
   for (const l of L) {
     const qty = Number(l.qty), price = Number(l.price);
     if (!Number.isInteger(qty) || qty < 1 || qty > 20 || !Number.isFinite(price) || price < 0 || price > 200000) return json(400, { ok: false, error: "Línea inválida: " + clean(l.name, 40) });
@@ -69,10 +69,12 @@ export async function crearPedidoToteat(b, e) {
     const code = (typeof CODIGOS[id] === "object" ? CODIGOS[id][String(price)] : CODIGOS[id]) || codigoBebida(id, l.name) || "TOTEATDVYERROR";
     const nombre = clean(l.name, 260) + (code === "TOTEATDVYERROR" ? " [SIN CODIGO]" : "");
     if (MODIF.has(id) && code !== "TOTEATDVYERROR") {
+      const para = clean(l.para, 60).toUpperCase(), pTxt = para ? " · PARA " + para : "";
+      if (para && l.paraId) { (extrasDe[l.paraId] = extrasDe[l.paraId] || []).push(id === "e-smash" ? "HAZLA DOBLE" : clean(l.name, 60).replace(/ · para .*$/i, "").toUpperCase()); }
       if (id === "e-smash" && CODIGOS["e-cheddar"]) { // "Hazla doble" = carne + queso cheddar: la cocina ve los dos extras (el queso va incluido, $0)
-        extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "HAZLA DOBLE: CARNE + CHEDDAR" });
-        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Queso Cheddar", price: 0, comment: "HAZLA DOBLE: INCLUIDO" });
-      } else extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "" });
+        extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: "HAZLA DOBLE: CARNE + CHEDDAR" + pTxt });
+        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Queso Cheddar", price: 0, comment: "HAZLA DOBLE: INCLUIDO" + pTxt });
+      } else extrasQ.push({ productCode: code, quantity: qty, name: nombre, price, comment: para ? "PARA " + para : "" });
       continue;
     }
     const base = { productCode: code, quantity: qty, name: nombre, price, comment: code === "TOTEATDVYERROR" ? nombre : "" }, mods = [];
@@ -84,10 +86,12 @@ export async function crearPedidoToteat(b, e) {
     if (Array.isArray(l.sin) && l.sin.length) base.comment = (base.comment ? base.comment + " | " : "") + l.sin.slice(0, 8).map(x => "SIN " + clean(x, 30).toUpperCase()).join(", "); // ingredientes quitados: salen en la comanda
     if (/plancha/i.test(String(l.name))) base.comment = (base.comment ? base.comment + " | " : "") + "POLLO A LA PLANCHA"; // el pollo apanado es el estándar
     if (code === "TOTEATDVYERROR") sinCodigo.push(clean(l.name, 60));
-    principales.push({ base, mods, ofreceExtras: (DATA.grupos[code] || []).includes("BA.010"), plano: clean(l.name, 260) });
+    principales.push({ id, base, mods, ofreceExtras: (DATA.grupos[code] || []).includes("BA.010"), plano: clean(l.name, 260) });
   }
   // los extras van justo después del último plato que los acepta (Toteat los asocia al producto anterior)
   let destino = -1; principales.forEach((p, k) => { if (p.ofreceExtras) destino = k; });
+  principales.forEach(p => { vistos[p.id] = (vistos[p.id] || 0) + 1; });
+  principales.forEach(p => { const x = extrasDe[p.id]; if (x && vistos[p.id] === 1) p.base.comment = (p.base.comment ? p.base.comment + " | " : "") + "EXTRAS: " + x.join(" + "); }); // la burger dice qué extras lleva (solo si no hay dos iguales)
   const lineas = [], lineasPlano = [];
   principales.forEach((p, k) => { lineas.push(p.base, ...p.mods); if (k === destino) lineas.push(...extrasQ); lineasPlano.push({ ...p.base, comment: p.plano }); });
   if (destino < 0) lineas.push(...extrasQ);
