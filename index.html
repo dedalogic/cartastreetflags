@@ -26,9 +26,14 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="shortcut icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="inter-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="inter-latin-600-normal.woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("inter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url("inter-latin-700-normal.woff2") format("woff2")}
+</style>
 
 <style>
 :root{
@@ -128,6 +133,15 @@ main{max-width:1160px;margin:0 auto;padding:0 20px}
 
 .media{grid-column:2;grid-row:1;position:relative;width:var(--mw);height:var(--mw);align-self:start}
 .media img,.ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:var(--r)}
+.media{background:#F1EEEA;border-radius:var(--r)}
+.media img.dish{opacity:0;transition:opacity .45s ease;animation:dishShow 0s 2.5s forwards}
+.media img.dish.in{opacity:1}
+@keyframes dishShow{to{opacity:1}}
+@supports (animation-timeline:view()){
+  .cat:not(.compact) .item{animation:itemIn linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+  @keyframes itemIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.media img.dish{transition:none}.cat:not(.compact) .item{animation:none!important}}
 .ph{border:1px solid var(--line);
   background:repeating-linear-gradient(135deg,#2c2c2c 0 10px,#343434 10px 20px)}
 .add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:var(--r);background:var(--pink);color:var(--on);font-size:14px;font-weight:600;transition:background .18s ease,transform .24s cubic-bezier(.22,.72,.24,1)}
@@ -770,7 +784,7 @@ html[data-layout="grid"] #combos .hd{min-height:0!important}
 @keyframes slflash{0%{box-shadow:0 0 0 0 rgba(255,86,167,.9)}60%{box-shadow:0 0 0 14px rgba(255,86,167,0)}100%{box-shadow:0 0 0 0 rgba(255,86,167,0)}}
 @media (prefers-reduced-motion:reduce){.sl-s .sl-iso{animation:none}.item.flash{animation:none}}
 
-@font-face{font-family:"Comicy";src:url("Comicy.ttf") format("truetype");font-display:block}
+@font-face{font-family:"Comicy";src:url("Comicy.ttf") format("truetype");font-display:swap}
 /* ---- v20: tarjetas ---- */
 html[data-cards][data-layout] .cat:not(.compact) .list{grid-template-columns:1fr;gap:12px;margin-top:18px}
 @media(min-width:700px){html[data-cards][data-layout] .cat:not(.compact) .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
@@ -893,7 +907,7 @@ html[data-tema="claro"] main{padding-top:6px}
 html[data-tema="claro"] .cat{padding-bottom:44px}
 html[data-tema="claro"] .cat:nth-child(even){background:#F3EDE3;box-shadow:0 0 0 100vmax #F3EDE3;clip-path:inset(0 -100vmax)}
 /* ---- v26 ---- */
-@font-face{font-family:"Bluetea";src:url("Bluetea.ttf") format("truetype");font-display:block}
+@font-face{font-family:"Bluetea";src:url("Bluetea.ttf") format("truetype");font-display:swap}
 .online-label{font-family:"Bluetea",var(--display);font-weight:400;font-size:clamp(17px,4.6vw,21px);line-height:1;letter-spacing:.02em;margin-top:10px;text-transform:lowercase}
 .online-label .p{color:var(--pink)}
 .online-label .b{color:#1FB5DA}
@@ -2290,13 +2304,15 @@ function loadFont(family, file, varName, fallback){
     const l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/" + ext; l.crossOrigin = ""; l.href = file; document.head.appendChild(l);
   }
   const st = document.createElement("style");
-  st.textContent = `@font-face{font-family:"${family}";src:url("${file}")${fmt ? ` format("${fmt}")` : ""};font-style:normal;font-weight:400;font-display:block}`;
+  st.textContent = `@font-face{font-family:"${family}";src:url("${file}")${fmt ? ` format("${fmt}")` : ""};font-style:normal;font-weight:400;font-display:swap}`;
   document.head.appendChild(st);
   document.documentElement.style.setProperty(varName, `"${family}",${fallback}`);
 }
 loadFont("CartaTextos", CONFIG.fuenteTextos, "--sans", 'Inter,system-ui,-apple-system,"Segoe UI",sans-serif');
 loadFont("CartaTitulos", CONFIG.fuenteTitulos, "--display", '"Lilita One","Baloo 2",system-ui,sans-serif');
 
+/* Foto cargada → aparece con fade */
+document.addEventListener("load", e => { const t = e.target; if (t && t.classList && t.classList.contains("dish")) t.classList.add("in"); }, true);
 /* Foto que no existe → recuadro de relleno */
 document.addEventListener("error", e => {
   const t = e.target;
