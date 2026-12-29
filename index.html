@@ -1855,6 +1855,15 @@ html .rate{display:grid;gap:6px;padding:14px;border:0!important;border-radius:20
 .cartbtn{border-radius:50%;width:44px;height:44px;margin:0 8px 0 4px;box-shadow:0 4px 12px rgba(35,35,35,.25)}
 .cartbtn::before{display:none!important}
 @media(min-width:700px){.nav{padding:12px 20px}.nav-in{max-width:1120px}.nav ul{gap:10px;padding:10px 10px 10px 14px}.nav a{padding:0 22px}}
+/* barra de categorías en escritorio: compacta, centrada y clara */
+@media(min-width:900px){
+  html[data-tema="claro"] .nav-in{width:max-content;max-width:min(1240px,100%);margin:0 auto;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06)}
+  html[data-tema="claro"] .nav ul{flex:0 1 auto;gap:2px;padding:7px 4px 7px 8px}
+  html[data-tema="claro"] .nav a{min-height:40px;padding:0 18px;font-weight:500;font-size:13px;letter-spacing:.06em;color:#4a4641;background:transparent;text-shadow:none}
+  html[data-tema="claro"] .nav a:hover{background:rgba(0,0,0,.05);color:#232323}
+  html[data-tema="claro"] .nav a[aria-current="true"]{background:#FF56A7;color:#fff;box-shadow:0 4px 12px rgba(255,86,167,.28)}
+  html[data-tema="claro"] .profbtn{background:rgba(0,0,0,.06);color:#4a4641!important}
+}
 
 /* sombras sutiles en gris, tarjetas y títulos más limpios */
 :root{--sh1:0 14px 34px rgba(35,35,35,.10),0 2px 6px rgba(35,35,35,.06);--sh2:0 8px 22px rgba(35,35,35,.12),0 1px 3px rgba(35,35,35,.08)}
