@@ -70,11 +70,11 @@ export async function crearPedidoToteat(b, e) {
     const nombre = clean(l.name, 260) + (code === "TOTEATDVYERROR" ? " [SIN CODIGO]" : "");
     if (MODIF.has(id) && code !== "TOTEATDVYERROR") {
       const para = clean(l.para, 60).toUpperCase(), pid = l.paraId || "", nom = nombre.replace(/ · para .*$/i, "");
-      if (para && pid) { (extrasDe[pid] = extrasDe[pid] || []).push(...(id === "e-smash" ? ["DOBLE BURGER", "DOBLE QUESO"] : [nom.toUpperCase()])); }
+      if (para && pid) { (extrasDe[pid] = extrasDe[pid] || []).push(...(id === "e-smash" ? ["DOBLE CARNE", "CHEDDAR"] : [nom.toUpperCase()])); }
       const pc = para ? "PARA " + para : ""; // cada extra dice a qué burger va
       if (id === "e-smash" && CODIGOS["e-cheddar"]) { // "Hazla doble" siempre lleva queso cheddar (doble burger + doble queso; el queso va incluido, $0)
-        extrasQ.push({ productCode: code, quantity: qty, name: "Doble burger", price, comment: pc, pid });
-        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Doble queso", price: 0, comment: pc, pid });
+        extrasQ.push({ productCode: code, quantity: qty, name: "Doble carne", price, comment: pc, pid });
+        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Cheddar", price: 0, comment: pc, pid });
       } else extrasQ.push({ productCode: code, quantity: qty, name: nom, price, comment: pc, pid });
       continue;
     }
