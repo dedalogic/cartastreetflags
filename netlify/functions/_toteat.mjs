@@ -92,7 +92,6 @@ export async function crearPedidoToteat(b, e) {
   // los extras van justo después del último plato que los acepta (Toteat los asocia al producto anterior)
   let destino = -1; principales.forEach((p, k) => { if (p.ofreceExtras) destino = k; });
   principales.forEach(p => { vistos[p.id] = (vistos[p.id] || 0) + 1; });
-  principales.forEach(p => { const x = extrasDe[p.id]; if (x && vistos[p.id] === 1) p.base.comment = (p.base.comment ? p.base.comment + " | " : "") + "EXTRAS: " + x.join(", "); }); // la burger dice qué extras lleva (solo si no hay dos iguales)
   extrasQ.forEach(x => { if (x.para && vistos[x.pid] > 1) x.comment = "PARA " + x.para; });
   // cada burger lleva sus extras justo debajo; los que no son de ninguna burger (salsas, papas, etc.) van al final como antes
   const propios = {}, resto = [];
