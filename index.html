@@ -3829,7 +3829,7 @@ $("#send").addEventListener("click", () => {
   saveProfile();
 
   const orderLine = l => {
-    const bits = [l.it.name];
+    const bits = [l.it.id === "e-smash" ? "Doble carne + doble cheddar" : l.it.name]; // en el pedido y la cocina no se usa el nombre comercial "Hazla doble"
     const parsed = parseKey(l.k), pk = parsed.it.pick;
     if (parsed.it.options) bits[0] += " " + parsed.it.options[parsed.oi].label;
     if (pk) bits.push((pk.msg !== undefined ? pk.msg : "salsa ") + pk.list[parsed.pi]);
