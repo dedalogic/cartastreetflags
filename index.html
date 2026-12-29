@@ -2770,8 +2770,9 @@ function parseKey(k){
   if (it.bundleChoices && bi.some(n => n < 0)) return null;
   const qk = parts.find(x => x[0] === "~"), ql = QUITAR[id] || [];
   const si = qk ? qk.slice(1).split(",").map(Number).filter((n, i, a) => Number.isInteger(n) && ql[n] && a.indexOf(n) === i).sort((a, b) => a - b).map(n => ql[n]) : [];
-  const pk = parts.find(x => x[0] === "^"), par = pk && IDX[pk.slice(1)] ? pk.slice(1) : "";
-  return { it, oi, ci, pi, vi, bi, si, par };
+  const pk = parts.find(x => x[0] === "^"), pq = pk ? pk.slice(1).split("#") : [], par = pq[0] && IDX[pq[0]] ? pq[0] : "", parInst = par ? (pq[1] || "") : "";
+  const ik = parts.find(x => x[0] === "#"), inst = ik ? ik.slice(1) : "";
+  return { it, oi, ci, pi, vi, bi, si, par, parInst, inst };
 }
 Object.keys(cart).forEach(k => { if (!parseKey(k)) delete cart[k]; });
 
@@ -3010,7 +3011,7 @@ function renderCart(){
       <div class="qty">
         <button type="button" data-dec="${esc(l.k)}" aria-label="Quitar uno de ${esc(l.it.name)}">−</button>
         <span aria-label="Cantidad">${l.qty}</span>
-        <button type="button" data-inc="${esc(l.k)}" aria-label="Agregar uno de ${esc(l.it.name)}">+</button>
+        <button type="button" data-inc="${esc(l.k)}" aria-label="Agregar uno de ${esc(l.it.name)}"${l.k.split("|").some(x => x[0] === "#") ? ' style="visibility:hidden" tabindex="-1" aria-hidden="true"' : ""}>+</button>
       </div>
     </div>`; }).join("") + panelSuggest(ls) : `<p class="empty">Aún no agregas productos.</p>`;
   $("#total").textContent = fmt(sum);
@@ -3073,7 +3074,8 @@ function upgrade(k){
   $("#live").textContent = "Combo agregado: " + IDX[id].name;
 }
 
-function add(id, viaSuggestion, cOver, vOver, bOver, sOver, pOver){
+const newInst = () => Math.random().toString(36).slice(2, 6);
+function add(id, viaSuggestion, cOver, vOver, bOver, sOver, pOver, iOver){
   if (!isProductAvailable(id)) return;
   if (id === "drink-mini" && miniBlocked()) return;
   const it = IDX[id], s = S(id), card = document.querySelector('.item[data-id="' + id + '"]');
@@ -3092,7 +3094,7 @@ function add(id, viaSuggestion, cOver, vOver, bOver, sOver, pOver){
   const v = vOver === undefined ? -1 : vOver;
   const b = Array.isArray(bOver) ? bOver : [];
   const ql = QUITAR[id] || [], sq = (Array.isArray(sOver) ? sOver : []).map(n => ql.indexOf(n)).filter(n => n >= 0).sort((a, b) => a - b);
-  const k = [id, o, c, p, v, ...b, ...(sq.length ? ["~" + sq.join(",")] : []), ...(pOver && IDX[pOver] && id.indexOf("e-") === 0 ? ["^" + pOver] : [])].join("|");
+  const k = [id, o, c, p, v, ...b, ...(sq.length ? ["~" + sq.join(",")] : []), ...(pOver && IDX[pOver.split("#")[0]] && id.indexOf("e-") === 0 ? ["^" + pOver] : []), ...(iOver && id.indexOf("e-") !== 0 ? ["#" + iOver] : [])].join("|");
   cart[k] = (cart[k] || 0) + 1;
   save(); renderCart(); feedback(id);
   track("product_add", {
@@ -3113,7 +3115,7 @@ function add(id, viaSuggestion, cOver, vOver, bOver, sOver, pOver){
 function change(k, d){
   const parsedBefore = parseKey(k);
   cart[k] = (cart[k] || 0) + d;
-  if (cart[k] <= 0) delete cart[k];
+  if (cart[k] <= 0){ delete cart[k]; if (parsedBefore && parsedBefore.inst) Object.keys(cart).forEach(x => { const q = parseKey(x); if (q && q.parInst === parsedBefore.inst) delete cart[x]; }); } // al quitar una burger se quitan sus extras
   save(); renderCart();
   if (parsedBefore){
     track(d < 0 ? "product_remove" : "product_add", {
@@ -3204,7 +3206,7 @@ document.addEventListener("click", e => {
     drawSheet(); return;
   }
   if (t.hasAttribute("data-sh-prev") && shCtx){ shCtx.step = Math.max(0, (shCtx.step || 0) - 1); drawSheet(); const f = $('[data-sh-bundle-group="' + shCtx.step + '"]'); if (f) f.focus(); return; }
-  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle, sx.sin); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true, undefined, undefined, undefined, undefined, sx.id); }); return; }
+  if (t.hasAttribute("data-sh-add") && shCtx){ const sx = shCtx; const itx = IDX[sx.id], ox = itx.options ? S(sx.id).o : 0; const needDrink = !!itx.drinkChoice || (sx.c === 1 && comboNeedsDrink(itx, ox)); if (needDrink && sx.drink < 0){ sx.invalid = "drink"; drawSheet(); const f = $("[data-sh-drink]"); if (f) f.focus(); return; } if (itx.bundleChoices && sx.bundle.some(v => v < 0)){ const missing = sx.bundle.findIndex(v => v < 0); sx.step = missing < 0 ? sx.step : Math.max(0, bundleSteps(itx).findIndex(g => g.slots.includes(missing))); sx.invalid = "bundle"; drawSheet(); const f = $('[data-sh-bundle-group="' + sx.step + '"]'); if (f) f.focus(); return; } const extras = Object.entries(sx.ex); const inst = extras.length ? newInst() : ""; closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle, sx.sin, undefined, inst); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true, undefined, undefined, undefined, undefined, sx.id + "#" + inst); }); return; }
   if (t.hasAttribute("data-opt") && card){
     const it = IDX[card.dataset.id], s = S(it.id);
     s.o = +t.dataset.opt; pressOnly(t); syncCard(card);
@@ -3860,7 +3862,7 @@ $("#send").addEventListener("click", () => {
   ].filter(x => x !== null).join("\n");
   const waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
   const cliente = { nombre: name, telefono: phone, direccion: addr, detalle: unit, lat: delivery ? DEL.lat : null, lon: delivery ? DEL.lon : null, nota: note };
-  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], sin: ps ? ps.si : [], para: ps && ps.par ? IDX[ps.par].name : "", paraId: ps && ps.par ? ps.par : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
+  const lineasPay = ls.map(l => { const ps = parseKey(l.k), pk = ps && ps.it.pick; return { pick: pk ? pk.list[ps.pi] : "", pickKind: pk ? (pk.lab === "con " ? "side" : "sauce") : "", bundle: ps && ps.it.bundleChoices && ps.bi ? ps.it.bundleChoices.map((g, i) => ps.bi[i] >= 0 ? g.list[ps.bi[i]] : "") : [], sin: ps ? ps.si : [], para: ps && ps.par ? IDX[ps.par].name : "", paraId: ps && ps.par ? ps.par : "", inst: ps ? ps.inst : "", paraInst: ps ? ps.parInst : "", id: l.it.id, name: orderLine(l).replace(/^\d+x /, "").replace(/ \$[\d.]+$/, ""), qty: l.qty, price: l.price }; });
   if (PAYMODE === "mp" && !PRUEBA.key){
     const em = $("#cemail").value.trim();
     if (/^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,}$/.test(em)) cliente.email = em;
