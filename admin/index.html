@@ -618,8 +618,8 @@ function card(o,i){const c=o.cliente||{},LN=(o.lineas||[]),open=!!S.exp[o.numero
  else if(i===1)b=(o.verificar?`<div class="acts"><button class="btn s o" data-a="entoteat" data-n="${o.numero}">Ya está en Toteat</button></div>`:"")+(()=>{const dl=o.tipo==="delivery"&&c.direccion,bc=c.telefono?`<button type="button" class="wl cli${o.avisado?" done":""}" data-a="avisar" data-n="${o.numero}">${IC_WA}Cliente</button>`:"";
    if(dl&&S.dvOpen===o.numero)return `<div class="wrow dvrow"><div class="stp"><button type="button" data-dvstep="-5" aria-label="Menos minutos">&minus;</button><label class="dvin"><input id="dvn" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(S.dvVal||"15")}" aria-label="Minutos para retirar el pedido"><span>min</span></label><button type="button" data-dvstep="5" aria-label="Más minutos">+</button></div><button type="button" class="btn s wb dvl send" data-dvs="${o.numero}">Enviar</button></div>`;
    const bd=dl?`<button type="button" class="wl dvl${dvDone(o.numero)?" done":""}" data-dv="${o.numero}">${IC_WA}Delivery</button>`:"";
-   return bc||bd?`<div class="wrow">${bc}${bd}</div>`:""})()+`<div class="acts"><button class="btn s c1" data-a="listo" data-n="${o.numero}">Marcar listo</button></div>`;
- else if(i===2)b=`<div class="acts"><button class="btn s k wa" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button></div>`;
+   return bc||bd?`<div class="wrow">${bc}${bd}</div>`:""})()+`<div class="acts"><button class="btn s c1" data-a="listo" data-n="${o.numero}">${lbListo(o)}</button></div>`;
+ else if(i===2)b=(o.tipo!=="delivery"&&c.telefono?`<div class="wrow"><button type="button" class="wl cli" data-wr="${o.numero}">${IC_WA}Cliente</button></div>`:"")+`<div class="acts"><button class="btn s k wa" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button></div>`;
  if(S.pf!=="hoy")b="";
  return `<div class="oc" draggable="${S.pf==="hoy"}" data-n="${o.numero}" data-i="${i}"><div class="nh"><b>#${o.numero}</b>${tags}</div><div class="ns"><i class="sd" style="background:${COLS[i][1]}"></i>${STL[i]}<small>${hh(o.t)}</small></div><div class="nlist">${items}</div><div class="ncu"><b>${esc(c.nombre||"")}</b><span>${fmt(o.total)}</span></div>${b}</div>`}
 function drawBoard(){if(cur()!=="pedidos")return;const v=$("#v");const keep=v.querySelector(".board")?[...v.querySelectorAll(".cards")].map(x=>x.scrollTop):[];
@@ -640,17 +640,20 @@ function waOpen(phone,text,libre){const p=waNum(phone);if(!p&&!libre)return;
 const rateLink=o=>"https://streetflags.cl/delivery?cal=1&n="+encodeURIComponent(o.numero)+"&tk="+encodeURIComponent(o.tk||"");
 function avisoMsg(o,op){const c=o.cliente||{},n=String(c.nombre||"").trim().split(/\s+/)[0];
  if(op==="aprobar")return(n?"Hola "+n+", ":"Hola, ")+"recibimos tu pedido #"+o.numero+" y lo estamos preparando.";
+ if(op==="listo")return(n?"Hola "+n+", ":"Hola, ")+"tu pedido #"+o.numero+" ya está listo para retirar. Te esperamos en el local.";
  if(op==="entregado"){const t=o.tipo==="delivery"?"tu pedido #"+o.numero+" va en camino.":"gracias por retirar tu pedido #"+o.numero+".";   /* segundo mensaje del mismo chat: sin saludo */
   return(n?n+", "+t:t.charAt(0).toUpperCase()+t.slice(1))+" Cuéntanos cómo estuvo: "+rateLink(o)}return""}
 function deliveryMsg(o,lugar){const c=o.cliente||{};return "Tenemos el siguiente pedido:\n\nNombre: "+String(c.nombre||"").trim()+"\nDirección: *"+String(c.direccion||"").trim()+(c.detalle?" · "+String(c.detalle).trim():"")+"*\nTeléfono: "+phone(c.telefono)+"\nRetirar pedido en: "+lugar}
 const dvDone=n=>{try{return JSON.parse(localStorage.getItem("sf_dvok")||"[]").includes(n)}catch(e){return false}};
 const dvMark=n=>{try{const a=JSON.parse(localStorage.getItem("sf_dvok")||"[]");if(!a.includes(n)){a.push(n);localStorage.setItem("sf_dvok",JSON.stringify(a.slice(-200)))}}catch(e){}};
 function dvSend(o,v){v=String(v||"").replace(/\D/g,"");if(!v){toast("Escribe los minutos");return false}waOpen(DELIVERY_TEL,deliveryMsg(o,v+" min"),true);dvMark(o.numero);return true}
-function avisar(o,op){if(!o||!(o.cliente||{}).telefono)return;if(op==="entregado"&&!o.tk)return;if(op!=="aprobar"&&op!=="entregado"&&op!=="avisar")return;waOpen(o.cliente.telefono,avisoMsg(o,op==="avisar"?"aprobar":op))}
+const lbListo=o=>o.tipo!=="delivery"&&(o.cliente||{}).telefono?"Listo y avisar":"Marcar listo";
+function avisar(o,op){if(!o||!(o.cliente||{}).telefono)return;if(op==="entregado"&&!o.tk)return;if(op!=="aprobar"&&op!=="entregado"&&op!=="avisar"&&op!=="listo")return;if(op==="listo"&&o.tipo==="delivery")return;waOpen(o.cliente.telefono,avisoMsg(o,op==="avisar"?"aprobar":op))}
 document.addEventListener("click",e=>{const mb=e.target.closest("[data-mas]");if(mb){e.stopPropagation();S.exp[mb.dataset.mas]=!S.exp[mb.dataset.mas];drawBoard();return}
  const sp=e.target.closest("[data-dvstep]");if(sp){e.stopPropagation();stepMin($("#"+(sp.dataset.for||"dvn")),+sp.dataset.dvstep);return}
  const dv=e.target.closest("[data-dv]");if(dv){e.stopPropagation();S.dvOpen=dv.dataset.dv;S.dvVal="15";drawBoard();const i=$("#dvn");if(i)i.focus();return}
  const ds=e.target.closest("[data-dvs]");if(ds){e.stopPropagation();const oo=S.ped.find(x=>x.numero===ds.dataset.dvs),i=$("#dvn");if(oo&&dvSend(oo,i?i.value:S.dvVal)){S.dvOpen=null;S.dvVal="";drawBoard()}else if(i)i.focus();return}
+ const wr=e.target.closest("[data-wr]");if(wr){e.stopPropagation();const oo=S.ped.find(x=>x.numero===wr.dataset.wr);if(oo&&(oo.cliente||{}).telefono)waOpen(oo.cliente.telefono,avisoMsg(oo,"listo"));return}
  const w=e.target.closest("[data-wa]");if(w){waOpen(w.dataset.wa,"");return}const b=e.target.closest("[data-a][data-n]");if(b){e.stopPropagation();b.disabled=true;{const oo=S.ped.find(x=>x.numero===b.dataset.n);if(oo)avisar(oo,b.dataset.a)}mover(b.dataset.n,b.dataset.a,b.dataset.a==="aprobar"&&S.ped.find(x=>x.numero===b.dataset.n)?.estado==="en_cocina"?{forzar:true}:null);return}
  const c=e.target.closest(".oc");if(c&&!e.target.closest("button")&&!e.target.closest(".dvin")&&!e.target.closest(".dvrow"))detalle(c.dataset.n)});
 document.addEventListener("input",e=>{if(e.target.id==="dvd")e.target.value=e.target.value.replace(/\D/g,"");if(e.target.id==="dvn"){e.target.value=e.target.value.replace(/\D/g,"");S.dvVal=e.target.value}});
@@ -667,7 +670,7 @@ const IC_WA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 const dt=t=>new Date(t).toLocaleString("es-CL",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(",","");
 function acciones(o){const i=COLS.findIndex(k=>k[2](o));
  if(i===0)return o.estado==="enviando"?"":`<button class="btn c0" data-a="aprobar" data-n="${o.numero}">${o.estado==="error_toteat"?"Reintentar":"Aceptar"}</button>${o.pagado?"":`<button class="btn o" data-a="rechazar" data-n="${o.numero}">Rechazar</button>`}`;
- if(i===1)return (!o.avisado&&(o.cliente||{}).telefono?`<button class="btn o avs" data-a="avisar" data-n="${o.numero}">${IC_WA}Avisar al cliente</button>`:"")+`<button class="btn c1" data-a="listo" data-n="${o.numero}">Marcar listo</button>`;
+ if(i===1)return (!o.avisado&&(o.cliente||{}).telefono?`<button class="btn o avs" data-a="avisar" data-n="${o.numero}">${IC_WA}Avisar al cliente</button>`:"")+`<button class="btn c1" data-a="listo" data-n="${o.numero}">${lbListo(o)}</button>`;
  if(i===2)return `<button class="btn k wa" data-a="entregado" data-n="${o.numero}">Entregar y avisar</button>`;return ""}
 function detalle(n){const o=S.ped.find(x=>x.numero===n)||S.hist.find(x=>x.numero===n);if(!o)return;const c=o.cliente||{};
  const del=o.tipo==="delivery",ap=(o.hist||[]).find(h=>/aprob|cocina/i.test(h.text)),pt=o.pagoMp&&o.pagoMp.t;
