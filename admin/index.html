@@ -4,7 +4,6 @@
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Comicy;src:url("/Comicy.ttf");font-display:swap}
 :root{--pink:#FF56A7;--sky:#08B0DE;--ink:#232323;--line:#E9E5DE;--mut:#7a756e;--bg:#FAF8F5;--c1:#E0A000;--c2:#2F6FDB;--c3:#14A05A;--c4:#9B968E}
 [hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
@@ -41,7 +40,7 @@ h3{margin:0 0 12px;font:800 15px Inter}
 /* inicio */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:24px;max-width:1120px}
 .tile{height:240px;border-radius:14px;color:#fff;background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(35,35,35,.22);display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;border:0;text-align:left;width:100%}
-.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}.tile>*{position:relative}.tile b{font:400 32px Comicy;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.4)}.tile span{font-size:15px;opacity:.95}
+.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}.tile>*{position:relative}.tile b{font:700 28px Inter;text-transform:uppercase;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.4)}.tile span{font-size:15px;opacity:.95}
 /* pedidos */
 .bwrap{display:flex;flex-direction:column;height:100%}.bwrap .board{flex:1;min-height:0;height:auto}
 .svc{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}.svc i{width:12px;height:12px;border-radius:50%;flex:none}.svc>div{flex:1;min-width:0}.svc b{display:block;font-size:15px}.svc span{color:var(--mut);font-size:13px}
@@ -907,7 +906,7 @@ function vReportes(inf,head){const R=rango(S.rep),paid=inf.filter(o=>o.pagado),c
  if(!n){$("#v").innerHTML=`<div class="pg rs">${head}${per}<div class="card"><p class="none">Todavía no hay compras pagadas en este período.</p></div></div>`;bind2();return}
  const T=topProductos(cur),t1=T[0],rest=T.slice(1,8),mxq=Math.max(...T.map(x=>x.q)),peores=T.slice(-5).reverse();
  const cat=new Map();cur.forEach(o=>o.lineas.forEach(l=>{if(/^e-/.test(l.id))return;const c=S.mi[l.id]?S.mi[l.id].catName:"Otros";cat.set(c,(cat.get(c)||0)+l.qty*l.price)}));const ct=[...cat.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4),ctt=[...cat.values()].reduce((a,b)=>a+b,0);
- const cimg={Combos:"combo-familiar","Chicken Sandwich":"chicken-pop",Hamburguesas:"cheddar-melt",Bebidas:"coca","Papas Fritas":"fries-corn",Sides:"pop-corn-8",Salsas:"s-chick",Ensaladas:"chicken-salad"};
+ const cimg={Combos:"combo-familiar","Chicken Sandwich":"classic-chicken",Hamburguesas:"cheddar-melt",Bebidas:"coca","Papas Fritas":"fries-corn",Sides:"pop-corn-8",Salsas:"s-chick",Ensaladas:"chicken-salad"};
  $("#v").innerHTML=`<div class="pg rs">${head}${per}<div class="kp rs-k i"><div class="kc"><small>Pedidos</small><b>${n}</b>${delta(n,prev.length)}</div><div class="kc"><small>Ventas</small><b>${fmt(tot)}</b>${delta(tot,sum(prev))}</div><div class="kc"><small>Ticket medio</small><b>${fmt(tk)}</b>${ptk?delta(tk,ptk):'<span class="sub np">Sin período anterior</span>'}</div><div class="kc"><small>Unidades</small><b>${units}</b><span class="sub">Productos vendidos</span></div></div>
  <div class="g g2" style="align-items:start"><div class="card"><h3 style="margin:0">Más vendidos</h3><p class="mut" style="margin:2px 0 12px">Por unidades</p><div class="top1" style="background-image:url(/${(S.mi[t1.id]||{}).img||"logo.png"})"><span class="n1">N.º 1</span><b>${esc(t1.name)}</b><span>${t1.q} unidades · ${fmt(t1.v)}</span></div>
  ${rest.map((x,i)=>`<div class="rk"><span class="mut">${i+2}</span><img src="/${(S.mi[x.id]||{}).img||""}" alt="" onerror="this.style.visibility='hidden'"><div class="nm"><b>${esc(x.name)}</b><small>${esc((S.mi[x.id]||{}).catName||"")}</small><div class="bb"><i style="width:${x.q/mxq*100}%"></i></div></div><div class="u">${x.q}<small>uds</small></div><div class="pr2">${fmt(x.v)}</div></div>`).join("")}</div>
