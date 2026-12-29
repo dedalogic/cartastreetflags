@@ -70,12 +70,12 @@ export async function crearPedidoToteat(b, e) {
     const nombre = clean(l.name, 260) + (code === "TOTEATDVYERROR" ? " [SIN CODIGO]" : "");
     if (MODIF.has(id) && code !== "TOTEATDVYERROR") {
       const para = clean(l.para, 60).toUpperCase(), pid = l.paraId || "", nom = nombre.replace(/ · para .*$/i, "");
-      if (para && pid) { (extrasDe[pid] = extrasDe[pid] || []).push(...(id === "e-smash" ? ["DOBLE CARNE", "CHEDDAR"] : [nom.toUpperCase()])); }
-      const pc = para ? "PARA " + para : ""; // cada extra dice a qué burger va
+      if (para && pid) { (extrasDe[pid] = extrasDe[pid] || []).push(id === "e-smash" ? "DOBLE CARNE + CHEDDAR" : nom.toUpperCase()); }
+      const pc = ""; // los extras van debajo de su burger; solo dicen "PARA <burger>" si hay dos burgers iguales (se completa más abajo)
       if (id === "e-smash" && CODIGOS["e-cheddar"]) { // "Hazla doble" siempre lleva queso cheddar (doble burger + doble queso; el queso va incluido, $0)
-        extrasQ.push({ productCode: code, quantity: qty, name: "Doble carne", price, comment: pc, pid });
-        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Cheddar", price: 0, comment: pc, pid });
-      } else extrasQ.push({ productCode: code, quantity: qty, name: nom, price, comment: pc, pid });
+        extrasQ.push({ productCode: code, quantity: qty, name: "Doble carne", price, comment: pc, pid, para });
+        extrasQ.push({ productCode: CODIGOS["e-cheddar"], quantity: qty, name: "Cheddar", price: 0, comment: pc, pid, para });
+      } else extrasQ.push({ productCode: code, quantity: qty, name: nom, price, comment: pc, pid, para });
       continue;
     }
     const base = { productCode: code, quantity: qty, name: nombre, price, comment: code === "TOTEATDVYERROR" ? nombre : "" }, mods = [];
@@ -92,14 +92,16 @@ export async function crearPedidoToteat(b, e) {
   // los extras van justo después del último plato que los acepta (Toteat los asocia al producto anterior)
   let destino = -1; principales.forEach((p, k) => { if (p.ofreceExtras) destino = k; });
   principales.forEach(p => { vistos[p.id] = (vistos[p.id] || 0) + 1; });
-  principales.forEach(p => { const x = extrasDe[p.id]; if (x && vistos[p.id] === 1) p.base.comment = (p.base.comment ? p.base.comment + " | " : "") + "EXTRAS: " + x.join(" + "); }); // la burger dice qué extras lleva (solo si no hay dos iguales)
-  const orden = x => { const i = principales.findIndex(p => p.id === x.pid); return i < 0 ? 999 : i; };
-  extrasQ.sort((a, b) => orden(a) - orden(b)); // primero todos los extras de la 1ª burger, después los de la 2ª
-  extrasQ.forEach(x => { delete x.pid; });
+  principales.forEach(p => { const x = extrasDe[p.id]; if (x && vistos[p.id] === 1) p.base.comment = (p.base.comment ? p.base.comment + " | " : "") + "EXTRAS: " + x.join(", "); }); // la burger dice qué extras lleva (solo si no hay dos iguales)
+  extrasQ.forEach(x => { if (x.para && vistos[x.pid] > 1) x.comment = "PARA " + x.para; });
+  // cada burger lleva sus extras justo debajo; los que no son de ninguna burger (salsas, papas, etc.) van al final como antes
+  const propios = {}, resto = [];
+  extrasQ.forEach(x => { const i = principales.findIndex(p => p.id === x.pid && p.ofreceExtras); if (i >= 0) (propios[i] = propios[i] || []).push(x); else resto.push(x); });
+  extrasQ.forEach(x => { delete x.pid; delete x.para; });
   const lineas = [], lineasPlano = [];
-  principales.forEach((p, k) => { lineas.push(p.base, ...p.mods); if (k === destino) lineas.push(...extrasQ); lineasPlano.push({ ...p.base, comment: p.plano }); });
-  if (destino < 0) lineas.push(...extrasQ);
-  lineasPlano.push(...extrasQ);
+  principales.forEach((p, k) => { lineas.push(p.base, ...p.mods, ...(propios[k] || [])); if (k === destino) lineas.push(...resto); lineasPlano.push({ ...p.base, comment: p.plano }, ...(propios[k] || [])); });
+  if (destino < 0) lineas.push(...resto);
+  lineasPlano.push(...resto);
   const delivery = b.tipo === "delivery";
   const fee = delivery ? Number(b.fee) || 0 : 0;
   if (fee < 0 || fee > 20000) return json(400, { ok: false, error: "Delivery inválido." });
