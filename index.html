@@ -1903,7 +1903,7 @@ html[data-cards] .cat.compact .list{gap:10px}
   </div>
 </section>
 <div id="pop" class="bpop" hidden role="dialog" aria-modal="true" aria-label="Novedad: bebida mini">
-  <div class="pop-box"><button type="button" class="pop-x" id="popX" aria-label="Cerrar">&times;</button><img id="popImg" alt="Bebida mini $990 con tu burger"></div>
+  <div class="pop-box"><button type="button" class="pop-x" id="popX" aria-label="Cerrar">&times;</button><img id="popImg" alt="Bebida mini $1.490 con tu burger"></div>
 </div>
 <div class="herobg"><div class="hero"><header class="top">
   <h1 class="brand" id="brand"><img class="logo" src="logo.png" alt="Street Flags – Smash burgers y chicken sandwiches en Iquique" width="1200" height="241" fetchpriority="high"></h1>
@@ -2195,7 +2195,7 @@ const MENU = [
     { id:"s-alioli", name:"Alioli", price:1490, desc:"Mayonesa, Ajo y Miel." }
   ]},
   { id:"bebidas", name:"Bebidas", items:[
-    { id:"drink-mini", hideInList:true, name:"Bebida Mini Promo", desc:"Coca-Cola, Sprite o Fanta, normal o zero. 1 por cada burger.", price:990, drinkChoice:{ label:"Elige tu bebida mini", list:MINI, suffix:"" } },
+    { id:"drink-mini", hideInList:true, name:"Bebida Mini Promo", desc:"Coca-Cola, Sprite o Fanta, normal o zero. 1 por cada burger.", price:1490, drinkChoice:{ label:"Elige tu bebida mini", list:MINI, suffix:"" } },
     { id:"drink-350", name:"Bebida 350 ml", desc:"Coca-Cola, Sprite o Fanta.", price:2000, drinkChoice:{ label:"Elige tu bebida", list:["Coca-Cola Original","Coca-Cola Zero","Sprite","Fanta","Jugo de Naranja","Jugo de Durazno","Agua sin gas","Agua con gas"], suffix:"" } },
     { id:"drink-225", name:"Bebida Mini", desc:"Coca-Cola, Sprite o Fanta.", price:1690, drinkChoice:{ label:"Elige tu bebida", list:["Coca-Cola Original","Coca-Cola Zero","Sprite","Fanta","Jugo de Naranja","Jugo de Durazno","Agua sin gas","Agua con gas"], suffix:"" } },
     { id:"refill", name:"Bebida Refill", desc:"Refill de USO PERSONAL, solo para quienes compran alimentos en el local.", price:3490, localOnly:true }
@@ -2809,7 +2809,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const inertQ = [".top", "#slider", ".nav", "#menu", "#foot"];
   const setInert = v => inertQ.forEach(q => { const e = document.querySelector(q); if (e) { if (v) e.setAttribute("inert", ""); else e.removeAttribute("inert"); } });
-  const pop = document.getElementById("pop"), popImg = document.getElementById("popImg"), popUrl = assetPath("popup-bebida.png");
+  const pop = document.getElementById("pop"), popImg = document.getElementById("popImg"), popUrl = assetPath("popup-bebida-1490.png");
   let popReady = false, popWant = false;
   const openPop = () => { pop.hidden = false; document.body.style.overflow = "hidden"; };
   if (popUrl) { popImg.onload = () => { popReady = true; if (popWant) openPop(); }; popImg.onerror = () => { popReady = false; popWant = false; }; popImg.src = popUrl; }
@@ -4394,7 +4394,7 @@ window.addEventListener("load", function(){
     try { await api({ op: "login" }); rol = "admin"; return; } catch (x) { if (x.status !== 401) throw x; }
     const j = await apiO({ op: "login" }); rol = j.rol || "caja";
   };
-  const thumb = id => id === "drink-mini" ? assetPath("popup-bebida.png") : thumbOf(id);
+  const thumb = id => id === "drink-mini" ? assetPath("popup-bebida-1490.png") : thumbOf(id);
 
   /* ---- login ---- */
   const login = document.createElement("div");
